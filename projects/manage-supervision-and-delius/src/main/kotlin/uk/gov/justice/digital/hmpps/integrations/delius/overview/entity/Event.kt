@@ -183,6 +183,10 @@ class DisposalType(
     @Convert(converter = YesNoConverter::class)
     val pssRequirement: Boolean? = null,
 
+    @Column(name = "early_termination")
+    @Convert(converter = YesNoConverter::class)
+    val earlyTermination: Boolean? = null,
+
     @Id
     @Column(name = "disposal_type_id")
     val id: Long
