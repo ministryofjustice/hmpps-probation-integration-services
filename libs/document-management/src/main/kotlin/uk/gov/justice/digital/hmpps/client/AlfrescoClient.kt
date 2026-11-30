@@ -24,6 +24,14 @@ class AlfrescoClient(
     fun getDocumentById(id: String): RestClient.RequestHeadersSpec<*> = restClient.get().uri("/fetch/$id")
         .accept(MediaType.MULTIPART_FORM_DATA)
 
+    fun hardDeleteDocumentById(id: String) {
+        restClient.delete()
+            .uri("/deletehard/{id}", id)
+            .retrieve()
+            .onStatus({ it.value() == 404 }) { _, _ -> }
+            .toBodilessEntity()
+    }
+
     fun textSearch(id: String, query: String): DocumentResponse =
         searchDocuments(id, query, object : ParameterizedTypeReference<DocumentResponse>() {}).body!!
 

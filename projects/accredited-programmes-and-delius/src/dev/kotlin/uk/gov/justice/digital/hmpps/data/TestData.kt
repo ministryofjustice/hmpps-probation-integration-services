@@ -132,6 +132,18 @@ object TestData {
     val CONTACT_TO_PRESERVE =
         CUSTODIAL_EVENT.contact(OTHER_CONTACT_TYPE, LocalDate.of(2002, 1, 1), STAFF, TEAM, PROVIDER, id = id())
     val CONTACT_TO_PRESERVE_DOCUMENT = CONTACT_TO_PRESERVE.document()
+    val CONTACT_TO_RETRY_DELETE =
+        CUSTODIAL_EVENT.contact(OTHER_CONTACT_TYPE, LocalDate.of(2003, 1, 1), STAFF, TEAM, PROVIDER, id = id())
+    val CONTACT_TO_RETRY_DELETE_DOCUMENTS = listOf(
+        CONTACT_TO_RETRY_DELETE.document(),
+        CONTACT_TO_RETRY_DELETE.document(),
+    )
+    val CONTACT_WITH_MISSING_ALFRESCO_ID =
+        CUSTODIAL_EVENT.contact(OTHER_CONTACT_TYPE, LocalDate.of(2004, 1, 1), STAFF, TEAM, PROVIDER, id = id())
+    val CONTACT_WITH_MISSING_ALFRESCO_ID_DOCUMENTS = listOf(
+        CONTACT_WITH_MISSING_ALFRESCO_ID.document(),
+        CONTACT_WITH_MISSING_ALFRESCO_ID.document(alfrescoId = null),
+    )
 
     val COMPONENT_TERMINATED_CONTACT_TYPE =
         ContactType(id(), ContactType.COMPONENT_TERMINATED, "Component terminated", false)

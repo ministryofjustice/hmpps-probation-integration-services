@@ -14,6 +14,7 @@ database:
       - rejected_transfer_diary
       - rqmnt
       - rqmnt_transfer
+      - document
 
   audit:
     username: AccreditedProgrammesAndDelius

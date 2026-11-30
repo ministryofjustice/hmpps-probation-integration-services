@@ -14,6 +14,9 @@ class Document(
     @Column(name = "document_id")
     val id: Long = 0,
 
+    @Column(name = "alfresco_document_id")
+    val alfrescoDocumentId: String? = null,
+
     @Column(name = "primary_key_id")
     val primaryKeyId: Long? = null,
 

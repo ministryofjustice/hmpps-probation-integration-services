@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
+import uk.gov.justice.digital.hmpps.aspect.WithDeliusUser
 import uk.gov.justice.digital.hmpps.service.ContactService
 
 @RestController
@@ -16,5 +17,6 @@ class ContactController(
     @PreAuthorize("hasRole('PROBATION_API__ACCREDITED_PROGRAMMES__CASE_ADMIN')")
     @Operation(summary = "Hard delete contact by contactId")
     @DeleteMapping("/delete/{id}")
+    @WithDeliusUser
     fun deleteContactById(@PathVariable id: Long) = contactService.hardDeleteContact(id)
 }
