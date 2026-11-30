@@ -33,6 +33,8 @@ class ContactService(
         audit(BusinessInteractionCode.DELETE_CONTACT, username = UserContext.get()?.username) { audit ->
             audit["contactId"] = contactId
             audit["offenderId"] = contact.person.id
+            audit["contactAlertIds"] = contact.alerts.orEmpty().map { it.id }
+            audit["contactEnforcementIds"] = contact.enforcements.orEmpty().map { it.id }
             contactRepository.deleteById(contactId)
         }
     }

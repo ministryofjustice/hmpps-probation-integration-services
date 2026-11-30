@@ -15,6 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
+import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.security.core.authority.SimpleGrantedAuthority
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt
 import org.springframework.test.web.servlet.MockMvc
@@ -27,6 +28,7 @@ import uk.gov.justice.digital.hmpps.data.TestData
 internal class ContactControllerIntegrationTest @Autowired constructor(
     private val mockMvc: MockMvc,
     private val wireMockServer: WireMockServer,
+    private val jdbcTemplate: JdbcTemplate,
 ) {
     @BeforeEach
     fun resetWireMockRequests() {
@@ -36,6 +38,13 @@ internal class ContactControllerIntegrationTest @Autowired constructor(
 
     @Test
     fun `hard delete removes documents from alfresco`() {
+        val deletedRows = rowsForHardDelete()
+        val preservedRows = rowsToPreserve()
+        val deletedBefore = snapshots(deletedRows)
+        val preservedBefore = snapshots(preservedRows)
+        assertAssociatedRows(deletedBefore, TestData.CONTACT_TO_HARD_DELETE.id)
+        assertAssociatedRows(preservedBefore, TestData.CONTACT_TO_PRESERVE.id)
+
         TestData.CONTACT_TO_HARD_DELETE_DOCUMENTS.forEach {
             wireMockServer.stubFor(
                 delete(urlEqualTo("/alfresco/deletehard/${it.alfrescoDocumentId}"))
@@ -57,11 +66,19 @@ internal class ContactControllerIntegrationTest @Autowired constructor(
             0,
             deleteRequestedFor(urlEqualTo("/alfresco/deletehard/${TestData.CONTACT_TO_PRESERVE_DOCUMENT.alfrescoDocumentId}")),
         )
+        assertRowsAbsent(deletedRows)
+        assertThat(snapshots(preservedRows)).isEqualTo(preservedBefore)
     }
 
     @Test
     fun `retry after partial alfresco failure completes contact deletion`() {
         val documents = TestData.CONTACT_TO_RETRY_DELETE_DOCUMENTS
+        val retryRows = rowsForRetry()
+        val preservedRows = rowsToPreserve()
+        val retryBefore = snapshots(retryRows)
+        val preservedBefore = snapshots(preservedRows)
+        assertAssociatedRows(retryBefore, TestData.CONTACT_TO_RETRY_DELETE.id)
+        assertAssociatedRows(preservedBefore, TestData.CONTACT_TO_PRESERVE.id)
         val scenario = "partial-alfresco-deletion"
         val urls = documents.map { "/alfresco/deletehard/${it.alfrescoDocumentId}" }
         val pathPattern = urls.joinToString("|", prefix = "(", postfix = ")")
@@ -86,6 +103,9 @@ internal class ContactControllerIntegrationTest @Autowired constructor(
             }
         }.hasRootCauseInstanceOf(HttpServerErrorException.ServiceUnavailable::class.java)
 
+        assertThat(snapshots(retryRows)).isEqualTo(retryBefore)
+        assertThat(snapshots(preservedRows)).isEqualTo(preservedBefore)
+
         val deletedUrl = wireMockServer.allServeEvents.single { it.response.status == 204 }.request.url
         assertThat(deletedUrl).isIn(urls)
         val remainingUrl = urls.single { it != deletedUrl }
@@ -97,6 +117,8 @@ internal class ContactControllerIntegrationTest @Autowired constructor(
         }.andExpect { status { isOk() } }
 
         urls.forEach { url -> wireMockServer.verify(2, deleteRequestedFor(urlEqualTo(url))) }
+        assertRowsAbsent(retryRows)
+        assertThat(snapshots(preservedRows)).isEqualTo(preservedBefore)
         mockMvc.delete("/contacts/delete/${TestData.CONTACT_TO_RETRY_DELETE.id}") {
             with(jwt().authorities(adminAuthority))
         }.andExpect { status { isNotFound() } }
@@ -116,6 +138,54 @@ internal class ContactControllerIntegrationTest @Autowired constructor(
         }.andExpect { status { isBadRequest() } }
 
         wireMockServer.verify(0, deleteRequestedFor(urlPathMatching("/alfresco/deletehard/.*")))
+    }
+
+    private data class Row(val table: String, val idColumn: String, val id: Long, val contactColumn: String? = null)
+
+    private fun rowsForHardDelete() =
+        listOf(Row("contact", "contact_id", TestData.CONTACT_TO_HARD_DELETE.id)) +
+            TestData.CONTACT_TO_HARD_DELETE_DOCUMENTS.map { Row("document", "document_id", it.id, "primary_key_id") } +
+            TestData.CONTACT_TO_HARD_DELETE_ALERTS.map { Row("contact_alerts", "contact_alert_id", it.id, "contact_id") } +
+            TestData.CONTACT_TO_HARD_DELETE_ENFORCEMENTS.map { Row("enforcement", "enforcement_id", it.id, "contact_id") }
+
+    private fun rowsToPreserve() = listOf(
+        Row("contact", "contact_id", TestData.CONTACT_TO_PRESERVE.id),
+        Row("document", "document_id", TestData.CONTACT_TO_PRESERVE_DOCUMENT.id, "primary_key_id"),
+        Row("contact_alerts", "contact_alert_id", TestData.CONTACT_TO_PRESERVE_ALERT.id, "contact_id"),
+        Row("enforcement", "enforcement_id", TestData.CONTACT_TO_PRESERVE_ENFORCEMENT.id, "contact_id"),
+    )
+
+    private fun rowsForRetry() =
+        listOf(Row("contact", "contact_id", TestData.CONTACT_TO_RETRY_DELETE.id)) +
+            TestData.CONTACT_TO_RETRY_DELETE_DOCUMENTS.map { Row("document", "document_id", it.id, "primary_key_id") } +
+            TestData.CONTACT_TO_RETRY_DELETE_ALERTS.map { Row("contact_alerts", "contact_alert_id", it.id, "contact_id") } +
+            TestData.CONTACT_TO_RETRY_DELETE_ENFORCEMENTS.map { Row("enforcement", "enforcement_id", it.id, "contact_id") }
+
+    private fun rowSnapshot(row: Row): List<Map<String, String?>> =
+        jdbcTemplate.query("select * from ${row.table} where ${row.idColumn} = ?", { rs, _ ->
+            (1..rs.metaData.columnCount).associate { index ->
+                rs.metaData.getColumnLabel(index).lowercase() to rs.getString(index)
+            }
+        }, row.id)
+
+    private fun snapshots(rows: List<Row>) = rows.associateWith { row ->
+        val result = rowSnapshot(row)
+        assertThat(result).describedAs("${row.table} row ${row.id}").hasSize(1)
+        result.single()
+    }
+
+    private fun assertAssociatedRows(snapshots: Map<Row, Map<String, String?>>, contactId: Long) {
+        snapshots.forEach { (row, values) ->
+            row.contactColumn?.let { column ->
+                assertThat(values[column]).describedAs("${row.table} row ${row.id} $column").isEqualTo(contactId.toString())
+            }
+        }
+    }
+
+    private fun assertRowsAbsent(rows: List<Row>) {
+        rows.forEach { row ->
+            assertThat(rowSnapshot(row)).describedAs("${row.table} row ${row.id}").isEmpty()
+        }
     }
 
     private val adminAuthority = SimpleGrantedAuthority("ROLE_PROBATION_API__ACCREDITED_PROGRAMMES__CASE_ADMIN")

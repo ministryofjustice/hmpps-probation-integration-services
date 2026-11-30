@@ -8,6 +8,7 @@ import uk.gov.justice.digital.hmpps.data.generator.IdGenerator.id
 import uk.gov.justice.digital.hmpps.datetime.EuropeLondon
 import uk.gov.justice.digital.hmpps.entity.Dataset
 import uk.gov.justice.digital.hmpps.entity.ReferenceData
+import uk.gov.justice.digital.hmpps.entity.contact.ContactAlert
 import uk.gov.justice.digital.hmpps.entity.contact.ContactOutcome
 import uk.gov.justice.digital.hmpps.entity.contact.ContactType
 import uk.gov.justice.digital.hmpps.entity.registration.RegisterType
@@ -138,6 +139,14 @@ object TestData {
         CONTACT_TO_RETRY_DELETE.document(),
         CONTACT_TO_RETRY_DELETE.document(),
     )
+    val CONTACT_TO_HARD_DELETE_ALERTS = List(2) { ContactAlert(id(), CONTACT_TO_HARD_DELETE.id) }
+    val CONTACT_TO_PRESERVE_ALERT = ContactAlert(id(), CONTACT_TO_PRESERVE.id)
+    val CONTACT_TO_RETRY_DELETE_ALERTS = List(2) { ContactAlert(id(), CONTACT_TO_RETRY_DELETE.id) }
+    val CONTACT_TO_HARD_DELETE_ENFORCEMENTS =
+        List(2) { Enforcement(id = id(), contact = CONTACT_TO_HARD_DELETE, responseDate = null) }
+    val CONTACT_TO_PRESERVE_ENFORCEMENT = Enforcement(id = id(), contact = CONTACT_TO_PRESERVE, responseDate = null)
+    val CONTACT_TO_RETRY_DELETE_ENFORCEMENTS =
+        List(2) { Enforcement(id = id(), contact = CONTACT_TO_RETRY_DELETE, responseDate = null) }
     val CONTACT_WITH_MISSING_ALFRESCO_ID =
         CUSTODIAL_EVENT.contact(OTHER_CONTACT_TYPE, LocalDate.of(2004, 1, 1), STAFF, TEAM, PROVIDER, id = id())
     val CONTACT_WITH_MISSING_ALFRESCO_ID_DOCUMENTS = listOf(

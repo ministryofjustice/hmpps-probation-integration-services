@@ -15,6 +15,7 @@ database:
       - rqmnt
       - rqmnt_transfer
       - document
+      - contact_alert
 
   audit:
     username: AccreditedProgrammesAndDelius
