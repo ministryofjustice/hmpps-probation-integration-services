@@ -3,10 +3,12 @@ package uk.gov.justice.digital.hmpps.data
 import uk.gov.justice.digital.hmpps.data.generator.*
 import uk.gov.justice.digital.hmpps.data.generator.ContactGenerator.contact
 import uk.gov.justice.digital.hmpps.data.generator.ContactGenerator.withOutcome
+import uk.gov.justice.digital.hmpps.data.generator.DocumentGenerator.document
 import uk.gov.justice.digital.hmpps.data.generator.IdGenerator.id
 import uk.gov.justice.digital.hmpps.datetime.EuropeLondon
 import uk.gov.justice.digital.hmpps.entity.Dataset
 import uk.gov.justice.digital.hmpps.entity.ReferenceData
+import uk.gov.justice.digital.hmpps.entity.contact.ContactAlert
 import uk.gov.justice.digital.hmpps.entity.contact.ContactOutcome
 import uk.gov.justice.digital.hmpps.entity.contact.ContactType
 import uk.gov.justice.digital.hmpps.entity.registration.RegisterType
@@ -122,6 +124,35 @@ object TestData {
     val TWO_THIRDS_CONTACT =
         CUSTODIAL_EVENT.contact(TWO_THIRDS_CONTACT_TYPE, LocalDate.of(2067, 1, 1), STAFF, TEAM, PROVIDER)
     val OTHER_CONTACT = CUSTODIAL_EVENT.contact(OTHER_CONTACT_TYPE, LocalDate.of(2000, 1, 1), STAFF, TEAM, PROVIDER)
+    val CONTACT_TO_HARD_DELETE =
+        CUSTODIAL_EVENT.contact(OTHER_CONTACT_TYPE, LocalDate.of(2001, 1, 1), STAFF, TEAM, PROVIDER, id = id())
+    val CONTACT_TO_HARD_DELETE_DOCUMENTS = listOf(
+        CONTACT_TO_HARD_DELETE.document(),
+        CONTACT_TO_HARD_DELETE.document(),
+    )
+    val CONTACT_TO_PRESERVE =
+        CUSTODIAL_EVENT.contact(OTHER_CONTACT_TYPE, LocalDate.of(2002, 1, 1), STAFF, TEAM, PROVIDER, id = id())
+    val CONTACT_TO_PRESERVE_DOCUMENT = CONTACT_TO_PRESERVE.document()
+    val CONTACT_TO_RETRY_DELETE =
+        CUSTODIAL_EVENT.contact(OTHER_CONTACT_TYPE, LocalDate.of(2003, 1, 1), STAFF, TEAM, PROVIDER, id = id())
+    val CONTACT_TO_RETRY_DELETE_DOCUMENTS = listOf(
+        CONTACT_TO_RETRY_DELETE.document(),
+        CONTACT_TO_RETRY_DELETE.document(),
+    )
+    val CONTACT_TO_HARD_DELETE_ALERTS = List(2) { ContactAlert(id(), CONTACT_TO_HARD_DELETE.id) }
+    val CONTACT_TO_PRESERVE_ALERT = ContactAlert(id(), CONTACT_TO_PRESERVE.id)
+    val CONTACT_TO_RETRY_DELETE_ALERTS = List(2) { ContactAlert(id(), CONTACT_TO_RETRY_DELETE.id) }
+    val CONTACT_TO_HARD_DELETE_ENFORCEMENTS =
+        List(2) { Enforcement(id = id(), contact = CONTACT_TO_HARD_DELETE, responseDate = null) }
+    val CONTACT_TO_PRESERVE_ENFORCEMENT = Enforcement(id = id(), contact = CONTACT_TO_PRESERVE, responseDate = null)
+    val CONTACT_TO_RETRY_DELETE_ENFORCEMENTS =
+        List(2) { Enforcement(id = id(), contact = CONTACT_TO_RETRY_DELETE, responseDate = null) }
+    val CONTACT_WITH_MISSING_ALFRESCO_ID =
+        CUSTODIAL_EVENT.contact(OTHER_CONTACT_TYPE, LocalDate.of(2004, 1, 1), STAFF, TEAM, PROVIDER, id = id())
+    val CONTACT_WITH_MISSING_ALFRESCO_ID_DOCUMENTS = listOf(
+        CONTACT_WITH_MISSING_ALFRESCO_ID.document(),
+        CONTACT_WITH_MISSING_ALFRESCO_ID.document(alfrescoId = null),
+    )
 
     val COMPONENT_TERMINATED_CONTACT_TYPE =
         ContactType(id(), ContactType.COMPONENT_TERMINATED, "Component terminated", false)

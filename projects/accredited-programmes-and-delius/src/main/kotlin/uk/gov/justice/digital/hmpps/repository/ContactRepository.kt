@@ -72,6 +72,9 @@ interface ContactRepository : JpaRepository<Contact, Long> {
 
     fun findByExternalReference(externalReference: String): Contact?
 
+    @EntityGraph(attributePaths = ["person", "contactDocuments"])
+    fun findContactById(id: Long): Contact?
+
     @[Modifying Query(
         """
         update Contact c 
