@@ -114,6 +114,7 @@ class SentencesIntegrationTest : IntegrationTestBase() {
         assertEquals(PersonGenerator.CUSTODY_EVENT.eventNumber, custodySentence.eventNumber)
         assertEquals("Custody Sentence Type", custodySentence.order?.description)
         assertEquals(SentenceType.CUSTODY, custodySentence.order?.sentenceType)
+        assertEquals(true, custodySentence.order?.earlyTermination)
     }
 
     @Test
