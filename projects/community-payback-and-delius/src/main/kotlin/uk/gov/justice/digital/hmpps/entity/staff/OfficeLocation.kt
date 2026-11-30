@@ -37,7 +37,6 @@ interface OfficeLocationRepository : JpaRepository<OfficeLocation, Long> {
         """
         select ol from OfficeLocation ol 
         where ol.code in (:codes)
-          and (ol.endDate is null or ol.endDate > current_date) 
           and ol.provider.selectable = true
         """
     )
@@ -47,7 +46,6 @@ interface OfficeLocationRepository : JpaRepository<OfficeLocation, Long> {
         """
         select ol from OfficeLocation ol 
         where ol.code = :code
-          and (ol.endDate is null or ol.endDate > current_date) 
           and ol.provider.selectable = true
         """
     )
@@ -64,7 +62,6 @@ interface OfficeLocationRepository : JpaRepository<OfficeLocation, Long> {
         select ol from OfficeLocation ol
         join TeamOfficeLocation tol on tol.officeLocation.id = ol.id
         where tol.team.id = :teamId
-        and (ol.endDate is null or ol.endDate > current_date)
         and ol.provider.selectable = true
         """
     )

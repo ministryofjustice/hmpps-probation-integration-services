@@ -24,6 +24,7 @@ import uk.gov.justice.digital.hmpps.entity.sentence.EventRepository
 import uk.gov.justice.digital.hmpps.entity.unpaidwork.UnpaidWorkAppointmentRepository
 import uk.gov.justice.digital.hmpps.entity.unpaidwork.UpwDetailsRepository
 import uk.gov.justice.digital.hmpps.entity.unpaidwork.getAppointment
+import uk.gov.justice.digital.hmpps.model.CreateAppointmentPickUpData
 import uk.gov.justice.digital.hmpps.model.Code
 import uk.gov.justice.digital.hmpps.test.MockMvcExtensions.contentAsJson
 import uk.gov.justice.digital.hmpps.test.MockMvcExtensions.json
@@ -50,6 +51,63 @@ class UpdateAppointmentIntegrationTest @Autowired constructor(
 ) {
     companion object {
         val PROJECT = UPW_PROJECT_2.code
+    }
+
+    @Test
+    @Transactional
+    fun `can update appointment with expired pickup location`() {
+        val location = UPWGenerator.EXPIRED_OFFICE_LOCATION
+        val pickUp = CreateAppointmentPickUpData(LocalTime.of(8, 0), Code(location.code))
+        val original = unpaidWorkAppointmentRepository.getAppointment(UPWGenerator.UPW_APPOINTMENT_TO_UPDATE[1].id)
+        val request = TestData.updateAppointment(original.id).copy(
+            version = UUID(original.rowVersion, original.contact.rowVersion),
+            pickUp = pickUp
+        )
+        mockMvc.put("/projects/$PROJECT/appointments/${original.id}") {
+            withToken()
+            json = request
+        }.andExpect { status { isOk() } }
+
+        val appointment = unpaidWorkAppointmentRepository.getAppointment(original.id)
+        assertThat(appointment.pickUpLocation?.code).isEqualTo(pickUp.location?.code)
+        assertThat(appointment.pickUpTime).isEqualTo(pickUp.time)
+    }
+
+    @Test
+    @Transactional
+    fun `can update appointment with null pickup location`() {
+        val pickUp = CreateAppointmentPickUpData(LocalTime.of(8, 0), null)
+        val original = unpaidWorkAppointmentRepository.getAppointment(UPWGenerator.UPW_APPOINTMENT_TO_UPDATE[1].id)
+        val request = TestData.updateAppointment(original.id).copy(
+            version = UUID(original.rowVersion, original.contact.rowVersion),
+            pickUp = pickUp
+        )
+        mockMvc.put("/projects/$PROJECT/appointments/${original.id}") {
+            withToken()
+            json = request
+        }.andExpect { status { isOk() } }
+
+        val appointment = unpaidWorkAppointmentRepository.getAppointment(original.id)
+        assertThat(appointment.pickUpLocation?.code).isEqualTo(pickUp.location?.code)
+        assertThat(appointment.pickUpTime).isEqualTo(pickUp.time)
+    }
+
+    @Test
+    @Transactional
+    fun `can update appointment with null pickup`() {
+        val original = unpaidWorkAppointmentRepository.getAppointment(UPWGenerator.UPW_APPOINTMENT_TO_UPDATE[1].id)
+        val request = TestData.updateAppointment(original.id).copy(
+            version = UUID(original.rowVersion, original.contact.rowVersion),
+            pickUp = null
+        )
+        mockMvc.put("/projects/$PROJECT/appointments/${original.id}") {
+            withToken()
+            json = request
+        }.andExpect { status { isOk() } }
+
+        val appointment = unpaidWorkAppointmentRepository.getAppointment(original.id)
+        assertThat(appointment.pickUpLocation?.code).isNull()
+        assertThat(appointment.pickUpTime).isNull()
     }
 
     @Test

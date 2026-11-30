@@ -45,6 +45,13 @@ object UPWGenerator {
         provider = ProviderGenerator.SECOND_PROVIDER,
     )
 
+    val EXPIRED_OFFICE_LOCATION = generateOfficeLocation(
+        code = "LOC0202",
+        description = "Expired Provider Location",
+        provider = ProviderGenerator.SECOND_PROVIDER,
+        endDate = ZonedDateTime.now().minusDays(1)
+    )
+
     val UPW_PROJECT_1 = generateUpwProject(
         name = "Default UPW Project",
         code = "N01P01",
@@ -847,9 +854,10 @@ object UPWGenerator {
         county: String? = null,
         postcode: String? = null,
         provider: Provider = ProviderGenerator.DEFAULT_PROVIDER,
+        endDate: ZonedDateTime? = null,
     ) = OfficeLocation(
         id, code, description, buildingName, addressNumber, streetName, town, county, postcode,
-        provider, ZonedDateTime.now().minusDays(7), null
+        provider, ZonedDateTime.now().minusDays(7), endDate
     )
 
     fun generateRequirement(
