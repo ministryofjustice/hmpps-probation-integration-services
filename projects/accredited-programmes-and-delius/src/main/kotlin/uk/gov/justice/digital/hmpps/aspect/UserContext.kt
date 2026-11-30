@@ -63,14 +63,18 @@ class DeliusUserAspect(
             } finally {
                 userContext.remove()
                 if (username != null) {
-                    try {
-                        jdbcTemplate.execute("call pkg_vpd_ctx.clear_client_identifier()")
-                    } catch (cleanupFailure: Throwable) {
-                        if (failure == null) throw cleanupFailure
-                        failure.addSuppressed(cleanupFailure)
-                    }
+                    clearClientIdentifier(failure)
                 }
             }
+        }
+    }
+
+    private fun clearClientIdentifier(failure: Throwable?) {
+        try {
+            jdbcTemplate.execute("call pkg_vpd_ctx.clear_client_identifier()")
+        } catch (cleanupFailure: Throwable) {
+            if (failure == null) throw cleanupFailure
+            failure.addSuppressed(cleanupFailure)
         }
     }
 
