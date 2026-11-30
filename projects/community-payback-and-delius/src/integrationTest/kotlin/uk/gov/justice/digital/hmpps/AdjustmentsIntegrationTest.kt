@@ -558,4 +558,29 @@ class AdjustmentsIntegrationTest @Autowired constructor(
         assertThat(search.content.single { it.id == adjustment.id }.lastUpdatedBy)
             .isEqualTo(updater.username)
     }
+
+    @Test
+    fun `setting an adjustment reference already in use returns conflict`() {
+        val existing = UPWGenerator.ADJUSTMENT_NEGATIVE_FOR_ADJUSTMENT_PERSON
+        val existingReference = UUID.fromString(existing.externalReference!!.removePrefix(REFERENCE_PREFIX))
+
+        val adjustment = UPWGenerator.generateUPWAdjustment(
+            upwDetails = UPWGenerator.UPW_DETAILS_8,
+            adjustmentAmount = 30,
+            adjustmentType = AdjustmentType.POSITIVE.code,
+        ).apply {
+            externalReference = null
+        }
+        val saved = adjustmentRepository.saveAndFlush(adjustment)
+
+        mockMvc.put("/adjustment/${saved.id}") {
+            withToken()
+            json = mapOf("reference" to existingReference)
+        }.andExpect {
+            status { isConflict() }
+            jsonPath("$.message") { containsString("reference $existingReference is already in use") }
+        }
+
+        assertThat(adjustmentRepository.findById(saved.id!!).get().externalReference).isNull()
+    }
 }
