@@ -49,6 +49,13 @@ object TeamGenerator {
         )
     }
 
+    val EXPIRED_TEAM_PICKUP_LOCATION by lazy {
+        TeamOfficeLocation(
+            team = OTHER_PROVIDER_TEAM,
+            officeLocation = UPWGenerator.EXPIRED_OFFICE_LOCATION,
+        )
+    }
+
     fun generateTeam(
         id: Long = IdGenerator.getAndIncrement(),
         code: String,
