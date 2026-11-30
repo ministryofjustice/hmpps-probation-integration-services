@@ -7,7 +7,7 @@ import jakarta.persistence.Table
 
 @Entity
 @Table(name = "contact_alerts")
-class ContactAlert (
+class ContactAlert(
     @Id
     @Column(name = "contact_alert_id")
     val id: Long = 0,

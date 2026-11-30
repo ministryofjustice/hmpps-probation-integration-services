@@ -145,8 +145,22 @@ internal class ContactControllerIntegrationTest @Autowired constructor(
     private fun rowsForHardDelete() =
         listOf(Row("contact", "contact_id", TestData.CONTACT_TO_HARD_DELETE.id)) +
             TestData.CONTACT_TO_HARD_DELETE_DOCUMENTS.map { Row("document", "document_id", it.id, "primary_key_id") } +
-            TestData.CONTACT_TO_HARD_DELETE_ALERTS.map { Row("contact_alerts", "contact_alert_id", it.id, "contact_id") } +
-            TestData.CONTACT_TO_HARD_DELETE_ENFORCEMENTS.map { Row("enforcement", "enforcement_id", it.id, "contact_id") }
+            TestData.CONTACT_TO_HARD_DELETE_ALERTS.map {
+                Row(
+                    "contact_alerts",
+                    "contact_alert_id",
+                    it.id,
+                    "contact_id"
+                )
+            } +
+            TestData.CONTACT_TO_HARD_DELETE_ENFORCEMENTS.map {
+                Row(
+                    "enforcement",
+                    "enforcement_id",
+                    it.id,
+                    "contact_id"
+                )
+            }
 
     private fun rowsToPreserve() = listOf(
         Row("contact", "contact_id", TestData.CONTACT_TO_PRESERVE.id),
@@ -158,8 +172,22 @@ internal class ContactControllerIntegrationTest @Autowired constructor(
     private fun rowsForRetry() =
         listOf(Row("contact", "contact_id", TestData.CONTACT_TO_RETRY_DELETE.id)) +
             TestData.CONTACT_TO_RETRY_DELETE_DOCUMENTS.map { Row("document", "document_id", it.id, "primary_key_id") } +
-            TestData.CONTACT_TO_RETRY_DELETE_ALERTS.map { Row("contact_alerts", "contact_alert_id", it.id, "contact_id") } +
-            TestData.CONTACT_TO_RETRY_DELETE_ENFORCEMENTS.map { Row("enforcement", "enforcement_id", it.id, "contact_id") }
+            TestData.CONTACT_TO_RETRY_DELETE_ALERTS.map {
+                Row(
+                    "contact_alerts",
+                    "contact_alert_id",
+                    it.id,
+                    "contact_id"
+                )
+            } +
+            TestData.CONTACT_TO_RETRY_DELETE_ENFORCEMENTS.map {
+                Row(
+                    "enforcement",
+                    "enforcement_id",
+                    it.id,
+                    "contact_id"
+                )
+            }
 
     private fun rowSnapshot(row: Row): List<Map<String, String?>> =
         jdbcTemplate.query("select * from ${row.table} where ${row.idColumn} = ?", { rs, _ ->
@@ -177,7 +205,8 @@ internal class ContactControllerIntegrationTest @Autowired constructor(
     private fun assertAssociatedRows(snapshots: Map<Row, Map<String, String?>>, contactId: Long) {
         snapshots.forEach { (row, values) ->
             row.contactColumn?.let { column ->
-                assertThat(values[column]).describedAs("${row.table} row ${row.id} $column").isEqualTo(contactId.toString())
+                assertThat(values[column]).describedAs("${row.table} row ${row.id} $column")
+                    .isEqualTo(contactId.toString())
             }
         }
     }
