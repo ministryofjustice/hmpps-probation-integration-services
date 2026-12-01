@@ -20,6 +20,7 @@ The service exposes RESTful API endpoints for the Community Payback service to:
 - Create, update, or delete Unpaid Work appointments and projects
 - Upload, list, download or delete documents related to Unpaid Work appointments
 - Retrieve personal circumstances for a person by CRN
+- Retrieve disabilities for a person by CRN, including historic records but excluding soft-deleted records
 
 API endpoints are secured and require appropriate roles via HMPPS Auth.
 
@@ -42,3 +43,4 @@ API endpoints are protected by roles supplied by the HMPPS Auth client. Only aut
 | /supervisors/**    | ROLE_COMMUNITY_PAYBACK_UNPAID_WORK   |
 | /reference-data/** | ROLE_COMMUNITY_PAYBACK_UNPAID_WORK   |
 | /appointments/**   | ROLE_COMMUNITY_PAYBACK_UNPAID_WORK   |
+| /case/**           | ROLE_PROBATION_API__COMMUNITY_PAYBACK__CASE_DETAIL |
