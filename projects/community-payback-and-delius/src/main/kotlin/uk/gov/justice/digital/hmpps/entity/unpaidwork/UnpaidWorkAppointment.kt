@@ -169,10 +169,6 @@ class UnpaidWorkAppointment(
     @JoinColumn(name = "upw_allocation_id")
     val allocation: UnpaidWorkAllocation?,
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "last_updated_user_id", insertable = false, updatable = false)
-    var lastUpdatedByUser: AuditUser? = null,
-
     @Column(name = "pick_up_time")
     var pickUpTime: LocalTime?,
 
@@ -250,6 +246,10 @@ class UnpaidWorkAppointment(
     @Column(name = "partition_area_id")
     val partitionAreaId: Long = 0,
 ) : Versioned {
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "last_updated_user_id", insertable = false, updatable = false)
+    lateinit var lastUpdatedByUser: AuditUser
+
     fun version() = UUID(rowVersion, contact.rowVersion)
 }
 

@@ -39,10 +39,6 @@ class UnpaidWorkAdjustment(
     @JoinColumn(name = "upw_details_id")
     val upwDetails: UnpaidWorkDetails,
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "last_updated_user_id", insertable = false, updatable = false)
-    var lastUpdatedByUser: AuditUser? = null,
-
     @Column(name = "adjustment_amount")
     var amount: Int,
 
@@ -81,7 +77,11 @@ class UnpaidWorkAdjustment(
 
     @Column(name = "partition_area_id")
     val partitionAreaId: Long = 0,
-) : Versioned
+) : Versioned {
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "last_updated_user_id", insertable = false, updatable = false)
+    lateinit var lastUpdatedByUser: AuditUser
+}
 
 interface UnpaidWorkAdjustmentRepository : JpaRepository<UnpaidWorkAdjustment, Long> {
     @Query(
