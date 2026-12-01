@@ -14,7 +14,10 @@ import uk.gov.justice.digital.hmpps.data.generator.PersonGenerator
 import uk.gov.justice.digital.hmpps.data.generator.PersonalCircumstancesGenerator
 import uk.gov.justice.digital.hmpps.data.generator.UPWGenerator
 import uk.gov.justice.digital.hmpps.data.generator.UserGenerator
+import uk.gov.justice.digital.hmpps.model.CodeDescription
+import uk.gov.justice.digital.hmpps.model.OffenderManagerModel
 import uk.gov.justice.digital.hmpps.model.PersonalCircumstances
+import uk.gov.justice.digital.hmpps.model.PersonName
 import uk.gov.justice.digital.hmpps.model.ScheduleResponse
 import uk.gov.justice.digital.hmpps.model.UnpaidWorkDetails
 import uk.gov.justice.digital.hmpps.test.MockMvcExtensions.contentAsJson
@@ -107,6 +110,39 @@ class CaseControllerIntegrationTest @Autowired constructor(
                 jsonPath("$.case.currentRestriction") { value(true) }
                 jsonPath("$.case.restrictionMessage") { value("username not provided so cannot determine restriction") }
             }
+    }
+
+    @Test
+    fun `summary includes the current offender manager and grade`() {
+        val response =
+            mockMvc.get("/case/${PersonGenerator.PERSON_2.crn}/summary?username=${UserGenerator.DEFAULT_USER.username}") {
+                withToken()
+            }
+                .andExpect { status { isOk() } }
+                .andReturn().response.contentAsJson<UnpaidWorkDetails>()
+
+        assertThat(response.case.offenderManager).isEqualTo(
+            OffenderManagerModel(
+                name = PersonName(
+                    forename = "Case",
+                    middleNames = listOf("Test"),
+                    surname = "Manager"
+                ),
+                grade = CodeDescription(code = "PO", description = "Probation Officer")
+            )
+        )
+    }
+
+    @Test
+    fun `summary has no offender manager when there is no current allocation`() {
+        val response =
+            mockMvc.get("/case/${PersonGenerator.SECOND_PERSON.crn}/summary?username=${UserGenerator.DEFAULT_USER.username}") {
+                withToken()
+            }
+                .andExpect { status { isOk() } }
+                .andReturn().response.contentAsJson<UnpaidWorkDetails>()
+
+        assertThat(response.case.offenderManager).isNull()
     }
 
     @Test

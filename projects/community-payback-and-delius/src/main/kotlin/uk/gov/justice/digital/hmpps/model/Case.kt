@@ -9,5 +9,11 @@ data class Case(
     val currentExclusion: Boolean,
     val exclusionMessage: String?,
     val currentRestriction: Boolean,
-    val restrictionMessage: String?
+    val restrictionMessage: String?,
+    val offenderManager: OffenderManagerModel? = null
+)
+
+data class OffenderManagerModel(
+    val name: PersonName,
+    val grade: CodeDescription?
 )

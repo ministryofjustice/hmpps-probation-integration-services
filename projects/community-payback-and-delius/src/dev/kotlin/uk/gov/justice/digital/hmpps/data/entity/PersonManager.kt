@@ -25,6 +25,13 @@ class PersonManager(
     @JoinColumn(name = "team_id", nullable = false)
     val team: Team,
 
+    @Column(name = "trust_provider_flag", columnDefinition = "number")
+    @Convert(converter = NumericBooleanConverter::class)
+    val trustProviderFlag: Boolean = true,
+
+    @Column(name = "staff_employee_id")
+    val staffEmployeeId: Long = 900001,
+
     @Column(name = "active_flag", columnDefinition = "number")
     @Convert(converter = NumericBooleanConverter::class)
     val active: Boolean = true,

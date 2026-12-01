@@ -25,6 +25,7 @@ class DataLoader(dataManager: DataManager) : BaseDataLoader(dataManager) {
         loadPeople()
         loadPersonalCircumstances()
         loadReferenceData()
+        loadOffenderManagers()
         loadUnpaidWorkData()
         loadLimitedAccessData()
         loadLinkedListData()
@@ -90,6 +91,10 @@ class DataLoader(dataManager: DataManager) : BaseDataLoader(dataManager) {
         save(StaffGenerator.SECOND_STAFF)
         save(StaffGenerator.OTHER_PROVIDER_STAFF)
         save(StaffGenerator.UNALLOCATED_STAFF)
+    }
+
+    fun loadOffenderManagers() {
+        save(OffenderManagerGenerator.PERSON_2_OFFENDER_MANAGER)
         save(PersonGenerator.DEFAULT_PERSON_MANAGER)
     }
 
@@ -104,6 +109,8 @@ class DataLoader(dataManager: DataManager) : BaseDataLoader(dataManager) {
         save(DatasetGenerator.UPW_PROJECT_CATEGORY_DATASET)
         save(DatasetGenerator.UPW_STATUS)
         save(DatasetGenerator.UPW_ADJUSTMENT_REASON)
+        save(DatasetGenerator.STAFF_GRADE_DATASET)
+        save(ReferenceDataGenerator.STAFF_GRADE)
         save(ReferenceDataGenerator.GROUP_PLACEMENT_PROJECT_TYPE)
         save(ReferenceDataGenerator.INDIVIDUAL_PLACEMENT_PROJECT_TYPE)
         save(ReferenceDataGenerator.ETE_PROJECT_TYPE)
