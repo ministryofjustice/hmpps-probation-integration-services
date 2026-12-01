@@ -299,7 +299,7 @@ object UPWGenerator {
     )
 
     val UPW_DETAILS_ADJUSTMENT = generateUpwDetails(disposal = DISPOSAL_ADJUSTMENT)
-    val UPW_DETAILS_1 = generateUpwDetails(disposal = DISPOSAL_1)
+    val UPW_DETAILS_1 = generateUpwDetails(disposal = DISPOSAL_1, notes = "Unpaid work notes")
     val UPW_DETAILS_2 = generateUpwDetails(disposal = DISPOSAL_2)
     val UPW_DETAILS_3 = generateUpwDetails(disposal = DISPOSAL_3)
     val UPW_DETAILS_4 =
@@ -685,10 +685,12 @@ object UPWGenerator {
         softDeleted: Boolean = false,
         status: ReferenceData? = null,
         statusDate: ZonedDateTime = ZonedDateTime.now(),
+        notes: String? = null,
     ) = UnpaidWorkDetails(
         id = id, disposal = disposal, softDeleted = softDeleted,
         status = status,
-        statusDate = statusDate
+        statusDate = statusDate,
+        notes = notes,
     )
 
     fun generateUPWAdjustment(

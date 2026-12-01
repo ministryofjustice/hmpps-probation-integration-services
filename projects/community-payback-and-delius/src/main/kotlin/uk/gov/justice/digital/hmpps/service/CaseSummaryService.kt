@@ -70,6 +70,7 @@ class CaseSummaryService(
                 referralDate = disposal.event.referralDate,
                 convictionDate = disposal.event.convictionDate,
                 court = detail.disposal.event.court?.let { CodeDescription(it.code, it.courtName) },
+                notes = detail.notes,
                 mainOffence = Offence(
                     date = mainOffence.offenceDate,
                     count = mainOffence.offenceCount,

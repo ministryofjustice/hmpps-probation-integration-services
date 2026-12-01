@@ -28,6 +28,10 @@ class UnpaidWorkDetails(
     @Version
     var rowVersion: Long = 0,
 
+    @Lob
+    @Column(name = "notes")
+    var notes: String? = null,
+
     @ManyToOne
     @JoinColumn(name = "disposal_id")
     val disposal: Disposal,
