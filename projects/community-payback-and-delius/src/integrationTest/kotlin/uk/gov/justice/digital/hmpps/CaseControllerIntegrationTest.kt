@@ -21,6 +21,7 @@ import uk.gov.justice.digital.hmpps.model.ScheduleResponse
 import uk.gov.justice.digital.hmpps.model.UnpaidWorkDetails
 import uk.gov.justice.digital.hmpps.test.MockMvcExtensions.contentAsJson
 import uk.gov.justice.digital.hmpps.test.MockMvcExtensions.withToken
+import java.time.LocalDate
 
 @AutoConfigureMockMvc
 @SpringBootTest
@@ -248,6 +249,40 @@ class CaseControllerIntegrationTest @Autowired constructor(
             .andReturn().response.contentAsJson<ErrorResponse>().also {
                 assertThat(it.message).contains("Person with crn of X999999 not found")
             }
+    }
+
+    @Test
+    fun `returns historic and current disabilities including missing fields but excludes deleted records`() {
+        val response = mockMvc.get("/case/${PersonGenerator.DEFAULT_PERSON.crn}/disabilities") { withToken() }
+            .andExpect { status { isOk() } }
+            .andReturn().response.contentAsJson<List<Disability>>()
+
+        assertThat(response).containsExactlyInAnyOrder(
+            Disability(
+                type = CodeDescription("D1", "Disability type"),
+                condition = CodeDescription("C1", "Condition"),
+                diagnosed = CodeDescription("Y", "Diagnosed"),
+                startDate = LocalDate.of(2020, 1, 2),
+                endDate = LocalDate.of(2021, 3, 4),
+                notes = "Disability notes"
+            ),
+            Disability(
+                type = CodeDescription("D1", "Disability type"),
+                condition = null,
+                diagnosed = null,
+                startDate = null,
+                endDate = null,
+                notes = null
+            ),
+            Disability(
+                type = null,
+                condition = null,
+                diagnosed = null,
+                startDate = null,
+                endDate = null,
+                notes = "Type not recorded"
+            )
+        )
     }
 
     @Test
