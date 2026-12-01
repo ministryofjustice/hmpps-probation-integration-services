@@ -4,6 +4,7 @@ import uk.gov.justice.digital.hmpps.data.TestData.ATTENDED_COMPLIED
 import uk.gov.justice.digital.hmpps.data.generator.PersonGenerator.toCrn
 import uk.gov.justice.digital.hmpps.datetime.EuropeLondon
 import uk.gov.justice.digital.hmpps.entity.contact.Contact
+import uk.gov.justice.digital.hmpps.entity.contact.ContactAlert
 import uk.gov.justice.digital.hmpps.entity.contact.ContactType
 import uk.gov.justice.digital.hmpps.entity.sentence.Event
 import uk.gov.justice.digital.hmpps.entity.sentence.component.LicenceCondition
@@ -17,6 +18,8 @@ import java.time.ZonedDateTime
 import java.util.*
 
 object ContactGenerator {
+    fun Contact.alert() = ContactAlert(id = IdGenerator.id(), contactId = id)
+
     fun Event.contact(
         type: ContactType,
         date: LocalDate,
