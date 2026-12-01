@@ -64,7 +64,7 @@ interface UpwDetailsRepository : JpaRepository<UnpaidWorkDetails, Long> {
     @EntityGraph(attributePaths = ["disposal.upwRequirements", "disposal.upwRequirements.requirementSubCategory"])
     @Query(
         """
-            select distinct d from UnpaidWorkDetails d
+            select d from UnpaidWorkDetails d
             where d.disposal.event.id = :eventId
             and d.softDeleted = false
             and d.disposal.softDeleted = false
@@ -75,7 +75,7 @@ interface UpwDetailsRepository : JpaRepository<UnpaidWorkDetails, Long> {
     @EntityGraph(attributePaths = ["disposal.upwRequirements", "disposal.upwRequirements.requirementSubCategory"])
     @Query(
         """
-            select distinct d from UnpaidWorkDetails d
+            select d from UnpaidWorkDetails d
             where d.disposal.event.id in :eventId
             and d.softDeleted = false
             and d.disposal.softDeleted = false
