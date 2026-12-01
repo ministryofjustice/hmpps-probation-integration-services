@@ -94,6 +94,7 @@ class CaseControllerIntegrationTest @Autowired constructor(
         assertThat(response.unpaidWorkDetails[0].eventOutcome).isNotEmpty()
         assertThat(response.unpaidWorkDetails[0].eventOutcomeCode).isNotEmpty()
         assertThat(response.unpaidWorkDetails[0].unpaidWorkRequirements).isNotNull
+        assertThat(response.unpaidWorkDetails[0].notes).isEqualTo(UPWGenerator.UPW_DETAILS_1.notes)
     }
 
     @Test
