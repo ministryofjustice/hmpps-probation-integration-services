@@ -124,7 +124,6 @@ class AccreditedProgrammesAppointmentService(
         "typeCode" to typeCode,
         "outcomeCode" to outcomeCode,
     )
-
 }
 
 inline fun <reified T> Map<String, T>.reportMissing(codes: Set<String>) = also {
