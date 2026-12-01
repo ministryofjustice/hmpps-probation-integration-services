@@ -5,9 +5,15 @@ import java.time.LocalDate
 
 object DisabilityGenerator {
     val DATASET = DatasetGenerator.generateDataset(code = "DISABILITY TEST DATA")
-    val TYPE = ReferenceDataGenerator.generateReferenceData(code = "D1", description = "Disability type", datasetId = DATASET.id)
-    val CONDITION = ReferenceDataGenerator.generateReferenceData(code = "C1", description = "Condition", datasetId = DATASET.id)
-    val DIAGNOSED = ReferenceDataGenerator.generateReferenceData(code = "Y", description = "Diagnosed", datasetId = DATASET.id)
+    val TYPE = ReferenceDataGenerator.generateReferenceData(
+        code = "D1",
+        description = "Disability type",
+        datasetId = DATASET.id
+    )
+    val CONDITION =
+        ReferenceDataGenerator.generateReferenceData(code = "C1", description = "Condition", datasetId = DATASET.id)
+    val DIAGNOSED =
+        ReferenceDataGenerator.generateReferenceData(code = "Y", description = "Diagnosed", datasetId = DATASET.id)
 
     val COMPLETE = Disability(
         id = IdGenerator.getAndIncrement(),
