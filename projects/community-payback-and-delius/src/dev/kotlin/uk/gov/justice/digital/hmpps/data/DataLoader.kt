@@ -24,6 +24,7 @@ class DataLoader(dataManager: DataManager) : BaseDataLoader(dataManager) {
         loadProbationAreaUsers()
         loadPeople()
         loadPersonalCircumstances()
+        loadDisabilities()
         loadReferenceData()
         loadUnpaidWorkData()
         loadLimitedAccessData()
@@ -52,6 +53,18 @@ class DataLoader(dataManager: DataManager) : BaseDataLoader(dataManager) {
         save(PersonalCircumstancesGenerator.PERSONALCIRCUMSTANCE1)
         save(PersonalCircumstancesGenerator.PERSONALCIRCUMSTANCE2)
         save(PersonalCircumstancesGenerator.PERSONALCIRCUMSTANCE3)
+    }
+
+    fun loadDisabilities() {
+        save(DisabilityGenerator.DATASET)
+        save(DisabilityGenerator.TYPE)
+        save(DisabilityGenerator.CONDITION)
+        save(DisabilityGenerator.DIAGNOSED)
+        save(DisabilityGenerator.COMPLETE)
+        save(DisabilityGenerator.OPTIONAL_FIELDS_MISSING)
+        save(DisabilityGenerator.TYPE_MISSING)
+        save(DisabilityGenerator.DELETED)
+        save(DisabilityGenerator.OTHER_PERSON)
     }
 
     fun loadProviders() {

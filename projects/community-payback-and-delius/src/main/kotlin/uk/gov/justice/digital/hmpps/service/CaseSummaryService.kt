@@ -1,9 +1,11 @@
 package uk.gov.justice.digital.hmpps.service
 
 import org.springframework.stereotype.Service
+import uk.gov.justice.digital.hmpps.entity.person.DisabilityRepository
 import uk.gov.justice.digital.hmpps.entity.person.PersonRepository
 import uk.gov.justice.digital.hmpps.entity.person.PersonalCircumstanceRepository
 import uk.gov.justice.digital.hmpps.entity.person.getByCrn
+import uk.gov.justice.digital.hmpps.entity.toCodeDescription
 import uk.gov.justice.digital.hmpps.entity.sentence.EventRepository
 import uk.gov.justice.digital.hmpps.entity.sentence.MainOffenceRepository
 import uk.gov.justice.digital.hmpps.entity.unpaidwork.LinkedListRepository
@@ -22,6 +24,7 @@ class CaseSummaryService(
     private val userAccessService: UserAccessService,
     private val mainOffenceRepository: MainOffenceRepository,
     private val personalCircumstanceRepository: PersonalCircumstanceRepository,
+    private val disabilityRepository: DisabilityRepository,
 ) {
     fun getSummaryForCase(crn: String, username: String?): UnpaidWorkDetails {
         val person = personRepository.getByCrn(crn)
@@ -117,5 +120,20 @@ class CaseSummaryService(
                     notes = it.notes
                 )
             }
+    }
+
+    fun getDisabilities(crn: String): List<Disability> {
+        if (!personRepository.existsByCrn(crn)) throw NotFoundException("Person", "crn", crn)
+        val disabilities = disabilityRepository.findAllByPersonCrn(crn)
+        return disabilities.map {
+            Disability(
+                type = it.type?.toCodeDescription(),
+                condition = it.condition?.toCodeDescription(),
+                diagnosed = it.diagnosed?.toCodeDescription(),
+                startDate = it.startDate,
+                endDate = it.endDate,
+                notes = it.notes
+            )
+        }
     }
 }

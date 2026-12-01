@@ -14,11 +14,14 @@ import uk.gov.justice.digital.hmpps.data.generator.PersonGenerator
 import uk.gov.justice.digital.hmpps.data.generator.PersonalCircumstancesGenerator
 import uk.gov.justice.digital.hmpps.data.generator.UPWGenerator
 import uk.gov.justice.digital.hmpps.data.generator.UserGenerator
+import uk.gov.justice.digital.hmpps.model.CodeDescription
+import uk.gov.justice.digital.hmpps.model.Disability
 import uk.gov.justice.digital.hmpps.model.PersonalCircumstances
 import uk.gov.justice.digital.hmpps.model.ScheduleResponse
 import uk.gov.justice.digital.hmpps.model.UnpaidWorkDetails
 import uk.gov.justice.digital.hmpps.test.MockMvcExtensions.contentAsJson
 import uk.gov.justice.digital.hmpps.test.MockMvcExtensions.withToken
+import java.time.LocalDate
 
 @AutoConfigureMockMvc
 @SpringBootTest
@@ -247,5 +250,81 @@ class CaseControllerIntegrationTest @Autowired constructor(
             .andReturn().response.contentAsJson<ErrorResponse>().also {
                 assertThat(it.message).contains("Person with crn of X999999 not found")
             }
+    }
+
+    @Test
+    fun `returns historic and current disabilities including missing fields but excludes deleted records`() {
+        val response = mockMvc.get("/case/${PersonGenerator.DEFAULT_PERSON.crn}/disabilities") { withToken() }
+            .andExpect { status { isOk() } }
+            .andReturn().response.contentAsJson<List<Disability>>()
+
+        assertThat(response).containsExactlyInAnyOrder(
+            Disability(
+                type = CodeDescription("D1", "Disability type"),
+                condition = CodeDescription("C1", "Condition"),
+                diagnosed = CodeDescription("Y", "Diagnosed"),
+                startDate = LocalDate.of(2020, 1, 2),
+                endDate = LocalDate.of(2021, 3, 4),
+                notes = "Disability notes"
+            ),
+            Disability(
+                type = CodeDescription("D1", "Disability type"),
+                condition = null,
+                diagnosed = null,
+                startDate = null,
+                endDate = null,
+                notes = null
+            ),
+            Disability(
+                type = null,
+                condition = null,
+                diagnosed = null,
+                startDate = null,
+                endDate = null,
+                notes = "Type not recorded"
+            )
+        )
+    }
+
+    @Test
+    fun `returns only disabilities belonging to the requested person`() {
+        val response = mockMvc.get("/case/${PersonGenerator.SECOND_PERSON.crn}/disabilities") { withToken() }
+            .andExpect { status { isOk() } }
+            .andReturn().response.contentAsJson<List<Disability>>()
+
+        assertThat(response).containsExactly(
+            Disability(
+                type = CodeDescription("D1", "Disability type"),
+                condition = CodeDescription("C1", "Condition"),
+                diagnosed = CodeDescription("Y", "Diagnosed"),
+                startDate = null,
+                endDate = null,
+                notes = null
+            )
+        )
+    }
+
+    @Test
+    fun `returns empty disabilities for known person with none`() {
+        mockMvc.get("/case/${PersonGenerator.PERSON_2.crn}/disabilities") { withToken() }
+            .andExpect {
+                status { isOk() }
+                content { json("[]", JsonCompareMode.STRICT) }
+            }
+    }
+
+    @Test
+    fun `returns 404 for unknown person disabilities`() {
+        mockMvc.get("/case/X999999/disabilities") { withToken() }
+            .andExpect { status { isNotFound() } }
+            .andReturn().response.contentAsJson<ErrorResponse>().also {
+                assertThat(it.message).contains("Person with crn of X999999 not found")
+            }
+    }
+
+    @Test
+    fun `requires authentication for disabilities`() {
+        mockMvc.get("/case/${PersonGenerator.DEFAULT_PERSON.crn}/disabilities")
+            .andExpect { status { isUnauthorized() } }
     }
 }
