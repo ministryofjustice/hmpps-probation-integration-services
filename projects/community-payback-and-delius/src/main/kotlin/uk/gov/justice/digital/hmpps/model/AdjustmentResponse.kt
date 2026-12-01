@@ -14,7 +14,7 @@ data class Adjustment(
     val date: LocalDate,
     val reason: CodeName,
     val minutes: Int,
-    val lastUpdatedBy: String?
+    val lastUpdatedBy: String
 )
 
 data class AdjustmentPostResponse(

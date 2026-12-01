@@ -46,7 +46,7 @@ data class AppointmentScheduleResponse(
     val outcome: CodeDescription?,
     val minutesCredited: Long,
     val allocationId: Long?,
-    val lastUpdatedBy: String?
+    val lastUpdatedBy: String
 )
 
 fun UnpaidWorkAllocation.toAllocationResponse() = AllocationResponse(
@@ -84,5 +84,5 @@ fun UnpaidWorkAppointment.toAppointmentScheduleResponse() = AppointmentScheduleR
     outcome = contact.outcome?.toCodeDescription(),
     minutesCredited = minutesCredited ?: 0,
     allocationId = allocation?.id,
-    lastUpdatedBy = lastUpdatedByUser?.username,
+    lastUpdatedBy = lastUpdatedByUser.username,
 )

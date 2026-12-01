@@ -10,5 +10,5 @@ data class SessionResponseAppointmentSummary(
     val case: Case,
     val outcome: CodeDescription?,
     val requirementProgress: RequirementProgress,
-    val lastUpdatedBy: String?
+    val lastUpdatedBy: String
 )
