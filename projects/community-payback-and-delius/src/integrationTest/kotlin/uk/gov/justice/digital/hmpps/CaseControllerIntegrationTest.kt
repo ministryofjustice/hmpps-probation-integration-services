@@ -10,8 +10,11 @@ import org.springframework.test.json.JsonCompareMode
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.get
 import uk.gov.justice.digital.hmpps.advice.ErrorResponse
+import uk.gov.justice.digital.hmpps.data.generator.OffenderManagerGenerator
 import uk.gov.justice.digital.hmpps.data.generator.PersonGenerator
 import uk.gov.justice.digital.hmpps.data.generator.PersonalCircumstancesGenerator
+import uk.gov.justice.digital.hmpps.data.generator.StaffGenerator
+import uk.gov.justice.digital.hmpps.data.generator.TeamGenerator
 import uk.gov.justice.digital.hmpps.data.generator.UPWGenerator
 import uk.gov.justice.digital.hmpps.data.generator.UserGenerator
 import uk.gov.justice.digital.hmpps.model.CodeDescription
@@ -133,6 +136,18 @@ class CaseControllerIntegrationTest @Autowired constructor(
                 grade = CodeDescription(code = "PO", description = "Probation Officer")
             )
         )
+    }
+
+    @Test
+    fun `seeded offender manager includes allocated staff and team`() {
+        val row = entityManager.createNativeQuery(
+            "select allocation_staff_id, team_id from offender_manager where offender_manager_id = :id"
+        )
+            .setParameter("id", OffenderManagerGenerator.PERSON_2_OFFENDER_MANAGER.id)
+            .singleResult as Array<*>
+
+        assertThat((row[0] as Number).toLong()).isEqualTo(StaffGenerator.DEFAULT_STAFF.id)
+        assertThat((row[1] as Number).toLong()).isEqualTo(TeamGenerator.DEFAULT_UPW_TEAM.id)
     }
 
     @Test

@@ -1,7 +1,7 @@
 package uk.gov.justice.digital.hmpps.data.generator
 
+import uk.gov.justice.digital.hmpps.data.entity.PersonManager
 import uk.gov.justice.digital.hmpps.entity.staff.Officer
-import uk.gov.justice.digital.hmpps.entity.staff.OffenderManager
 import java.time.LocalDate
 
 object OffenderManagerGenerator {
@@ -15,14 +15,14 @@ object OffenderManagerGenerator {
         startDate = LocalDate.now().minusDays(1),
     )
 
-    val PERSON_2_OFFENDER_MANAGER = OffenderManager(
+    val PERSON_2_OFFENDER_MANAGER = PersonManager(
         id = IdGenerator.getAndIncrement(),
-        endDate = null,
+        personId = PersonGenerator.PERSON_2.id,
+        staff = StaffGenerator.DEFAULT_STAFF,
+        team = TeamGenerator.DEFAULT_UPW_TEAM,
         softDeleted = false,
-        activeFlag = true,
-        person = PersonGenerator.PERSON_2,
+        active = true,
         trustProviderFlag = OFFICER.trustProviderFlag,
         staffEmployeeId = OFFICER.staffEmployeeId,
-        officer = OFFICER,
     )
 }

@@ -107,6 +107,7 @@ class DataLoader(dataManager: DataManager) : BaseDataLoader(dataManager) {
     }
 
     fun loadOffenderManagers() {
+        save(OffenderManagerGenerator.OFFICER)
         save(OffenderManagerGenerator.PERSON_2_OFFENDER_MANAGER)
         save(PersonGenerator.DEFAULT_PERSON_MANAGER)
     }
