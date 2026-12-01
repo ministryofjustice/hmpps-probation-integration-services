@@ -42,4 +42,9 @@ class CaseController(
         @PathVariable crn: String,
         @RequestParam(required = false, defaultValue = "false") activeOnly: Boolean
     ) = caseSummaryService.getPersonalCircumstances(crn, activeOnly)
+
+    @GetMapping("/{crn}/disabilities")
+    fun getDisabilities(
+        @PathVariable crn: String,
+    ) = caseSummaryService.getDisabilities(crn)
 }
