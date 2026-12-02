@@ -1,0 +1,28 @@
+# Common values
+generic-service:
+  nameOverride: calculate-release-dates-and-delius
+  serviceAccountName: calculate-release-dates-and-delius
+
+  image:
+    repository: ghcr.io/ministryofjustice/hmpps-probation-integration-services/calculate-release-dates-and-delius
+
+  ingress:
+    tlsSecretName: calculate-release-dates-and-delius-cert
+
+  namespace_secrets:
+    common:
+      SPRING_DATASOURCE_URL: DB_URL
+    calculate-release-dates-and-delius-client-credentials:
+      OAUTH2_CLIENT-ID: CLIENT_ID
+      OAUTH2_CLIENT-SECRET: CLIENT_SECRET
+    calculate-release-dates-and-delius-database:
+      SPRING_DATASOURCE_USERNAME: DB_USERNAME
+      SPRING_DATASOURCE_PASSWORD: DB_PASSWORD
+    calculate-release-dates-and-delius-sentry:
+      SENTRY_DSN: SENTRY_DSN
+    calculate-release-dates-and-delius-queue:
+      MESSAGING_CONSUMER_QUEUE: QUEUE_NAME
+
+generic-prometheus-alerts:
+  targetApplication: calculate-release-dates-and-delius
+

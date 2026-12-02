@@ -1,0 +1,9 @@
+database:
+  access:
+    username_key: /calculate-release-dates-and-delius/db-username
+    password_key: /calculate-release-dates-and-delius/db-password
+
+  audit:
+    username: CalculateReleaseDatesAndDelius
+    forename: Probation Integration # TODO change this to something meaningful for your service
+    surname: Service

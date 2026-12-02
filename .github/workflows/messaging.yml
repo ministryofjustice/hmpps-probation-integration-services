@@ -59,6 +59,7 @@ on:
           - community-payback-and-delius-queue
           - cosso-and-delius-queue
           - warrant-risk-assessment-and-delius-queue
+          - calculate-release-dates-and-delius-queue
           # ^ add new queues here
 
 jobs:
