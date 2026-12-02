@@ -129,6 +129,37 @@ class GetAppointmentIntegrationTest @Autowired constructor(
     }
 
     @Test
+    fun `appointment page assigns requirement managers by disposal`() {
+        val first = UPWGenerator.DEFAULT_UPW_APPOINTMENT
+        val second = UPW_APPOINTMENT_WITHOUT_PICKUP
+        val noManager = UPWGenerator.UPW_APPOINTMENT_TO_UPDATE.first()
+        val response = mockMvc
+            .get("/appointments?username=DefaultUser&appointmentIds=${first.id}&appointmentIds=${second.id}&appointmentIds=${noManager.id}&size=10") {
+                withToken()
+            }
+            .andExpect { status { isOk() } }
+            .andReturn().response.contentAsJson<PagedModel<AppointmentsResponse>>()
+
+        assertThat(response.content).hasSize(3)
+        val managersByAppointment = response.content.associate { it.id to it.case.requirementManagers }
+        assertThat(managersByAppointment.getValue(first.id)).containsExactly(
+            RequirementManagerModel(
+                requirementId = UPWGenerator.DEFAULT_RQMNT.id,
+                name = StaffName(forename = "Case", middleName = "Test", surname = "Manager"),
+                grade = CodeDescription(code = "PO", description = "Probation Officer"),
+            )
+        )
+        assertThat(managersByAppointment.getValue(second.id)).containsExactly(
+            RequirementManagerModel(
+                requirementId = UPWGenerator.SECOND_RQMNT.id,
+                name = StaffName(forename = "Default", middleName = null, surname = "Staff"),
+                grade = null,
+            )
+        )
+        assertThat(managersByAppointment.getValue(noManager.id)).isEmpty()
+    }
+
+    @Test
     fun `returns 2xx when limited access check passes but with current restriction flag true`() {
         val appointmentId = UPWGenerator.LAO_RESTRICTED_UPW_APPOINTMENT.id
         val response =

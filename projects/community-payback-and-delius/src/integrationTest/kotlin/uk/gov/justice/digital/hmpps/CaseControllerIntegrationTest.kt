@@ -11,6 +11,7 @@ import org.springframework.test.web.servlet.get
 import uk.gov.justice.digital.hmpps.advice.ErrorResponse
 import uk.gov.justice.digital.hmpps.data.generator.PersonGenerator
 import uk.gov.justice.digital.hmpps.data.generator.PersonalCircumstancesGenerator
+import uk.gov.justice.digital.hmpps.data.generator.RequirementManagerGenerator
 import uk.gov.justice.digital.hmpps.data.generator.UPWGenerator
 import uk.gov.justice.digital.hmpps.data.generator.UserGenerator
 import uk.gov.justice.digital.hmpps.model.CodeDescription
@@ -156,6 +157,22 @@ class CaseControllerIntegrationTest @Autowired constructor(
                 name = StaffName(forename = "Default", middleName = null, surname = "Staff"),
                 grade = null,
             ),
+        )
+    }
+
+    @Test
+    fun `summary includes requirement manager when sentence has no unpaid work details`() {
+        val response = mockMvc.get("/case/${PersonGenerator.PERSON_2.crn}/summary") { withToken() }
+            .andExpect { status { isOk() } }
+            .andReturn().response.contentAsJson<UnpaidWorkDetails>()
+
+        assertThat(response.unpaidWorkDetails).isEmpty()
+        assertThat(response.case.requirementManagers).containsExactly(
+            RequirementManagerModel(
+                requirementId = RequirementManagerGenerator.REQUIREMENT_WITHOUT_UPW_DETAILS.id,
+                name = StaffName(forename = "Case", middleName = "Test", surname = "Manager"),
+                grade = CodeDescription(code = "PO", description = "Probation Officer"),
+            )
         )
     }
 

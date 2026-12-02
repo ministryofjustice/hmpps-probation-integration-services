@@ -15,6 +15,7 @@ import uk.gov.justice.digital.hmpps.entity.contact.ContactType
 import uk.gov.justice.digital.hmpps.entity.contact.toCodeDescription
 import uk.gov.justice.digital.hmpps.entity.sentence.EventRepository
 import uk.gov.justice.digital.hmpps.entity.staff.OfficeLocationRepository
+import uk.gov.justice.digital.hmpps.entity.staff.RequirementManagerRepository
 import uk.gov.justice.digital.hmpps.entity.staff.StaffRepository
 import uk.gov.justice.digital.hmpps.entity.staff.TeamRepository
 import uk.gov.justice.digital.hmpps.entity.staff.toModel
@@ -44,12 +45,14 @@ class CommunityPaybackAppointmentsService(
     private val upwDetailsRepository: UpwDetailsRepository,
     private val officeLocationRepository: OfficeLocationRepository,
     private val teamRepository: TeamRepository,
+    private val requirementManagerRepository: RequirementManagerRepository,
 ) {
     fun getAppointment(projectCode: String, appointmentId: Long, username: String): AppointmentResponse {
         val project = unpaidWorkProjectRepository.getByCode(projectCode)
         val appointment = unpaidWorkAppointmentRepository.getAppointment(appointmentId)
         val limitedAccess = userAccessService.caseAccessFor(username, appointment.person.crn)
-        val case = appointment.toAppointmentResponseCase(limitedAccess)
+        val requirementManagers = requirementManagersByDisposal(listOf(appointment))
+        val case = appointment.toAppointmentResponseCase(limitedAccess, requirementManagers)
 
         return AppointmentResponse(
             id = appointmentId,
@@ -122,6 +125,7 @@ class CommunityPaybackAppointmentsService(
         val minutes = unpaidWorkAppointmentRepository.getUpwRequiredAndCompletedMinutes(upwDetailsIds)
             .associateBy { it.id }.mapValues { (_, v) -> v.toModel() }
         val limitedAccess = userAccessService.userAccessFor(username, crns).access.associateBy { it.crn }
+        val requirementManagers = requirementManagersByDisposal(appointments.content)
         return PagedModel(appointments.map {
             val limitedAccess = limitedAccess.getValue(it.person.crn)
             val outcome = it.contact.outcome
@@ -140,7 +144,7 @@ class CommunityPaybackAppointmentsService(
                 endTime = it.endTime,
                 minutesCredited = it.minutesCredited,
                 daysOverdue = daysOverdue,
-                case = it.toAppointmentResponseCase(limitedAccess),
+                case = it.toAppointmentResponseCase(limitedAccess, requirementManagers),
                 eventNumber = it.details.disposal.event.number.toInt(),
                 project = projectSummary,
                 requirementProgress = checkNotNull(minutes[it.details.id]),
@@ -159,13 +163,14 @@ class CommunityPaybackAppointmentsService(
         val upwDetailsIds = appointments.map { it.details.id }.distinct()
         val minutes = unpaidWorkAppointmentRepository.getUpwRequiredAndCompletedMinutes(upwDetailsIds)
             .associateBy { it.id }.mapValues { (_, v) -> v.toModel() }
+        val requirementManagers = requirementManagersByDisposal(appointments)
 
         val appointmentSummaries = appointments.map {
             val limitedAccess = userAccessService.caseAccessFor(username, it.person.crn)
 
             SessionResponseAppointmentSummary(
                 id = it.id,
-                case = it.toAppointmentResponseCase(limitedAccess),
+                case = it.toAppointmentResponseCase(limitedAccess, requirementManagers),
                 outcome = it.contact.outcome?.toCodeDescription(),
                 requirementProgress = checkNotNull(minutes[it.details.id]),
                 lastUpdatedBy = it.lastUpdatedByUser.username
@@ -349,8 +354,17 @@ class CommunityPaybackAppointmentsService(
         })
     }
 
+    private fun requirementManagersByDisposal(
+        appointments: Collection<UnpaidWorkAppointment>
+    ): Map<Long, List<RequirementManagerModel>> {
+        val disposalIds = appointments.map { it.details.disposal.id }.distinct()
+        return disposalIds.chunked(500).flatMap { requirementManagerRepository.findForDisposals(it) }
+            .groupBy({ it.disposalId }, { it.toModel() })
+    }
+
     private fun UnpaidWorkAppointment.toAppointmentResponseCase(
-        limitedAccess: CaseAccess
+        limitedAccess: CaseAccess,
+        requirementManagers: Map<Long, List<RequirementManagerModel>>,
     ) = Case(
         crn = person.crn,
         name = PersonName(
@@ -364,10 +378,7 @@ class CommunityPaybackAppointmentsService(
         currentRestriction = limitedAccess.userRestricted,
         restrictionMessage = limitedAccess.restrictionMessage,
         personManager = person.personManager.toModel(),
-        requirementManagers = details.disposal.upwRequirements
-            .filterNot { it.softDeleted }
-            .mapNotNull { it.requirementManager }
-            .map { it.toModel() }
+        requirementManagers = requirementManagers[details.disposal.id].orEmpty()
     )
 
     private fun penaltyTimeToHHmm(minutes: Long?): String {
