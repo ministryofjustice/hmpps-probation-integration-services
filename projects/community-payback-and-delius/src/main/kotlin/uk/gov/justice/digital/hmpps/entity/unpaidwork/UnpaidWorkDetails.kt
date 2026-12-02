@@ -76,7 +76,6 @@ interface UpwDetailsRepository : JpaRepository<UnpaidWorkDetails, Long> {
         "disposal.upwRequirements",
         "disposal.upwRequirements.requirementMainCategory",
         "disposal.upwRequirements.requirementSubCategory",
-        "disposal.upwRequirements.requirementManager.staff.grade",
     ])
     @Query(
         """
