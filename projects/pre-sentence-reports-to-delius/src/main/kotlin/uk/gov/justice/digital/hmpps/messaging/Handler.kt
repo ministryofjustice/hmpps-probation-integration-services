@@ -30,20 +30,20 @@ class Handler(
     )
     override fun handle(notification: Notification<HmppsDomainEvent>) {
         telemetryService.notificationReceived(notification)
-        val file = detailService.getDetail<ByteArray>(notification.message)
+        val file by lazy { detailService.getDetail<ByteArray>(notification.message) }
         when (notification.eventType) {
             PRE_SENTENCE_REPORT_CREATED -> {
-                documentService.uploadDocument(notification.message, file, "Y", "N")
+                documentService.uploadDocument(notification.message, file, "Y", "N", false)
                 telemetryService.trackEvent("DocumentUploaded", notification.message.telemetry())
             }
 
             PRE_SENTENCE_REPORT_COMPLETED -> {
-                documentService.uploadDocument(notification.message, file, "N", "N")
+                documentService.uploadDocument(notification.message, file, "N", "N", false)
                 telemetryService.trackEvent("DocumentMarkedAsCompleted", notification.message.telemetry())
             }
 
             PRE_SENTENCE_REPORT_LOCKED -> {
-                documentService.uploadDocument(notification.message, file, "Y", "N")
+                documentService.uploadDocument(notification.message, file, "Y", "N", true)
                 telemetryService.trackEvent("DocumentLocked", notification.message.telemetry())
             }
 
