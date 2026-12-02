@@ -36,14 +36,17 @@ class Handler(
                 documentService.uploadDocument(notification.message, file, "Y", "N")
                 telemetryService.trackEvent("DocumentUploaded", notification.message.telemetry())
             }
+
             PRE_SENTENCE_REPORT_COMPLETED -> {
                 documentService.uploadDocument(notification.message, file, "N", "N")
                 telemetryService.trackEvent("DocumentMarkedAsCompleted", notification.message.telemetry())
             }
+
             PRE_SENTENCE_REPORT_LOCKED -> {
                 documentService.uploadDocument(notification.message, file, "Y", "N")
                 telemetryService.trackEvent("DocumentLocked", notification.message.telemetry())
             }
+
             else -> {
                 telemetryService.trackEvent("UnknownEventType", notification.message.telemetry())
             }
