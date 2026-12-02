@@ -68,6 +68,13 @@ class GetAppointmentIntegrationTest @Autowired constructor(
         assertThat(response.case.personManager).isEqualTo(
             PersonManagerModel(StaffName(forename = "Default", middleName = null, surname = "Staff"), grade = null)
         )
+        assertThat(response.case.requirementManagers).containsExactly(
+            RequirementManagerModel(
+                requirementId = UPWGenerator.DEFAULT_RQMNT.id,
+                name = StaffName(forename = "Case", middleName = "Test", surname = "Manager"),
+                grade = CodeDescription(code = "PO", description = "Probation Officer"),
+            )
+        )
         assertThat(response.event.number).isEqualTo(1)
         assertThat(response.penaltyHours).isEqualTo("01:05")
         assertThat(response.enforcementAction!!.respondBy).isEqualTo(DEFAULT_ENFORCEMENT.responseDate)
@@ -91,8 +98,34 @@ class GetAppointmentIntegrationTest @Autowired constructor(
         assertThat(response.appointmentSummaries[0].case.personManager).isEqualTo(
             PersonManagerModel(StaffName(forename = "Default", middleName = null, surname = "Staff"), grade = null)
         )
+        assertThat(response.appointmentSummaries[0].case.requirementManagers).containsExactly(
+            RequirementManagerModel(
+                requirementId = UPWGenerator.DEFAULT_RQMNT.id,
+                name = StaffName(forename = "Case", middleName = "Test", surname = "Manager"),
+                grade = CodeDescription(code = "PO", description = "Probation Officer"),
+            )
+        )
         assertThat(response.appointmentSummaries[0].requirementProgress.requiredMinutes).isEqualTo(120 * 60)
         assertThat(response.appointmentSummaries[0].requirementProgress.adjustments).isEqualTo(4)
+    }
+
+    @Test
+    fun `appointment list includes managers for the appointment requirement`() {
+        val response = mockMvc
+            .get("/appointments?username=DefaultUser&appointmentIds=${UPWGenerator.DEFAULT_UPW_APPOINTMENT.id}") {
+                withToken()
+            }
+            .andExpect { status { isOk() } }
+            .andReturn().response.contentAsJson<PagedModel<AppointmentsResponse>>()
+
+        assertThat(response.content).hasSize(1)
+        assertThat(response.content.single().case.requirementManagers).containsExactly(
+            RequirementManagerModel(
+                requirementId = UPWGenerator.DEFAULT_RQMNT.id,
+                name = StaffName(forename = "Case", middleName = "Test", surname = "Manager"),
+                grade = CodeDescription(code = "PO", description = "Probation Officer"),
+            )
+        )
     }
 
     @Test

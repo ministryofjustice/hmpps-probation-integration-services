@@ -364,6 +364,10 @@ class CommunityPaybackAppointmentsService(
         currentRestriction = limitedAccess.userRestricted,
         restrictionMessage = limitedAccess.restrictionMessage,
         personManager = person.personManager.toModel(),
+        requirementManagers = details.disposal.upwRequirements
+            .filterNot { it.softDeleted }
+            .mapNotNull { it.requirementManager }
+            .map { it.toModel() }
     )
 
     private fun penaltyTimeToHHmm(minutes: Long?): String {

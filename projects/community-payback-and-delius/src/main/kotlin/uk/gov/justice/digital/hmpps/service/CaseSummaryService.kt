@@ -32,6 +32,9 @@ class CaseSummaryService(
         val personId = person.id
         val laoStatus = getLaoStatus(crn, username)
         val events = eventRepository.getByPersonId(personId)
+        val requirementManagers = events.flatMap { it.disposal?.upwRequirements.orEmpty() }
+            .filterNot { it.softDeleted }
+            .mapNotNull { it.requirementManager }
         val details = upwDetailsRepository.findByEventIdIn(events.map { it.id })
         val requiredMinutes = unpaidWorkAppointmentRepository
             .getUpwRequiredAndCompletedMinutes(details.map { it.id })
@@ -54,7 +57,8 @@ class CaseSummaryService(
             exclusionMessage = laoStatus.exclusionMessage,
             currentRestriction = laoStatus.userRestricted,
             restrictionMessage = laoStatus.restrictionMessage,
-            personManager = person.personManager.toModel()
+            personManager = person.personManager.toModel(),
+            requirementManagers = requirementManagers.map { it.toModel() }
         )
 
         val upwMinutes = details.mapNotNull { detail ->

@@ -17,6 +17,7 @@ import uk.gov.justice.digital.hmpps.model.CodeDescription
 import uk.gov.justice.digital.hmpps.model.Disability
 import uk.gov.justice.digital.hmpps.model.PersonManagerModel
 import uk.gov.justice.digital.hmpps.model.PersonalCircumstances
+import uk.gov.justice.digital.hmpps.model.RequirementManagerModel
 import uk.gov.justice.digital.hmpps.model.ScheduleResponse
 import uk.gov.justice.digital.hmpps.model.StaffName
 import uk.gov.justice.digital.hmpps.model.UnpaidWorkDetails
@@ -136,6 +137,29 @@ class CaseControllerIntegrationTest @Autowired constructor(
     }
 
     @Test
+    fun `summary includes only active managers of non-deleted unpaid work requirements`() {
+        val response =
+            mockMvc.get("/case/${PersonGenerator.DEFAULT_PERSON.crn}/summary?username=${UserGenerator.DEFAULT_USER.username}") {
+                withToken()
+            }
+                .andExpect { status { isOk() } }
+                .andReturn().response.contentAsJson<UnpaidWorkDetails>()
+
+        assertThat(response.case.requirementManagers).containsExactlyInAnyOrder(
+            RequirementManagerModel(
+                requirementId = UPWGenerator.DEFAULT_RQMNT.id,
+                name = StaffName(forename = "Case", middleName = "Test", surname = "Manager"),
+                grade = CodeDescription(code = "PO", description = "Probation Officer"),
+            ),
+            RequirementManagerModel(
+                requirementId = UPWGenerator.SECOND_RQMNT.id,
+                name = StaffName(forename = "Default", middleName = null, surname = "Staff"),
+                grade = null,
+            ),
+        )
+    }
+
+    @Test
     fun `summary selects active non-deleted manager`() {
         mockMvc.get("/case/${PersonGenerator.PERSON_2.crn}/summary?username=${UserGenerator.DEFAULT_USER.username}") {
             withToken()
@@ -161,6 +185,7 @@ class CaseControllerIntegrationTest @Autowired constructor(
                 grade = null,
             )
         )
+        assertThat(response.case.requirementManagers).isEmpty()
     }
 
     @Test

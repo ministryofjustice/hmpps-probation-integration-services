@@ -4,6 +4,8 @@ import jakarta.persistence.*
 import org.hibernate.annotations.Immutable
 import org.hibernate.type.NumericBooleanConverter
 import org.hibernate.type.YesNoConverter
+import uk.gov.justice.digital.hmpps.entity.staff.PersonManager
+import uk.gov.justice.digital.hmpps.entity.staff.RequirementManager
 
 @Entity
 @Table(name = "rqmnt")
@@ -30,7 +32,10 @@ class Requirement(
 
     @Column(columnDefinition = "number")
     @Convert(converter = NumericBooleanConverter::class)
-    val softDeleted: Boolean
+    val softDeleted: Boolean,
+
+    @OneToOne(mappedBy = "requirement")
+    val requirementManager: RequirementManager? = null,
 )
 
 @Immutable
@@ -65,5 +70,6 @@ class RequirementSubCategory(
 
     @Column(name = "selectable")
     @Convert(converter = YesNoConverter::class)
-    val selectable: Boolean = true
+    val selectable: Boolean = true,
+
 )
