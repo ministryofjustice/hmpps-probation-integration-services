@@ -1,6 +1,7 @@
 package uk.gov.justice.digital.hmpps.data.generator
 
 import uk.gov.justice.digital.hmpps.entity.person.Person
+import uk.gov.justice.digital.hmpps.entity.staff.PersonManager
 import uk.gov.justice.digital.hmpps.entity.staff.Staff
 import uk.gov.justice.digital.hmpps.entity.staff.Team
 import java.time.LocalDate
@@ -17,7 +18,11 @@ object PersonGenerator {
         crn = "Z009999",
         forename = "Default",
         surname = "Person_2",
-        dateOfBirth = LocalDate.of(1987, 3, 9)
+        dateOfBirth = LocalDate.of(1987, 3, 9),
+        personManager = generatePersonManager(
+            staff = StaffGenerator.MANAGER_STAFF,
+            team = TeamGenerator.DEFAULT_UPW_TEAM,
+        )
     )
 
     val SECOND_PERSON = generatePerson(
@@ -48,11 +53,7 @@ object PersonGenerator {
         dateOfBirth = LocalDate.of(1992, 8, 30)
     )
 
-    val DEFAULT_PERSON_MANAGER = generatePersonManager(
-        personId = DEFAULT_PERSON.id,
-        staff = StaffGenerator.DEFAULT_STAFF,
-        team = TeamGenerator.DEFAULT_UPW_TEAM,
-    )
+    val DEFAULT_PERSON_MANAGER = DEFAULT_PERSON.personManager
 
     fun generatePerson(
         id: Long = IdGenerator.getAndIncrement(),
@@ -61,34 +62,26 @@ object PersonGenerator {
         secondName: String? = null,
         thirdName: String? = null,
         surname: String,
-        dateOfBirth: LocalDate
-    ) = Person(id, crn, forename, secondName, thirdName, surname, dateOfBirth)
+        dateOfBirth: LocalDate,
+        personManager: PersonManager = generatePersonManager(
+            staff = StaffGenerator.DEFAULT_STAFF,
+            team = TeamGenerator.DEFAULT_UPW_TEAM,
+        ),
+    ) = Person(id, crn, forename, secondName, thirdName, surname, dateOfBirth, personManager = personManager)
 
     fun generatePersonManager(
         id: Long = IdGenerator.getAndIncrement(),
-        personId: Long,
         staff: Staff,
         team: Team,
         active: Boolean = true,
-        softDeleted: Boolean = false
-    ) = PersonManagerFixture(
+        softDeleted: Boolean = false,
+        person: Person? = null,
+    ) = PersonManager(
         id = id,
-        personId = personId,
         staff = staff,
         team = team,
-        active = active,
-        softDeleted = softDeleted
+        activeFlag = active,
+        softDeleted = softDeleted,
+        person = person,
     )
 }
-
-data class PersonManagerFixture(
-    val id: Long,
-    val personId: Long,
-    val staff: Staff,
-    val team: Team,
-    val active: Boolean = true,
-    val softDeleted: Boolean = false,
-    val trustProviderFlag: Boolean = true,
-    val staffEmployeeId: Long = 900001,
-    val endDate: LocalDate? = null,
-)

@@ -11,7 +11,9 @@ import jakarta.persistence.Table
 import org.hibernate.annotations.SQLRestriction
 import org.hibernate.type.NumericBooleanConverter
 import uk.gov.justice.digital.hmpps.entity.person.Person
-import java.time.LocalDate
+import uk.gov.justice.digital.hmpps.entity.toCodeDescription
+import uk.gov.justice.digital.hmpps.model.PersonManagerModel
+import uk.gov.justice.digital.hmpps.model.StaffName
 
 @Entity
 @Table(name = "offender_manager")
@@ -21,9 +23,6 @@ class PersonManager(
     @Column(name = "offender_manager_id")
     val id: Long = 0,
 
-    @Column(name = "end_date")
-    val endDate: LocalDate? = null,
-
     @Column(columnDefinition = "number")
     @Convert(converter = NumericBooleanConverter::class)
     val softDeleted: Boolean,
@@ -32,18 +31,20 @@ class PersonManager(
     @Convert(converter = NumericBooleanConverter::class)
     val activeFlag: Boolean,
 
-    @Column(name = "trust_provider_flag", columnDefinition = "number")
-    @Convert(converter = NumericBooleanConverter::class)
-    val trustProviderFlag: Boolean,
-
-    @Column(name = "staff_employee_id")
-    val staffEmployeeId: Long,
-
     @ManyToOne
     @JoinColumn(name = "allocation_staff_id")
     val staff: Staff,
 
+    @ManyToOne
+    @JoinColumn(name = "team_id")
+    val team: Team,
+
     @OneToOne
     @JoinColumn(name = "offender_id")
-    val person: Person,
+    val person: Person? = null,
+)
+
+fun PersonManager.toModel() = PersonManagerModel(
+    name = StaffName(forename = staff.forename, surname = staff.surname, middleName = staff.middleName),
+    grade = staff.grade?.toCodeDescription(),
 )

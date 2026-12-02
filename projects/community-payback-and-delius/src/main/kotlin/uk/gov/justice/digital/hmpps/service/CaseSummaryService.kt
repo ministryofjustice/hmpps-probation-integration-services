@@ -6,6 +6,7 @@ import uk.gov.justice.digital.hmpps.entity.person.PersonRepository
 import uk.gov.justice.digital.hmpps.entity.person.PersonalCircumstanceRepository
 import uk.gov.justice.digital.hmpps.entity.person.getByCrn
 import uk.gov.justice.digital.hmpps.entity.toCodeDescription
+import uk.gov.justice.digital.hmpps.entity.staff.toModel
 import uk.gov.justice.digital.hmpps.entity.sentence.EventRepository
 import uk.gov.justice.digital.hmpps.entity.sentence.MainOffenceRepository
 import uk.gov.justice.digital.hmpps.entity.unpaidwork.LinkedListRepository
@@ -30,7 +31,6 @@ class CaseSummaryService(
         val person = personRepository.getByCrn(crn)
         val personId = person.id
         val laoStatus = getLaoStatus(crn, username)
-        val personManager = person.personManager.staff
         val events = eventRepository.getByPersonId(personId)
         val details = upwDetailsRepository.findByEventIdIn(events.map { it.id })
         val requiredMinutes = unpaidWorkAppointmentRepository
@@ -54,16 +54,7 @@ class CaseSummaryService(
             exclusionMessage = laoStatus.exclusionMessage,
             currentRestriction = laoStatus.userRestricted,
             restrictionMessage = laoStatus.restrictionMessage,
-            personManager = personManager.let {
-                PersonManagerModel(
-                    name = StaffName(
-                        forename = it.forename,
-                        surname = it.surname,
-                        middleName = it.middleName,
-                    ),
-                    grade = it.grade?.toCodeDescription()
-                )
-            }
+            personManager = person.personManager.toModel()
         )
 
         val upwMinutes = details.mapNotNull { detail ->

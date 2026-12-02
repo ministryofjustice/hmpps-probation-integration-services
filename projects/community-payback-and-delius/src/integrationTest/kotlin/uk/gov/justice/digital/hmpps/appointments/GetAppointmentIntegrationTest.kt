@@ -65,6 +65,9 @@ class GetAppointmentIntegrationTest @Autowired constructor(
         assertThat(response.version).isEqualTo(versions)
         assertThat(response.project.name).isEqualTo("Default UPW Project")
         assertThat(response.case.crn).isEqualTo(PersonGenerator.DEFAULT_PERSON.crn)
+        assertThat(response.case.personManager).isEqualTo(
+            PersonManagerModel(StaffName(forename = "Default", middleName = null, surname = "Staff"), grade = null)
+        )
         assertThat(response.event.number).isEqualTo(1)
         assertThat(response.penaltyHours).isEqualTo("01:05")
         assertThat(response.enforcementAction!!.respondBy).isEqualTo(DEFAULT_ENFORCEMENT.responseDate)
@@ -85,6 +88,9 @@ class GetAppointmentIntegrationTest @Autowired constructor(
         assertThat(response.project.name).isEqualTo("Default UPW Project")
         assertThat(response.appointmentSummaries.size).isEqualTo(1)
         assertThat(response.appointmentSummaries[0].case.crn).isEqualTo("Z000001")
+        assertThat(response.appointmentSummaries[0].case.personManager).isEqualTo(
+            PersonManagerModel(StaffName(forename = "Default", middleName = null, surname = "Staff"), grade = null)
+        )
         assertThat(response.appointmentSummaries[0].requirementProgress.requiredMinutes).isEqualTo(120 * 60)
         assertThat(response.appointmentSummaries[0].requirementProgress.adjustments).isEqualTo(4)
     }

@@ -10,7 +10,7 @@ data class Case(
     val exclusionMessage: String?,
     val currentRestriction: Boolean,
     val restrictionMessage: String?,
-    val personManager: PersonManagerModel? = null,
+    val personManager: PersonManagerModel,
 )
 
 data class PersonManagerModel(

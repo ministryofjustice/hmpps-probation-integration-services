@@ -136,7 +136,7 @@ class CaseControllerIntegrationTest @Autowired constructor(
     }
 
     @Test
-    fun `summary selects active non-deleted manager regardless of end date`() {
+    fun `summary selects active non-deleted manager`() {
         mockMvc.get("/case/${PersonGenerator.PERSON_2.crn}/summary?username=${UserGenerator.DEFAULT_USER.username}") {
             withToken()
         }.andExpect {

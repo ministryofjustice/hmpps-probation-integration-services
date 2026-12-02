@@ -51,11 +51,10 @@ class Person(
     @Column(columnDefinition = "number")
     @Convert(converter = NumericBooleanConverter::class)
     val softDeleted: Boolean = false,
-) {
+
     @OneToOne(mappedBy = "person")
-    lateinit var personManager: PersonManager
-        private set
-}
+    val personManager: PersonManager,
+)
 
 interface PersonRepository : JpaRepository<Person, Long> {
     fun existsByCrn(crn: String): Boolean
