@@ -32,12 +32,12 @@ class DocumentService(
     private val auditUserService: AuditUserService,
     private val courtReportRepository: CourtReportRepository,
 ) : AuditableService(auditedInteractionService) {
-    fun uploadDocument(event: HmppsDomainEvent, file: ByteArray) = audit(BusinessInteractionCode.UPLOAD_DOCUMENT) {
+    fun uploadDocument(event: HmppsDomainEvent, file: ByteArray, status: String, wip: String) = audit(BusinessInteractionCode.UPLOAD_DOCUMENT) {
         check(file.isPdf()) { "Invalid PDF file: ${event.detailUrl}" }
         val document = getDocument(event, it)
         document.name = document.name.replace(Regex("\\.docx?$"), ".pdf")
-        document.status = "Y"
-        document.workInProgress = "N"
+        document.status = status
+        document.workInProgress = wip
         document.lastSaved = ZonedDateTime.now()
         document.createdDatetime = ZonedDateTime.now()
         document.lastUpdatedUserId = auditUserService.findUser(event.username)?.id
