@@ -5,6 +5,7 @@ import org.hibernate.annotations.Immutable
 import org.hibernate.annotations.SQLRestriction
 import org.hibernate.type.NumericBooleanConverter
 import org.springframework.data.jpa.repository.JpaRepository
+import uk.gov.justice.digital.hmpps.entity.staff.PersonManager
 import uk.gov.justice.digital.hmpps.exception.NotFoundException
 import java.time.LocalDate
 
@@ -50,7 +51,11 @@ class Person(
     @Column(columnDefinition = "number")
     @Convert(converter = NumericBooleanConverter::class)
     val softDeleted: Boolean = false,
-)
+) {
+    @OneToOne(mappedBy = "person")
+    lateinit var personManager: PersonManager
+        private set
+}
 
 interface PersonRepository : JpaRepository<Person, Long> {
     fun existsByCrn(crn: String): Boolean

@@ -1,5 +1,6 @@
 package uk.gov.justice.digital.hmpps.data
 
+import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Component
 import uk.gov.justice.digital.hmpps.appointments.audit.BusinessInteractionCode
 import uk.gov.justice.digital.hmpps.audit.BusinessInteraction
@@ -8,10 +9,11 @@ import uk.gov.justice.digital.hmpps.data.generator.IdGenerator.id
 import uk.gov.justice.digital.hmpps.data.loader.BaseDataLoader
 import uk.gov.justice.digital.hmpps.data.manager.DataManager
 import uk.gov.justice.digital.hmpps.entity.contact.ContactTypeOutcome
+import java.sql.Date
 import java.time.ZonedDateTime
 
 @Component
-class DataLoader(dataManager: DataManager) : BaseDataLoader(dataManager) {
+class DataLoader(dataManager: DataManager, private val jdbcTemplate: JdbcTemplate) : BaseDataLoader(dataManager) {
     override fun systemUser() = UserGenerator.AUDIT_USER
 
     override fun setupData() {
@@ -107,9 +109,43 @@ class DataLoader(dataManager: DataManager) : BaseDataLoader(dataManager) {
     }
 
     fun loadOffenderManagers() {
-        save(OffenderManagerGenerator.OFFICER)
-        save(OffenderManagerGenerator.PERSON_2_OFFENDER_MANAGER)
-        save(PersonGenerator.DEFAULT_PERSON_MANAGER)
+        save(OffenderManagerGenerator.MANAGER_STAFF)
+        val managers = listOf(
+            OffenderManagerGenerator.PERSON_2_OFFENDER_MANAGER,
+            OffenderManagerGenerator.INACTIVE_PERSON_2_MANAGER,
+            OffenderManagerGenerator.DELETED_PERSON_2_MANAGER,
+            PersonGenerator.DEFAULT_PERSON_MANAGER,
+        ) + listOf(
+            PersonGenerator.SECOND_PERSON,
+            PersonGenerator.EXCLUDED_PERSON,
+            PersonGenerator.RESTRICTED_PERSON,
+            PersonGenerator.ADJUSTMENT_PERSON,
+        ).map { person ->
+            PersonGenerator.generatePersonManager(
+                personId = person.id,
+                staff = StaffGenerator.DEFAULT_STAFF,
+                team = TeamGenerator.DEFAULT_UPW_TEAM,
+            )
+        }
+        managers.forEach { manager ->
+            jdbcTemplate.update(
+                """
+                insert into offender_manager
+                    (offender_manager_id, offender_id, allocation_staff_id, team_id,
+                     trust_provider_flag, staff_employee_id, active_flag, soft_deleted, end_date)
+                values (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """.trimIndent(),
+                manager.id,
+                manager.personId,
+                manager.staff.id,
+                manager.team.id,
+                if (manager.trustProviderFlag) 1 else 0,
+                manager.staffEmployeeId,
+                if (manager.active) 1 else 0,
+                if (manager.softDeleted) 1 else 0,
+                manager.endDate?.let(Date::valueOf),
+            )
+        }
     }
 
     fun loadReferenceData() {

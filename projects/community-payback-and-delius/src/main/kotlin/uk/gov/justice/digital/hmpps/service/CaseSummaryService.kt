@@ -8,8 +8,6 @@ import uk.gov.justice.digital.hmpps.entity.person.getByCrn
 import uk.gov.justice.digital.hmpps.entity.toCodeDescription
 import uk.gov.justice.digital.hmpps.entity.sentence.EventRepository
 import uk.gov.justice.digital.hmpps.entity.sentence.MainOffenceRepository
-import uk.gov.justice.digital.hmpps.entity.staff.OffenderManagerRepository
-import uk.gov.justice.digital.hmpps.entity.toCodeDescription
 import uk.gov.justice.digital.hmpps.entity.unpaidwork.LinkedListRepository
 import uk.gov.justice.digital.hmpps.entity.unpaidwork.UnpaidWorkAppointmentRepository
 import uk.gov.justice.digital.hmpps.entity.unpaidwork.UpwDetailsRepository
@@ -26,14 +24,13 @@ class CaseSummaryService(
     private val userAccessService: UserAccessService,
     private val mainOffenceRepository: MainOffenceRepository,
     private val personalCircumstanceRepository: PersonalCircumstanceRepository,
-    private val offenderManagerRepository: OffenderManagerRepository,
     private val disabilityRepository: DisabilityRepository,
 ) {
     fun getSummaryForCase(crn: String, username: String?): UnpaidWorkDetails {
         val person = personRepository.getByCrn(crn)
         val personId = person.id
         val laoStatus = getLaoStatus(crn, username)
-        val offenderManager = offenderManagerRepository.findByPersonCrnAndEndDateIsNullAndActiveFlagIsTrue(crn)?.officer
+        val personManager = person.personManager.staff
         val events = eventRepository.getByPersonId(personId)
         val details = upwDetailsRepository.findByEventIdIn(events.map { it.id })
         val requiredMinutes = unpaidWorkAppointmentRepository
@@ -57,14 +54,14 @@ class CaseSummaryService(
             exclusionMessage = laoStatus.exclusionMessage,
             currentRestriction = laoStatus.userRestricted,
             restrictionMessage = laoStatus.restrictionMessage,
-            offenderManager = offenderManager?.let {
-                OffenderManagerModel(
-                    name = PersonName(
+            personManager = personManager.let {
+                PersonManagerModel(
+                    name = StaffName(
                         forename = it.forename,
                         surname = it.surname,
-                        middleNames = it.middleName?.let { listOf(it) } ?: emptyList()
+                        middleName = it.middleName,
                     ),
-                    grade = it.staffGrade?.toCodeDescription()
+                    grade = it.grade?.toCodeDescription()
                 )
             }
         )

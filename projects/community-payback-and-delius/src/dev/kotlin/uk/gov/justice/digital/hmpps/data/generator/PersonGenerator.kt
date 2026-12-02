@@ -1,6 +1,5 @@
 package uk.gov.justice.digital.hmpps.data.generator
 
-import uk.gov.justice.digital.hmpps.data.entity.PersonManager
 import uk.gov.justice.digital.hmpps.entity.person.Person
 import uk.gov.justice.digital.hmpps.entity.staff.Staff
 import uk.gov.justice.digital.hmpps.entity.staff.Team
@@ -72,7 +71,7 @@ object PersonGenerator {
         team: Team,
         active: Boolean = true,
         softDeleted: Boolean = false
-    ) = PersonManager(
+    ) = PersonManagerFixture(
         id = id,
         personId = personId,
         staff = staff,
@@ -81,3 +80,15 @@ object PersonGenerator {
         softDeleted = softDeleted
     )
 }
+
+data class PersonManagerFixture(
+    val id: Long,
+    val personId: Long,
+    val staff: Staff,
+    val team: Team,
+    val active: Boolean = true,
+    val softDeleted: Boolean = false,
+    val trustProviderFlag: Boolean = true,
+    val staffEmployeeId: Long = 900001,
+    val endDate: LocalDate? = null,
+)

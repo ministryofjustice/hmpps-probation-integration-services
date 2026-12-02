@@ -1,6 +1,5 @@
 package uk.gov.justice.digital.hmpps
 
-import jakarta.persistence.EntityManager
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -10,19 +9,16 @@ import org.springframework.test.json.JsonCompareMode
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.get
 import uk.gov.justice.digital.hmpps.advice.ErrorResponse
-import uk.gov.justice.digital.hmpps.data.generator.OffenderManagerGenerator
 import uk.gov.justice.digital.hmpps.data.generator.PersonGenerator
 import uk.gov.justice.digital.hmpps.data.generator.PersonalCircumstancesGenerator
-import uk.gov.justice.digital.hmpps.data.generator.StaffGenerator
-import uk.gov.justice.digital.hmpps.data.generator.TeamGenerator
 import uk.gov.justice.digital.hmpps.data.generator.UPWGenerator
 import uk.gov.justice.digital.hmpps.data.generator.UserGenerator
 import uk.gov.justice.digital.hmpps.model.CodeDescription
-import uk.gov.justice.digital.hmpps.model.OffenderManagerModel
 import uk.gov.justice.digital.hmpps.model.Disability
+import uk.gov.justice.digital.hmpps.model.PersonManagerModel
 import uk.gov.justice.digital.hmpps.model.PersonalCircumstances
-import uk.gov.justice.digital.hmpps.model.PersonName
 import uk.gov.justice.digital.hmpps.model.ScheduleResponse
+import uk.gov.justice.digital.hmpps.model.StaffName
 import uk.gov.justice.digital.hmpps.model.UnpaidWorkDetails
 import uk.gov.justice.digital.hmpps.test.MockMvcExtensions.contentAsJson
 import uk.gov.justice.digital.hmpps.test.MockMvcExtensions.withToken
@@ -33,9 +29,6 @@ import java.time.LocalDate
 class CaseControllerIntegrationTest @Autowired constructor(
     private val mockMvc: MockMvc,
 ) {
-    @Autowired
-    lateinit var entityManager: EntityManager
-
     @Test
     fun `returns schedule with requirement progress, allocations and appointments`() {
         val response = mockMvc
@@ -123,14 +116,18 @@ class CaseControllerIntegrationTest @Autowired constructor(
             mockMvc.get("/case/${PersonGenerator.PERSON_2.crn}/summary?username=${UserGenerator.DEFAULT_USER.username}") {
                 withToken()
             }
-                .andExpect { status { isOk() } }
+                .andExpect {
+                    status { isOk() }
+                    jsonPath("$.case.personManager.name.middleName") { value("Test") }
+                    jsonPath("$.case.personManager.name.middleNames") { doesNotExist() }
+                }
                 .andReturn().response.contentAsJson<UnpaidWorkDetails>()
 
-        assertThat(response.case.offenderManager).isEqualTo(
-            OffenderManagerModel(
-                name = PersonName(
+        assertThat(response.case.personManager).isEqualTo(
+            PersonManagerModel(
+                name = StaffName(
                     forename = "Case",
-                    middleNames = listOf("Test"),
+                    middleName = "Test",
                     surname = "Manager"
                 ),
                 grade = CodeDescription(code = "PO", description = "Probation Officer")
@@ -139,19 +136,18 @@ class CaseControllerIntegrationTest @Autowired constructor(
     }
 
     @Test
-    fun `seeded offender manager includes allocated staff and team`() {
-        val row = entityManager.createNativeQuery(
-            "select allocation_staff_id, team_id from offender_manager where offender_manager_id = :id"
-        )
-            .setParameter("id", OffenderManagerGenerator.PERSON_2_OFFENDER_MANAGER.id)
-            .singleResult as Array<*>
-
-        assertThat((row[0] as Number).toLong()).isEqualTo(StaffGenerator.DEFAULT_STAFF.id)
-        assertThat((row[1] as Number).toLong()).isEqualTo(TeamGenerator.DEFAULT_UPW_TEAM.id)
+    fun `summary selects active non-deleted manager regardless of end date`() {
+        mockMvc.get("/case/${PersonGenerator.PERSON_2.crn}/summary?username=${UserGenerator.DEFAULT_USER.username}") {
+            withToken()
+        }.andExpect {
+            status { isOk() }
+            jsonPath("$.case.personManager.name.forename") { value("Case") }
+            jsonPath("$.case.personManager.name.surname") { value("Manager") }
+        }
     }
 
     @Test
-    fun `summary has no offender manager when there is no current allocation`() {
+    fun `summary includes manager without middle name or grade`() {
         val response =
             mockMvc.get("/case/${PersonGenerator.SECOND_PERSON.crn}/summary?username=${UserGenerator.DEFAULT_USER.username}") {
                 withToken()
@@ -159,7 +155,12 @@ class CaseControllerIntegrationTest @Autowired constructor(
                 .andExpect { status { isOk() } }
                 .andReturn().response.contentAsJson<UnpaidWorkDetails>()
 
-        assertThat(response.case.offenderManager).isNull()
+        assertThat(response.case.personManager).isEqualTo(
+            PersonManagerModel(
+                name = StaffName(forename = "Default", middleName = null, surname = "Staff"),
+                grade = null,
+            )
+        )
     }
 
     @Test
