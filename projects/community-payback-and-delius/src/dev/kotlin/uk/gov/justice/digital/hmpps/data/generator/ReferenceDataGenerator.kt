@@ -13,6 +13,12 @@ import uk.gov.justice.digital.hmpps.model.Behaviour
 import uk.gov.justice.digital.hmpps.model.WorkQuality
 
 object ReferenceDataGenerator {
+    val STAFF_GRADE = generateReferenceData(
+        code = "PO",
+        description = "Probation Officer",
+        datasetId = DatasetGenerator.STAFF_GRADE_DATASET.id
+    )
+
     val GROUP_PLACEMENT_PROJECT_TYPE = generateReferenceData(
         code = "G",
         description = "Group Placement",
@@ -212,6 +218,7 @@ object ReferenceDataGenerator {
 }
 
 object DatasetGenerator {
+    val STAFF_GRADE_DATASET = generateDataset(code = "STAFF GRADE")
     val UPW_PROJECT_TYPE_DATASET = generateDataset(code = Dataset.UPW_PROJECT_TYPE)
     val UPW_WORK_QUALITY_DATASET = generateDataset(code = Dataset.UPW_WORK_QUALITY)
     val UPW_BEHAVIOUR_DATASET = generateDataset(code = Dataset.UPW_BEHAVIOUR)

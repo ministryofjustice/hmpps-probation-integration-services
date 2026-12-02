@@ -6,6 +6,14 @@ import uk.gov.justice.digital.hmpps.entity.staff.Team
 import java.time.LocalDate
 
 object StaffGenerator {
+    val MANAGER_STAFF = generateStaff(
+        code = "N01M001",
+        forename = "Case",
+        surname = "Manager",
+        middleName = "Test",
+        grade = ReferenceDataGenerator.STAFF_GRADE,
+    )
+
     val DEFAULT_STAFF = generateStaff(
         code = "N01P001",
         forename = "Default",

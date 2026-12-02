@@ -17,6 +17,7 @@ import uk.gov.justice.digital.hmpps.entity.sentence.EventRepository
 import uk.gov.justice.digital.hmpps.entity.staff.OfficeLocationRepository
 import uk.gov.justice.digital.hmpps.entity.staff.StaffRepository
 import uk.gov.justice.digital.hmpps.entity.staff.TeamRepository
+import uk.gov.justice.digital.hmpps.entity.staff.toModel
 import uk.gov.justice.digital.hmpps.entity.staff.toSupervisor
 import uk.gov.justice.digital.hmpps.entity.unpaidwork.*
 import uk.gov.justice.digital.hmpps.entity.unpaidwork.UnpaidWorkDetails
@@ -362,6 +363,7 @@ class CommunityPaybackAppointmentsService(
         exclusionMessage = limitedAccess.exclusionMessage,
         currentRestriction = limitedAccess.userRestricted,
         restrictionMessage = limitedAccess.restrictionMessage,
+        personManager = person.personManager.toModel(),
     )
 
     private fun penaltyTimeToHHmm(minutes: Long?): String {
