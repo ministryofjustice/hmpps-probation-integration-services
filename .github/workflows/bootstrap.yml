@@ -198,6 +198,7 @@ jobs:
           response=$(curl https://sentry.io/api/0/teams/ministryofjustice/probation-integration/projects/ --fail \
             -H "Authorization: Bearer $SENTRY_AUTH_TOKEN" \
             -H 'Content-Type: application/json' --data '{"name":"'"$project_name"'"}')
+          echo "id=$(echo "$response" | jq -r '.id')" >> "$GITHUB_OUTPUT"
           echo "slug=$(echo "$response" | jq -r '.slug')" | tee -a "$GITHUB_OUTPUT"
         env:
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
@@ -234,35 +235,55 @@ jobs:
 
       - name: Create alert for new issues
         run: |
-          curl "https://sentry.io/api/0/projects/ministryofjustice/$SLUG/rules/?duplicateRule=true&wizardV3=true" --fail \
+          response=$(curl 'https://sentry.io/api/0/organizations/ministryofjustice/detectors/' --fail --silent --show-error --get \
             -H "Authorization: Bearer $SENTRY_AUTH_TOKEN" \
-            -H 'Content-Type: application/json' --data "$(jq --arg env "$env" --arg project_slug "$SLUG" -n '{
-              "actionMatch": "any",
-              "actions": [
+            --data-urlencode "project=${PROJECT_ID}" \
+            --data-urlencode 'query=type:issue_stream')
+          if ! detector_id=$(jq -r 'select(length == 1) | .[0].id | strings | select(length > 0)' <<< "$response"); then
+            echo "::error::Expected one Issue Stream monitor with a valid ID for Sentry project $PROJECT_ID"
+            exit 1
+          fi
+
+          curl 'https://sentry.io/api/0/organizations/ministryofjustice/workflows/' --fail-with-body --silent --show-error \
+            -H "Authorization: Bearer $SENTRY_AUTH_TOKEN" \
+            -H 'Content-Type: application/json' --data "$(jq -n --arg detector_id "$detector_id" '{
+              "name": "New issues",
+              "detectorIds": [$detector_id],
+              "triggers": {
+                "logicType": "any-short",
+                "conditions": [
+                  { "type": "first_seen_event", "comparison": true, "conditionResult": true },
+                  { "type": "regression_event", "comparison": true, "conditionResult": true },
+                  { "type": "reappeared_event", "comparison": true, "conditionResult": true }
+                ],
+                "actions": []
+              },
+              "actionFilters": [
                 {
-                  "channel": "probation-integration-notifications",
-                  "channel_id": "C033HPR0W91",
-                  "id": "sentry.integrations.slack.notify_action.SlackNotifyServiceAction",
-                  "name": "Send a notification to the MOJ Digital & Technology Slack workspace to probation-integration-notifications (optionally, an ID: C033HPR0W91) and show tags [] in notification",
-                  "tags": "environment",
-                  "workspace": "50134"
+                  "logicType": "all",
+                  "conditions": [],
+                  "actions": [
+                    {
+                      "type": "slack",
+                      "integrationId": "50134",
+                      "data": { "tags": "environment" },
+                      "config": {
+                        "targetType": "specific",
+                        "targetIdentifier": "C033HPR0W91",
+                        "targetDisplay": "probation-integration-notifications"
+                      },
+                      "status": "active"
+                    }
+                  ]
                 }
               ],
-              "conditions": [
-                { "id": "sentry.rules.conditions.first_seen_event.FirstSeenEventCondition", "name": "A new issue is created" },
-                { "id": "sentry.rules.conditions.regression_event.RegressionEventCondition", "name": "The issue changes state from resolved to unresolved" },
-                { "id": "sentry.rules.conditions.reappeared_event.ReappearedEventCondition", "name": "The issue changes state from ignored to unresolved" }
-              ],
               "environment": null,
-              "filterMatch": "all",
-              "filters": [],
-              "frequency": 5,
-              "name": "New issues",
-              "owner": "team:1611212",
-              "projects": [$project_slug]
+              "config": { "frequency": 5 },
+              "enabled": true,
+              "owner": "team:1611212"
           }')"
         env:
-          SLUG: ${{ steps.project.outputs.slug }}
+          PROJECT_ID: ${{ steps.project.outputs.id }}
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
 
   sentry-secrets:
