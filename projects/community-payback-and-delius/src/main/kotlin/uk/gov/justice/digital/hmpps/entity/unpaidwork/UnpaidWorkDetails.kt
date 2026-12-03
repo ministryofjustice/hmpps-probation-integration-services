@@ -72,7 +72,13 @@ interface UpwDetailsRepository : JpaRepository<UnpaidWorkDetails, Long> {
     )
     fun findByEventIdIn(eventId: Long): List<UnpaidWorkDetails>
 
-    @EntityGraph(attributePaths = ["disposal.upwRequirements", "disposal.upwRequirements.requirementSubCategory"])
+    @EntityGraph(
+        attributePaths = [
+            "disposal.upwRequirements",
+            "disposal.upwRequirements.requirementMainCategory",
+            "disposal.upwRequirements.requirementSubCategory",
+        ]
+    )
     @Query(
         """
             select d from UnpaidWorkDetails d

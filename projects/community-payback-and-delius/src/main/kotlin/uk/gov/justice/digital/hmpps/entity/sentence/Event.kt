@@ -3,6 +3,7 @@ package uk.gov.justice.digital.hmpps.entity.sentence
 import jakarta.persistence.*
 import org.hibernate.annotations.SQLRestriction
 import org.hibernate.type.NumericBooleanConverter
+import org.springframework.data.jpa.repository.EntityGraph
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate
@@ -59,6 +60,7 @@ interface EventRepository : JpaRepository<Event, Long>, EventIdRepository {
     fun getEventIds(pairs: List<Pair<String, Int>>) = findAllByPersonAndEventNumber(pairs)
         .associate { (crn, eventNumber, eventId) -> (crn to eventNumber) to eventId }
 
+    @EntityGraph(attributePaths = ["disposal.type", "court"])
     fun getByPersonId(personId: Long): List<Event>
 }
 

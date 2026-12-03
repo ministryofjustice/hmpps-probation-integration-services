@@ -68,6 +68,13 @@ class GetAppointmentIntegrationTest @Autowired constructor(
         assertThat(response.case.personManager).isEqualTo(
             PersonManagerModel(StaffName(forename = "Default", middleName = null, surname = "Staff"), grade = null)
         )
+        assertThat(response.case.requirementManagers).containsExactly(
+            RequirementManagerModel(
+                requirementId = UPWGenerator.DEFAULT_RQMNT.id,
+                name = StaffName(forename = "Case", middleName = "Test", surname = "Manager"),
+                grade = CodeDescription(code = "PO", description = "Probation Officer"),
+            )
+        )
         assertThat(response.event.number).isEqualTo(1)
         assertThat(response.penaltyHours).isEqualTo("01:05")
         assertThat(response.enforcementAction!!.respondBy).isEqualTo(DEFAULT_ENFORCEMENT.responseDate)
@@ -91,8 +98,65 @@ class GetAppointmentIntegrationTest @Autowired constructor(
         assertThat(response.appointmentSummaries[0].case.personManager).isEqualTo(
             PersonManagerModel(StaffName(forename = "Default", middleName = null, surname = "Staff"), grade = null)
         )
+        assertThat(response.appointmentSummaries[0].case.requirementManagers).containsExactly(
+            RequirementManagerModel(
+                requirementId = UPWGenerator.DEFAULT_RQMNT.id,
+                name = StaffName(forename = "Case", middleName = "Test", surname = "Manager"),
+                grade = CodeDescription(code = "PO", description = "Probation Officer"),
+            )
+        )
         assertThat(response.appointmentSummaries[0].requirementProgress.requiredMinutes).isEqualTo(120 * 60)
         assertThat(response.appointmentSummaries[0].requirementProgress.adjustments).isEqualTo(4)
+    }
+
+    @Test
+    fun `appointment list includes managers for the appointment requirement`() {
+        val response = mockMvc
+            .get("/appointments?username=DefaultUser&appointmentIds=${UPWGenerator.DEFAULT_UPW_APPOINTMENT.id}") {
+                withToken()
+            }
+            .andExpect { status { isOk() } }
+            .andReturn().response.contentAsJson<PagedModel<AppointmentsResponse>>()
+
+        assertThat(response.content).hasSize(1)
+        assertThat(response.content.single().case.requirementManagers).containsExactly(
+            RequirementManagerModel(
+                requirementId = UPWGenerator.DEFAULT_RQMNT.id,
+                name = StaffName(forename = "Case", middleName = "Test", surname = "Manager"),
+                grade = CodeDescription(code = "PO", description = "Probation Officer"),
+            )
+        )
+    }
+
+    @Test
+    fun `appointment page assigns requirement managers by disposal`() {
+        val first = UPWGenerator.DEFAULT_UPW_APPOINTMENT
+        val second = UPW_APPOINTMENT_WITHOUT_PICKUP
+        val noManager = UPWGenerator.UPW_APPOINTMENT_TO_UPDATE.first()
+        val response = mockMvc
+            .get("/appointments?username=DefaultUser&appointmentIds=${first.id}&appointmentIds=${second.id}&appointmentIds=${noManager.id}&size=10") {
+                withToken()
+            }
+            .andExpect { status { isOk() } }
+            .andReturn().response.contentAsJson<PagedModel<AppointmentsResponse>>()
+
+        assertThat(response.content).hasSize(3)
+        val managersByAppointment = response.content.associate { it.id to it.case.requirementManagers }
+        assertThat(managersByAppointment.getValue(first.id)).containsExactly(
+            RequirementManagerModel(
+                requirementId = UPWGenerator.DEFAULT_RQMNT.id,
+                name = StaffName(forename = "Case", middleName = "Test", surname = "Manager"),
+                grade = CodeDescription(code = "PO", description = "Probation Officer"),
+            )
+        )
+        assertThat(managersByAppointment.getValue(second.id)).containsExactly(
+            RequirementManagerModel(
+                requirementId = UPWGenerator.SECOND_RQMNT.id,
+                name = StaffName(forename = "Default", middleName = null, surname = "Staff"),
+                grade = null,
+            )
+        )
+        assertThat(managersByAppointment.getValue(noManager.id)).isEmpty()
     }
 
     @Test
