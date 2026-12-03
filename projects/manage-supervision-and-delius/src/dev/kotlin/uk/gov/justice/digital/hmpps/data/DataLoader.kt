@@ -535,6 +535,10 @@ class DataLoader(dataManager: DataManager, private val jdbcTemplate: JdbcTemplat
         save(PersonGenerator.CASELOAD_PERSON_1)
         save(PersonGenerator.CASELOAD_PERSON_2)
         save(PersonGenerator.CASELOAD_PERSON_3)
+        saveAll(CaseloadGenerator.STAFF, CaseloadGenerator.USER)
+        saveAll(CaseloadGenerator.PEOPLE)
+        saveAll(CaseloadGenerator.CASELOAD_PEOPLE)
+        saveAll(CaseloadGenerator.CASELOAD)
         save(PersonGenerator.SMS_PERSON)
 
         save(PersonGenerator.CASE_ALLOCATION_1)

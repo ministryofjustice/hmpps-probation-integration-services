@@ -3,11 +3,14 @@ package uk.gov.justice.digital.hmpps
 import org.hamcrest.MatcherAssert.assertThat
 import org.hamcrest.Matchers.equalTo
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.ValueSource
 import org.springframework.test.web.servlet.get
 import org.springframework.test.web.servlet.post
 import uk.gov.justice.digital.hmpps.advice.ErrorResponse
 import uk.gov.justice.digital.hmpps.api.model.Name
 import uk.gov.justice.digital.hmpps.api.model.user.*
+import uk.gov.justice.digital.hmpps.data.generator.CaseloadGenerator
 import uk.gov.justice.digital.hmpps.data.generator.ContactGenerator.DEFAULT_PROVIDER
 import uk.gov.justice.digital.hmpps.data.generator.ContactGenerator.DEFAULT_STAFF
 import uk.gov.justice.digital.hmpps.data.generator.ContactGenerator.DEFAULT_TEAM
@@ -119,6 +122,30 @@ class UserIntegrationTest : IntegrationTestBase() {
             .andReturn().response.contentAsJson<StaffCaseload>()
 
         assertThat(res.caseload.size, equalTo(2))
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = ["surname.asc", "surname.desc", "nextContact.asc", "nextContact.desc"])
+    fun `caseload search orders tied values by offender ID across pages`(sortBy: String) {
+        fun page(number: Int) =
+            mockMvc.post("/caseload/user/${CaseloadGenerator.USER.username}/search?page=$number&size=2&sortBy=$sortBy") {
+                withToken()
+                json = UserSearchFilter(nameOrCrn = "PaginationTie")
+            }
+                .andExpect { status { isOk() } }
+                .andReturn().response.contentAsJson<StaffCaseload>()
+
+        val pages = (0..2).map { page(it) }
+        assertThat(pages.map { it.totalElements }, equalTo(listOf(5, 5, 5)))
+        assertThat(pages.map { it.totalPages }, equalTo(listOf(3, 3, 3)))
+        assertThat(pages.map { it.caseload.size }, equalTo(listOf(2, 2, 1)))
+
+        val cases = pages.flatMap { it.caseload }
+        assertThat(cases.map { it.caseName?.surname }, equalTo(List(5) { "PaginationTie" }))
+        assertThat(cases.map { it.nextAppointment }, equalTo(List(5) { null }))
+        assertThat(cases.map { it.crn }, equalTo(CaseloadGenerator.PEOPLE.sortedBy { it.id }.map { it.crn }))
+        assertThat(cases.map { it.crn }.distinct().size, equalTo(5))
+        assertThat(page(3).caseload, equalTo(emptyList()))
     }
 
     @Test
