@@ -39,7 +39,13 @@ class DocumentService(
         private const val EXTERNAL_STATUS_FEATURE_FLAG = "psr-external-status"
     }
 
-    fun uploadDocument(event: HmppsDomainEvent, file: ByteArray, status: String, wip: String, externalStatus: DocumentExternalStatus) =
+    fun uploadDocument(
+        event: HmppsDomainEvent,
+        file: ByteArray,
+        status: String,
+        wip: String,
+        externalStatus: DocumentExternalStatus
+    ) =
         audit(BusinessInteractionCode.UPLOAD_DOCUMENT) {
             check(file.isPdf()) { "Invalid PDF file: ${event.detailUrl}" }
             val document = getDocument(event, it)
