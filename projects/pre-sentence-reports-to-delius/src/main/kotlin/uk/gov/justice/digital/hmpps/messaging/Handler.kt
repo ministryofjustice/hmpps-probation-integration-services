@@ -25,7 +25,6 @@ class Handler(
         messages = [
             Message(name = PRE_SENTENCE_REPORT_CREATED, payload = Schema(HmppsDomainEvent::class)),
             Message(name = PRE_SENTENCE_REPORT_COMPLETED, payload = Schema(HmppsDomainEvent::class)),
-            Message(name = PRE_SENTENCE_REPORT_LOCKED, payload = Schema(HmppsDomainEvent::class))
         ]
     )
     override fun handle(notification: Notification<HmppsDomainEvent>) {
@@ -33,18 +32,13 @@ class Handler(
         val file by lazy { detailService.getDetail<ByteArray>(notification.message) }
         when (notification.eventType) {
             PRE_SENTENCE_REPORT_CREATED -> {
-                documentService.uploadDocument(notification.message, file, "Y", "N")
+                documentService.uploadDocument(notification.message, file, "N", "Y", DocumentExternalStatus.IN_PROGRESS)
                 telemetryService.trackEvent("DocumentUploaded", notification.message.telemetry())
             }
 
             PRE_SENTENCE_REPORT_COMPLETED -> {
-                documentService.uploadDocument(notification.message, file, "N", "N")
+                documentService.uploadDocument(notification.message, file, "N", "N", DocumentExternalStatus.COMPLETED)
                 telemetryService.trackEvent("DocumentMarkedAsCompleted", notification.message.telemetry())
-            }
-
-            PRE_SENTENCE_REPORT_LOCKED -> {
-                documentService.uploadDocument(notification.message, file, "Y", "N")
-                telemetryService.trackEvent("DocumentLocked", notification.message.telemetry())
             }
 
             else -> {
@@ -56,7 +50,6 @@ class Handler(
     companion object {
         const val PRE_SENTENCE_REPORT_CREATED = "pre-sentence.report.created"
         const val PRE_SENTENCE_REPORT_COMPLETED = "pre-sentence.report.completed"
-        const val PRE_SENTENCE_REPORT_LOCKED = "pre-sentence.report.locked"
     }
 }
 
@@ -70,3 +63,8 @@ fun HmppsDomainEvent.telemetry() = mapOf(
     "psrId" to psrId,
     "username" to username,
 )
+
+enum class DocumentExternalStatus {
+    IN_PROGRESS,
+    COMPLETED,
+}
