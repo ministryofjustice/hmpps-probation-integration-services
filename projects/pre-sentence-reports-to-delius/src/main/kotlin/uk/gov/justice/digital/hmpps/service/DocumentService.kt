@@ -17,6 +17,7 @@ import uk.gov.justice.digital.hmpps.entity.Document.Companion.psrUrn
 import uk.gov.justice.digital.hmpps.entity.DocumentRepository
 import uk.gov.justice.digital.hmpps.exception.NotFoundException
 import uk.gov.justice.digital.hmpps.exception.NotFoundException.Companion.orNotFoundBy
+import uk.gov.justice.digital.hmpps.flags.FeatureFlags
 import uk.gov.justice.digital.hmpps.message.HmppsDomainEvent
 import uk.gov.justice.digital.hmpps.messaging.psrId
 import uk.gov.justice.digital.hmpps.messaging.username
@@ -31,8 +32,13 @@ class DocumentService(
     private val alfrescoUploadClient: AlfrescoUploadClient,
     private val auditUserService: AuditUserService,
     private val courtReportRepository: CourtReportRepository,
+    private val featureFlags: FeatureFlags,
 ) : AuditableService(auditedInteractionService) {
-    fun uploadDocument(event: HmppsDomainEvent, file: ByteArray, status: String, wip: String) =
+    companion object {
+        private const val EXTERNAL_STATUS_FEATURE_FLAG = "psr-external-status"
+    }
+
+    fun uploadDocument(event: HmppsDomainEvent, file: ByteArray, status: String, wip: String, externalStatus: String?) =
         audit(BusinessInteractionCode.UPLOAD_DOCUMENT) {
             check(file.isPdf()) { "Invalid PDF file: ${event.detailUrl}" }
             val document = getDocument(event, it)
@@ -46,6 +52,9 @@ class DocumentService(
             nullIfNotFound { alfrescoUploadClient.delete(document.alfrescoId) }
             document.alfrescoId = alfrescoUploadClient.upload(document.toMultipart(file)).id
             documentRepository.save(document)
+            if (featureFlags.enabled(EXTERNAL_STATUS_FEATURE_FLAG) && externalStatus != null) {
+                documentRepository.updateExternalStatusByDocumentId(document.id, externalStatus)
+            }
             updateCourtReport(document.courtReport.id, event.occurredAt)
         }
 
@@ -57,13 +66,15 @@ class DocumentService(
 
     private fun getDocument(event: HmppsDomainEvent, audit: AuditedInteraction.Parameters): Document {
         val urn = psrUrn(event.psrId)
-        return documentRepository.findByExternalReference(urn)?.also {
+        val document = documentRepository.findByExternalReference(urn)?.also {
             audit["documentId"] = it.id
             audit["alfrescoDocumentId"] = it.alfrescoId
             audit["entityId"] = it.courtReport.id
             audit["tableName"] = it.tableName
             audit["externalReference"] = urn
         } ?: throw NotFoundException("Document", "externalReference", urn)
+
+        return document
     }
 
     private fun Document.toMultipart(file: ByteArray) =
