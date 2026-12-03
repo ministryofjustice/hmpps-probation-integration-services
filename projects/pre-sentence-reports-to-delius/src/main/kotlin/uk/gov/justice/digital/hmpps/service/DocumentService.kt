@@ -32,7 +32,7 @@ class DocumentService(
     private val auditUserService: AuditUserService,
     private val courtReportRepository: CourtReportRepository,
 ) : AuditableService(auditedInteractionService) {
-    fun uploadDocument(event: HmppsDomainEvent, file: ByteArray, status: String, wip: String, locked: Boolean) =
+    fun uploadDocument(event: HmppsDomainEvent, file: ByteArray, status: String, wip: String) =
         audit(BusinessInteractionCode.UPLOAD_DOCUMENT) {
             check(file.isPdf()) { "Invalid PDF file: ${event.detailUrl}" }
             val document = getDocument(event, it)
@@ -46,9 +46,7 @@ class DocumentService(
             nullIfNotFound { alfrescoUploadClient.delete(document.alfrescoId) }
             document.alfrescoId = alfrescoUploadClient.upload(document.toMultipart(file)).id
             documentRepository.save(document)
-            if (!locked) {
-                updateCourtReport(document.courtReport.id, event.occurredAt)
-            }
+            updateCourtReport(document.courtReport.id, event.occurredAt)
         }
 
     fun updateCourtReport(id: Long, occurredAt: ZonedDateTime) {

@@ -33,17 +33,17 @@ class Handler(
         val file by lazy { detailService.getDetail<ByteArray>(notification.message) }
         when (notification.eventType) {
             PRE_SENTENCE_REPORT_CREATED -> {
-                documentService.uploadDocument(notification.message, file, "Y", "N", false)
+                documentService.uploadDocument(notification.message, file, "Y", "N")
                 telemetryService.trackEvent("DocumentUploaded", notification.message.telemetry())
             }
 
             PRE_SENTENCE_REPORT_COMPLETED -> {
-                documentService.uploadDocument(notification.message, file, "N", "N", false)
+                documentService.uploadDocument(notification.message, file, "N", "N")
                 telemetryService.trackEvent("DocumentMarkedAsCompleted", notification.message.telemetry())
             }
 
             PRE_SENTENCE_REPORT_LOCKED -> {
-                documentService.uploadDocument(notification.message, file, "Y", "N", true)
+                documentService.uploadDocument(notification.message, file, "Y", "N")
                 telemetryService.trackEvent("DocumentLocked", notification.message.telemetry())
             }
 

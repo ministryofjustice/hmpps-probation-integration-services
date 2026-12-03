@@ -156,10 +156,6 @@ internal class MessagingIntegrationTest @Autowired constructor(
     @Test
     fun `psr is locked`() {
         val notification = prepNotification(PRE_SENTENCE_REPORT_LOCKED)
-        val existingCompletedDate = LocalDate.of(2024, 1, 15)
-        courtReportRepository.findById(FINAL_DOCUMENT.courtReport.id).get().apply {
-            completedDate = existingCompletedDate
-        }.also(courtReportRepository::save)
 
         channelManager.getChannel(queueName).publishAndWait(notification)
 
@@ -178,7 +174,6 @@ internal class MessagingIntegrationTest @Autowired constructor(
         assertThat(document.status).isEqualTo("Y")
         assertThat(document.workInProgress).isEqualTo("N")
         val courtReport = courtReportRepository.findById(FINAL_DOCUMENT.courtReport.id).get()
-        assertThat(courtReport.completedDate).isEqualTo(existingCompletedDate)
         wireMockServer.verify(1, postRequestedFor(urlEqualTo("/alfresco/uploadnew")).withAlfrescoHeaders())
     }
 
