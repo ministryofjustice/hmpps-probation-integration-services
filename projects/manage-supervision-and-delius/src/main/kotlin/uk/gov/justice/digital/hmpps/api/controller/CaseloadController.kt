@@ -63,5 +63,6 @@ class CaseloadController(private val userService: UserService) {
         val sortType = runCatching { CaseloadOrderType.valueOf(sortBy) }.getOrNull()
             ?: throw InvalidRequestException("Sort by $sortString is not implemented")
         return Sort.by(Sort.Direction.valueOf(direction), sortType.sortColumn)
+            .and(Sort.by(Sort.Direction.ASC, "offender_id"))
     }
 }
