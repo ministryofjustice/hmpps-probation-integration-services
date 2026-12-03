@@ -4,6 +4,7 @@ import com.github.tomakehurst.wiremock.client.WireMock.*
 import com.github.tomakehurst.wiremock.matching.RequestPatternBuilder
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.within
+import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.mockito.kotlin.any
 import org.mockito.kotlin.eq
@@ -14,7 +15,11 @@ import uk.gov.justice.digital.hmpps.data.generator.DocumentGenerator.FINAL_DOCUM
 import uk.gov.justice.digital.hmpps.data.generator.UserGenerator
 import uk.gov.justice.digital.hmpps.entity.CourtReportRepository
 import uk.gov.justice.digital.hmpps.entity.DocumentRepository
+import uk.gov.justice.digital.hmpps.message.MessageAttributes
+import uk.gov.justice.digital.hmpps.messaging.Handler.Companion.PRE_SENTENCE_REPORT_COMPLETED
+import uk.gov.justice.digital.hmpps.messaging.Handler.Companion.PRE_SENTENCE_REPORT_LOCKED
 import uk.gov.justice.digital.hmpps.telemetry.TelemetryMessagingExtensions.notificationReceived
+import java.time.LocalDate
 import java.time.ZonedDateTime
 import java.time.temporal.ChronoUnit
 
@@ -22,6 +27,11 @@ internal class MessagingIntegrationTest @Autowired constructor(
     private val documentRepository: DocumentRepository,
     private val courtReportRepository: CourtReportRepository
 ) : BaseIntegrationTest() {
+
+    @BeforeEach
+    fun resetWireMockRequests() {
+        wireMockServer.resetRequests()
+    }
 
     @Test
     fun `psr not found`() {
@@ -119,6 +129,61 @@ internal class MessagingIntegrationTest @Autowired constructor(
                 .withAlfrescoHeaders()
         )
     }
+
+    @Test
+    fun `psr is completed`() {
+        val notification = prepNotification(PRE_SENTENCE_REPORT_COMPLETED)
+
+        channelManager.getChannel(queueName).publishAndWait(notification)
+
+        verify(telemetryService).notificationReceived(notification)
+        verify(telemetryService).trackEvent(
+            "DocumentMarkedAsCompleted",
+            mapOf(
+                "crn" to "X012771",
+                "psrId" to "00000000-0000-0000-0000-000000000001",
+                "username" to "TestUser"
+            ),
+            mapOf()
+        )
+
+        val document = documentRepository.findById(FINAL_DOCUMENT.id).get()
+        assertThat(document.status).isEqualTo("N")
+        assertThat(document.workInProgress).isEqualTo("N")
+        wireMockServer.verify(1, postRequestedFor(urlEqualTo("/alfresco/uploadnew")).withAlfrescoHeaders())
+    }
+
+    @Test
+    fun `psr is locked`() {
+        val notification = prepNotification(PRE_SENTENCE_REPORT_LOCKED)
+
+        channelManager.getChannel(queueName).publishAndWait(notification)
+
+        verify(telemetryService).notificationReceived(notification)
+        verify(telemetryService).trackEvent(
+            "DocumentLocked",
+            mapOf(
+                "crn" to "X012771",
+                "psrId" to "00000000-0000-0000-0000-000000000001",
+                "username" to "TestUser"
+            ),
+            mapOf()
+        )
+
+        val document = documentRepository.findById(FINAL_DOCUMENT.id).get()
+        assertThat(document.status).isEqualTo("Y")
+        assertThat(document.workInProgress).isEqualTo("N")
+        val courtReport = courtReportRepository.findById(FINAL_DOCUMENT.courtReport.id).get()
+        wireMockServer.verify(1, postRequestedFor(urlEqualTo("/alfresco/uploadnew")).withAlfrescoHeaders())
+    }
+
+    private fun prepNotification(eventType: String) =
+        prepEvent("pre-sentence-report-created", wireMockServer.port()).let { notification ->
+            notification.copy(
+                message = notification.message.copy(eventType = eventType),
+                attributes = MessageAttributes(eventType)
+            )
+        }
 
     private fun RequestPatternBuilder.withAlfrescoHeaders() = withHeader("Authorization", absent())
         .withHeader("X-DocRepository-Remote-User", equalTo("N00"))

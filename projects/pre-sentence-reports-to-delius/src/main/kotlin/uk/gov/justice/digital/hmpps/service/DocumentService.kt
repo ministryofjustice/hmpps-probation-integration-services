@@ -32,21 +32,22 @@ class DocumentService(
     private val auditUserService: AuditUserService,
     private val courtReportRepository: CourtReportRepository,
 ) : AuditableService(auditedInteractionService) {
-    fun uploadDocument(event: HmppsDomainEvent, file: ByteArray) = audit(BusinessInteractionCode.UPLOAD_DOCUMENT) {
-        check(file.isPdf()) { "Invalid PDF file: ${event.detailUrl}" }
-        val document = getDocument(event, it)
-        document.name = document.name.replace(Regex("\\.docx?$"), ".pdf")
-        document.status = "Y"
-        document.workInProgress = "N"
-        document.lastSaved = ZonedDateTime.now()
-        document.createdDatetime = ZonedDateTime.now()
-        document.lastUpdatedUserId = auditUserService.findUser(event.username)?.id
-            ?: throw NotFoundException("User", "username", event.username)
-        nullIfNotFound { alfrescoUploadClient.delete(document.alfrescoId) }
-        document.alfrescoId = alfrescoUploadClient.upload(document.toMultipart(file)).id
-        documentRepository.save(document)
-        updateCourtReport(document.courtReport.id, event.occurredAt)
-    }
+    fun uploadDocument(event: HmppsDomainEvent, file: ByteArray, status: String, wip: String) =
+        audit(BusinessInteractionCode.UPLOAD_DOCUMENT) {
+            check(file.isPdf()) { "Invalid PDF file: ${event.detailUrl}" }
+            val document = getDocument(event, it)
+            document.name = document.name.replace(Regex("\\.docx?$"), ".pdf")
+            document.status = status
+            document.workInProgress = wip
+            document.lastSaved = ZonedDateTime.now()
+            document.createdDatetime = ZonedDateTime.now()
+            document.lastUpdatedUserId = auditUserService.findUser(event.username)?.id
+                ?: throw NotFoundException("User", "username", event.username)
+            nullIfNotFound { alfrescoUploadClient.delete(document.alfrescoId) }
+            document.alfrescoId = alfrescoUploadClient.upload(document.toMultipart(file)).id
+            documentRepository.save(document)
+            updateCourtReport(document.courtReport.id, event.occurredAt)
+        }
 
     fun updateCourtReport(id: Long, occurredAt: ZonedDateTime) {
         courtReportRepository.findByIdOrNull(id).orNotFoundBy("id", id).apply {
