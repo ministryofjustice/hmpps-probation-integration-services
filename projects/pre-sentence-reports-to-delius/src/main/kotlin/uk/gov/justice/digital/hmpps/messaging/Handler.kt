@@ -32,12 +32,12 @@ class Handler(
         val file by lazy { detailService.getDetail<ByteArray>(notification.message) }
         when (notification.eventType) {
             PRE_SENTENCE_REPORT_CREATED -> {
-                documentService.uploadDocument(notification.message, file, "N", "Y", DocumentExternalStatus.IN_PROGRESS)
+                documentService.uploadDocument(notification.message, file, "Y", "N", null)
                 telemetryService.trackEvent("DocumentUploaded", notification.message.telemetry())
             }
 
             PRE_SENTENCE_REPORT_COMPLETED -> {
-                documentService.uploadDocument(notification.message, file, "N", "N", DocumentExternalStatus.COMPLETED)
+                documentService.uploadDocument(notification.message, file, "N", "N", "COMPLETED")
                 telemetryService.trackEvent("DocumentMarkedAsCompleted", notification.message.telemetry())
             }
 
@@ -63,8 +63,3 @@ fun HmppsDomainEvent.telemetry() = mapOf(
     "psrId" to psrId,
     "username" to username,
 )
-
-enum class DocumentExternalStatus {
-    IN_PROGRESS,
-    COMPLETED,
-}

@@ -114,8 +114,8 @@ internal class MessagingIntegrationTest @Autowired constructor(
         // And the document is updated in the database
         val document = documentRepository.findById(FINAL_DOCUMENT.id).get()
         assertThat(document.name).isEqualTo("Final Person's court report.pdf")
-        assertThat(document.status).isEqualTo("N")
-        assertThat(document.workInProgress).isEqualTo("Y")
+        assertThat(document.status).isEqualTo("Y")
+        assertThat(document.workInProgress).isEqualTo("N")
         assertThat(document.lastSaved).isCloseTo(ZonedDateTime.now(), within(1, ChronoUnit.SECONDS))
         assertThat(document.lastUpdatedUserId).isEqualTo(UserGenerator.TEST_USER.id)
         // check the court report is marked as completed
@@ -185,24 +185,32 @@ internal class MessagingIntegrationTest @Autowired constructor(
 
     @ParameterizedTest
     @CsvSource(
-        "pre-sentence.report.created, Y, IN_PROGRESS",
-        "pre-sentence.report.completed, N, COMPLETED"
+        "pre-sentence.report.created, Y, true, EXISTING_STATUS",
+        "pre-sentence.report.created, Y, false, EXISTING_STATUS",
+        "pre-sentence.report.completed, N, true, COMPLETED",
+        "pre-sentence.report.completed, N, false, EXISTING_STATUS"
     )
-    fun `external status is updated when feature flag is enabled`(
+    fun `external status is only updated for completed reports when feature flag is enabled`(
         eventType: String,
-        workInProgress: String,
+        status: String,
+        featureFlagEnabled: Boolean,
         externalStatus: String
     ) {
         jdbcTemplate.execute("alter table document add external_status varchar(200)")
         try {
-            whenever(featureFlags.enabled("psr-external-status")).thenReturn(true)
+            jdbcTemplate.update(
+                "update document set external_status = ? where document_id = ?",
+                "EXISTING_STATUS",
+                FINAL_DOCUMENT.id
+            )
+            whenever(featureFlags.enabled("psr-external-status")).thenReturn(featureFlagEnabled)
             val notification = prepNotification(eventType)
 
             channelManager.getChannel(queueName).publishAndWait(notification)
 
             val document = documentRepository.findById(FINAL_DOCUMENT.id).get()
-            assertThat(document.status).isEqualTo("N")
-            assertThat(document.workInProgress).isEqualTo(workInProgress)
+            assertThat(document.status).isEqualTo(status)
+            assertThat(document.workInProgress).isEqualTo("N")
             assertThat(
                 jdbcTemplate.queryForObject(
                     "select external_status from document where document_id = ?",
