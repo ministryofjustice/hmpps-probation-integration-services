@@ -172,7 +172,7 @@ fun Contact.toActivityOverview(): Activity {
     )
 }
 
-fun Contact.toActivity(noteId: Int? = null, highlights: Map<String, List<String>>? = null ): Activity {
+fun Contact.toActivity(noteId: Int? = null, highlights: Map<String, List<String>>? = null): Activity {
     val outcome = outcome
     return Activity(
         id = id,
