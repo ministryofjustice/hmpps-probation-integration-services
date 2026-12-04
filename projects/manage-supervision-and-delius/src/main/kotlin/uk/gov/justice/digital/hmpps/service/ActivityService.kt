@@ -59,10 +59,11 @@ class ActivityService(
                 else -> throw IllegalArgumentException("Unsupported version: $version")
             }
         val ids = response.results.map { it.id }
+        val highlights = response.results.associate { it.id to it.highlights }
 
         val contactMap = contactRepository.findByPersonIdAndIdIn(summary.id, ids).associateBy { it.id }
         val activities =
-            ids.mapNotNull { contactId -> contactMap[contactId]?.toActivity() }
+            ids.mapNotNull { contactId -> contactMap[contactId]?.toActivity(null, highlights[contactId]) }
 
         return PersonActivitySearchResponse(
             size = response.size,
