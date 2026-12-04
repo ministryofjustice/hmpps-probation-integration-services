@@ -1,13 +1,6 @@
 package uk.gov.justice.digital.hmpps.entity.sentence
 
-import jakarta.persistence.Column
-import jakarta.persistence.Convert
-import jakarta.persistence.Entity
-import jakarta.persistence.Id
-import jakarta.persistence.JoinColumn
-import jakarta.persistence.ManyToOne
-import jakarta.persistence.OneToOne
-import jakarta.persistence.Table
+import jakarta.persistence.*
 import org.hibernate.annotations.Immutable
 import org.hibernate.annotations.SQLRestriction
 import org.hibernate.type.NumericBooleanConverter
@@ -23,7 +16,7 @@ class KeyDate(
     @Column(name = "key_date_id")
     val id: Long,
 
-    @OneToOne
+    @ManyToOne
     @JoinColumn(name = "custody_id")
     val custody: Custody? = null,
 
