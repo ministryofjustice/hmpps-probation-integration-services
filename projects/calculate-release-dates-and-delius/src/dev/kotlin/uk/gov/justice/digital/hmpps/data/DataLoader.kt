@@ -10,6 +10,14 @@ class DataLoader(dataManager: DataManager) : BaseDataLoader(dataManager) {
     override fun systemUser() = UserGenerator.AUDIT_USER
 
     override fun setupData() {
-        // Perform dev/test database setup here, using the `save()` and `saveAll()` methods
+        saveAll(
+            TestData.ReferenceData.PMEX_TYPE,
+            TestData.ReferenceData.REGISTRATION_CONTACT_TYPE,
+            TestData.ReferenceData.DOMAIN_EVENT_TYPES,
+            TestData.ReferenceData.REGISTRATION_ADDED_EVENT_TYPE,
+            TestData.PersonData.PERSON,
+            TestData.PersonData.NOT_EXCLUDED_PERSON,
+            TestData.PersonData.HISTORICAL_PMEX_PERSON,
+        )
     }
 }

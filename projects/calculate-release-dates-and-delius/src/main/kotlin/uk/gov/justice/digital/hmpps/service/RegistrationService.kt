@@ -1,0 +1,59 @@
+package uk.gov.justice.digital.hmpps.service
+
+import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
+import uk.gov.justice.digital.hmpps.entity.contact.Contact
+import uk.gov.justice.digital.hmpps.entity.contact.ContactType
+import uk.gov.justice.digital.hmpps.entity.registration.Registration
+import uk.gov.justice.digital.hmpps.entity.registration.RegistrationHistory
+import uk.gov.justice.digital.hmpps.repository.*
+import uk.gov.justice.digital.hmpps.service.RegistrationService.Result.AlreadyExists
+import uk.gov.justice.digital.hmpps.service.RegistrationService.Result.PersonNotFound
+import java.time.ZonedDateTime
+
+@Service
+class RegistrationService(
+    private val personRepository: PersonRepository,
+    private val registrationRepository: RegistrationRepository,
+    private val registerTypeRepository: RegisterTypeRepository,
+    private val historyRepository: RegistrationHistoryRepository,
+    private val contactRepository: ContactRepository,
+    private val contactTypeRepository: ContactTypeRepository,
+    private val domainEventService: DomainEventService,
+) {
+    enum class Result {
+        PersonNotFound,
+        AlreadyExists,
+        Added,
+    }
+
+    @Transactional
+    fun addRegistration(nomsId: String, typeCode: String, occurredAt: ZonedDateTime): Result {
+        // Lock the offender before checking the register so concurrent messages cannot add duplicates.
+        val person = personRepository.findByNomisId(nomsId) ?: return PersonNotFound
+        if (registrationRepository.existsByPersonIdAndTypeCode(person.id, typeCode)) return AlreadyExists
+
+        val registerType = registerTypeRepository.getByCode(typeCode)
+        val contact = contactRepository.save(
+            Contact(
+                person = person,
+                type = contactTypeRepository.getByCode(ContactType.REGISTRATION),
+                description = "Registration of type ${registerType.description} added",
+                date = occurredAt.toLocalDate(),
+                startTime = occurredAt,
+            )
+        )
+        val registration = registrationRepository.save(
+            Registration(
+                person = person,
+                type = registerType,
+                date = occurredAt.toLocalDate(),
+                contact = contact,
+                notes = "This registration has been added because the Calculate Release Dates Service has identified from the Prison record that this person has a custodial order for an offence that means that they are excluded from the Progression Model."
+            )
+        )
+        historyRepository.save(RegistrationHistory(registration = registration, startDate = occurredAt.toLocalDate()))
+        domainEventService.publishRegistrationAdded(registration, occurredAt)
+        return Result.Added
+    }
+}

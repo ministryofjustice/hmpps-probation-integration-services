@@ -52,9 +52,8 @@ dev:
 messaging.consumer.queue: message-queue
 messaging.consumer.detail.urls: http://localhost:${dev.wiremock.port}
 
-integrations:
-  example:
-    url: http://localhost:${dev.wiremock.port}/example
+calculate-release-dates-api:
+  url: http://localhost:${dev.wiremock.port}/crds
 
 oauth2:
   client-id: calculate-release-dates-and-delius
