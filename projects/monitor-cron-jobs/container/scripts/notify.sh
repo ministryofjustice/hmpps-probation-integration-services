@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+eval "$(sentry bash-hook --no-environ)"
 
 get_timeout_for_job() {
   local job_name="$1"

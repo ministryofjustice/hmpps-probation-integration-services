@@ -20,11 +20,14 @@ class Custody(
     @Column(name = "prisoner_number")
     val bookingId: String? = null,
 
-    @OneToOne(mappedBy = "custody")
-    @SQLRestriction("key_date_type_id in (select t.standard_reference_list_id from r_standard_reference_list t where t.code_value = 'SED')")
-    val sentenceExpiryDate: KeyDate? = null,
+    @OneToMany(mappedBy = "custody")
+    @SQLRestriction("key_date_type_id = (select sed.standard_reference_list_id from r_standard_reference_list sed where sed.code_value = '${KeyDate.SENTENCE_EXPIRY_DATE}')")
+    val sentenceExpiryDates: Set<KeyDate> = emptySet(),
 
     @Column(columnDefinition = "number")
     @Convert(converter = NumericBooleanConverter::class)
     val softDeleted: Boolean = false,
-)
+) {
+    val sentenceExpiryDate: KeyDate?
+        get() = sentenceExpiryDates.firstOrNull()
+}
