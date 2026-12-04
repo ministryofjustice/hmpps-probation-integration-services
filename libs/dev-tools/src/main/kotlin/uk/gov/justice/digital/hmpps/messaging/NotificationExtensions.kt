@@ -9,4 +9,8 @@ object NotificationExtensions {
     fun Notification<HmppsDomainEvent>.withCrn(crn: String) = copy(
         message = message.copy(personReference = PersonReference(listOf(PersonIdentifier("CRN", crn))))
     )
+
+    fun Notification<HmppsDomainEvent>.withNomisId(nomisId: String) = copy(
+        message = message.copy(personReference = PersonReference(listOf(PersonIdentifier("NOMS", nomisId))))
+    )
 }
