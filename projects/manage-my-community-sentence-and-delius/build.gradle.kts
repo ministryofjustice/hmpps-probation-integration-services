@@ -5,6 +5,8 @@ apply(plugin = "com.google.cloud.tools.jib")
 dependencies {
     implementation(project(":libs:audit"))
     implementation(project(":libs:commons"))
+    implementation(project(":libs:document-management"))
+    implementation(project(":libs:messaging"))
     implementation(project(":libs:oauth-server"))
     implementation(project(":libs:limited-access"))
 

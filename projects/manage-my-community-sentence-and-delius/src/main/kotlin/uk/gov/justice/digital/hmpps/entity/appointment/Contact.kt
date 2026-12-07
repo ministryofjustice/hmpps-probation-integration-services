@@ -12,6 +12,7 @@ import uk.gov.justice.digital.hmpps.entity.unpaidwork.UnpaidWorkAppointment
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZonedDateTime
+import java.util.UUID
 
 @Entity
 @SQLRestriction("soft_deleted = 0 and (sensitive is null or sensitive <> 'Y')")
@@ -61,5 +62,19 @@ class Contact(
     @Column(name = "last_updated_datetime")
     var lastUpdatedDatetime: ZonedDateTime,
     @OneToOne(mappedBy = "contact")
-    var unpaidWorkAppointment: UnpaidWorkAppointment? = null
-)
+    var unpaidWorkAppointment: UnpaidWorkAppointment? = null,
+    @Lob
+    var notes: String?,
+    @Column(name = "alert_active")
+    @Convert(converter = YesNoConverter::class)
+    var alert: Boolean? = false,
+) {
+    fun appendNotes(vararg extraNotes: String) = apply {
+        val lineBreak = System.lineSeparator() + System.lineSeparator()
+        val appendable = extraNotes.filter { !it.isBlank() }
+        if (appendable.isNotEmpty()) {
+            val prefix = notes?.let { notes + lineBreak } ?: ""
+            notes = appendable.joinToString(separator = lineBreak, prefix = prefix)
+        }
+    }
+}
