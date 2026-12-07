@@ -27,6 +27,12 @@ dependencies {
 
     runtimeOnly("com.oracle.database.jdbc:ojdbc11")
 
+    constraints {
+        runtimeOnly("org.json:json:20260719") {
+            because("SNYK-JAVA-ORGJSON-22389193")
+        }
+    }
+
     testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
     testImplementation(libs.bundles.mockito)
 }
