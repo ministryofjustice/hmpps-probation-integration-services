@@ -90,6 +90,8 @@ class Document(
 interface DocumentRepository : JpaRepository<Document, Long> {
     fun findByExternalReference(uuid: String): Document?
 
+    fun existsByExternalReference(externalReference: String): Boolean
+
     @Modifying(flushAutomatically = true)
     @Query(
         value = "update document set external_status = :externalStatus where document_id = :documentId and soft_deleted = 0",

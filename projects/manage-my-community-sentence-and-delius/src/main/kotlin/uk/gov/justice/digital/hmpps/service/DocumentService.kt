@@ -34,12 +34,17 @@ class DocumentService(
     @Transactional
     fun uploadDocument(details: MissedAppointmentMessageDetail) {
         audit(BusinessInteractionCode.UPLOAD_DOCUMENT) { audit ->
-            val externalReference = UUID.fromString(details.uploadId)
+            val externalReference = Document.missedAppointmentUrn(details.uploadId)
+            if (documentRepository.existsByExternalReference(externalReference)) {
+                return@audit
+            }
             val contact =
                 contactRepository.findByIdOrNull(details.contactId)
                     .orNotFoundBy("contact id", details.contactId)
             val person = personRepository.findByCrn(details.crn).orNotFoundBy("crn", details.crn)
-
+            require(contact.personId == person.id) {
+                "Contact with id ${details.contactId} does not belong to person with crn ${details.crn}"
+            }
             details.documents.forEach { documentId ->
                 val metadata =
                     documentManagementClient.getMetadata(documentId).orNotFoundBy("documentId", documentId)
@@ -76,7 +81,7 @@ class DocumentService(
                 personId = person.id,
                 managerId = person.manager.id,
                 teamId = person.manager.team.id,
-                staffId = contact.staff.id
+                staffId = person.manager.staff.id,
             )
             alertRepository.save(alert)
         }

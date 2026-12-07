@@ -1,9 +1,13 @@
 package uk.gov.justice.digital.hmpps
 
-import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
+import tools.jackson.module.kotlin.jacksonObjectMapper
 import com.github.tomakehurst.wiremock.WireMockServer
+import com.github.tomakehurst.wiremock.client.WireMock.equalTo
 import com.github.tomakehurst.wiremock.client.WireMock.get
+import com.github.tomakehurst.wiremock.client.WireMock.getRequestedFor
 import com.github.tomakehurst.wiremock.client.WireMock.okJson
+import com.github.tomakehurst.wiremock.client.WireMock.post
+import com.github.tomakehurst.wiremock.client.WireMock.postRequestedFor
 import com.github.tomakehurst.wiremock.client.WireMock.urlEqualTo
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
@@ -17,15 +21,11 @@ import org.mockito.kotlin.verify
 import org.mockito.kotlin.verifyNoInteractions
 import org.mockito.kotlin.whenever
 import org.springframework.beans.factory.annotation.Autowired
-import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT
-import org.springframework.boot.test.context.TestConfiguration
-import org.springframework.context.annotation.Bean
-import org.springframework.context.annotation.Import
+import org.springframework.http.HttpHeaders
 import org.springframework.test.context.bean.override.mockito.MockitoBean
 import org.springframework.transaction.annotation.Transactional
-import org.springframework.web.client.RestClient
 import uk.gov.justice.digital.hmpps.client.AlfrescoDocument
 import uk.gov.justice.digital.hmpps.client.AlfrescoUploadClient
 import uk.gov.justice.digital.hmpps.client.DocumentManagementClient
@@ -51,7 +51,6 @@ import java.util.UUID
     webEnvironment = RANDOM_PORT,
     properties = ["integrations.alfresco.url=http://localhost:8089/alfresco"]
 )
-@Import(MessagingIntegrationTest.TestClients::class)
 internal class MessagingIntegrationTest @Autowired constructor(
     private val handler: Handler,
     private val wireMockServer: WireMockServer,
@@ -71,6 +70,10 @@ internal class MessagingIntegrationTest @Autowired constructor(
     @BeforeEach
     fun resetWiremock() {
         wireMockServer.resetAll()
+        wireMockServer.stubFor(
+            post(urlEqualTo("/auth/oauth/token"))
+                .willReturn(okJson("""{"access_token":"test-access-token","token_type":"bearer","expires_in":3600}"""))
+        )
     }
 
     @Test
@@ -136,6 +139,22 @@ internal class MessagingIntegrationTest @Autowired constructor(
 
         handler.handle(notification)
 
+        wireMockServer.verify(
+            postRequestedFor(urlEqualTo("/auth/oauth/token"))
+                .withHeader(
+                    "Authorization",
+                    equalTo("Basic " + HttpHeaders.encodeBasicAuth(
+                        "manage-my-community-sentence-and-delius",
+                        "manage-my-community-sentence-and-delius",
+                        null
+                    ))
+                )
+                .withRequestBody(equalTo("grant_type=client_credentials"))
+        )
+        wireMockServer.verify(
+            getRequestedFor(urlEqualTo(detailPath))
+                .withHeader("Authorization", equalTo("Bearer test-access-token"))
+        )
         verify(telemetryService).notificationReceived(notification)
         verify(telemetryService).trackEvent(
             "MissedAppointmentContactCreated",
@@ -219,13 +238,6 @@ internal class MessagingIntegrationTest @Autowired constructor(
         ),
         attributes = MessageAttributes(eventType)
     )
-
-    @TestConfiguration
-    class TestClients {
-        @Bean("oauth2Client")
-        @ConditionalOnMissingBean(name = ["oauth2Client"])
-        fun oauth2Client(): RestClient = RestClient.builder().build()
-    }
 
     companion object {
         private const val MISSED_APPOINTMENT_EVENT_TYPE = "probation.accounts.missed-appointment.evidence-upload"

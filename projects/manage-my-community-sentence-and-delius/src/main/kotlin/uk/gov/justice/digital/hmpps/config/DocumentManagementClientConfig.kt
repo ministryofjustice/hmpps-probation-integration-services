@@ -16,7 +16,8 @@ import kotlin.time.Duration.Companion.seconds
 @ConditionalOnProperty("integrations.document-management.url")
 class DocumentManagementClientConfig(
     @Value("\${integrations.document-management.url}") private val documentManagementBaseUrl: String,
-    @Value("\${generic-service.nameOverride}") private val serviceName: String
+    @Value("\${integrations.document-management.service-name:manage-my-community-sentence-and-delius}")
+    private val serviceName: String,
 ) {
     @Bean
     fun documentManagementRestClient(): RestClient = RestClient.builder()

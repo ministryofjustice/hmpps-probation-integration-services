@@ -1,15 +1,8 @@
 package uk.gov.justice.digital.hmpps.client
 
-import com.fasterxml.jackson.annotation.JsonAlias
-import com.fasterxml.jackson.databind.JsonNode
-import org.springframework.http.HttpEntity
-import org.springframework.util.MultiValueMap
+import tools.jackson.databind.JsonNode
 import org.springframework.web.bind.annotation.PathVariable
-import org.springframework.web.bind.annotation.RequestBody
-import org.springframework.web.service.annotation.DeleteExchange
 import org.springframework.web.service.annotation.GetExchange
-import org.springframework.web.service.annotation.PostExchange
-import org.springframework.web.service.annotation.PutExchange
 import java.time.LocalDateTime
 
 interface DocumentManagementClient {

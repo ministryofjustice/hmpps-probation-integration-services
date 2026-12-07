@@ -12,7 +12,6 @@ import uk.gov.justice.digital.hmpps.entity.unpaidwork.UnpaidWorkAppointment
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZonedDateTime
-import java.util.UUID
 
 @Entity
 @SQLRestriction("soft_deleted = 0 and (sensitive is null or sensitive <> 'Y')")
@@ -68,6 +67,9 @@ class Contact(
     @Column(name = "alert_active")
     @Convert(converter = YesNoConverter::class)
     var alert: Boolean? = false,
+    @Version
+    @Column(name = "row_version")
+    var rowVersion: Long = 0,
 ) {
     fun appendNotes(vararg extraNotes: String) = apply {
         val lineBreak = System.lineSeparator() + System.lineSeparator()
