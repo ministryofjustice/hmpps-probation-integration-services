@@ -143,11 +143,13 @@ internal class MessagingIntegrationTest @Autowired constructor(
             postRequestedFor(urlEqualTo("/auth/oauth/token"))
                 .withHeader(
                     "Authorization",
-                    equalTo("Basic " + HttpHeaders.encodeBasicAuth(
-                        "manage-my-community-sentence-and-delius",
-                        "manage-my-community-sentence-and-delius",
-                        null
-                    ))
+                    equalTo(
+                        "Basic " + HttpHeaders.encodeBasicAuth(
+                            "manage-my-community-sentence-and-delius",
+                            "manage-my-community-sentence-and-delius",
+                            null
+                        )
+                    )
                 )
                 .withRequestBody(equalTo("grant_type=client_credentials"))
         )
