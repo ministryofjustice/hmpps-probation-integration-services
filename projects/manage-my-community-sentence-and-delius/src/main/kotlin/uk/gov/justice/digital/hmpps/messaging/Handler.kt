@@ -32,7 +32,7 @@ class Handler(
         telemetryService.notificationReceived(notification)
         when (notification.eventType) {
             "probation.accounts.missed-appointment.evidence-upload" -> {
-                val crn = notification.message.personReference.findCrn().orNotFoundBy("id", notification.id)
+                notification.message.personReference.findCrn().orNotFoundBy("id", notification.id)
                 val details = detailService.getDetail<MissedAppointmentMessageDetail>(notification.message)
                 documentService.uploadDocument(details)
                 telemetryService.trackEvent("MissedAppointmentContactCreated", notification.message.telemetry())
