@@ -97,7 +97,7 @@ dependencyResolutionManagement {
             library("mockito-kotlin", "org.mockito.kotlin:mockito-kotlin:6.4.0")
             library("notify", "uk.gov.service.notify:notifications-java-client:6.2.1-RELEASE")
             library("opensearch", "org.opensearch.client:opensearch-java:3.11.0")
-            library("opensearch-starter", "org.opensearch.client:spring-data-opensearch-starter:3.1.5")
+            library("opensearch-starter", "org.opensearch.client:spring-data-opensearch-starter:3.2.0")
             library(
                 "opentelemetry-annotations",
                 "io.opentelemetry.instrumentation:opentelemetry-instrumentation-annotations:2.34.0"
