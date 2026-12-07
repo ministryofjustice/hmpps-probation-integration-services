@@ -64,14 +64,13 @@ class DocumentService(
                     alfrescoId = alfrescoId,
                     contact = contact,
                     tableName = "CONTACT",
-                    externalReference = Document.missedAppointmentUrn(externalReference.toString()),
+                    externalReference = externalReference,
                     name = details.filename,
                     status = "Y",
                     workInProgress = "N",
                 )
                 documentRepository.save(document)
             }
-            //? is this needed?
             contact.appendNotes(details.deliusNotePrefix)
             contact.appendNotes(details.notes)
             contact.alert = true

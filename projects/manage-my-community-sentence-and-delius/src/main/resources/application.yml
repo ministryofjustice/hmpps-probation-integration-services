@@ -60,6 +60,10 @@ dev:
   dataloader.enabled: true
   wiremock.enabled: true
 
+integrations:
+  alfresco.url: http://localhost:${dev.wiremock.port}/alfresco
+  document-management.url: http://localhost:${dev.wiremock.port}/document-management
+
 oauth2:
   client-id: manage-my-community-sentence-and-delius
   client-secret: manage-my-community-sentence-and-delius
