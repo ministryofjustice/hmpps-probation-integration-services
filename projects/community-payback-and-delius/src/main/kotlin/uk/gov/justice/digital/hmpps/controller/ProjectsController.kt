@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.*
 import uk.gov.justice.digital.hmpps.model.CreateAppointmentsRequest
 import uk.gov.justice.digital.hmpps.model.CreateProjectsRequest
 import uk.gov.justice.digital.hmpps.model.UpdateAppointmentRequest
+import uk.gov.justice.digital.hmpps.model.UpdateAppointmentsRequest
 import uk.gov.justice.digital.hmpps.service.CommunityPaybackAppointmentsService
 import uk.gov.justice.digital.hmpps.service.ProjectService
 import java.time.LocalDate
@@ -47,6 +48,12 @@ class ProjectsController(
         @PathVariable appointmentId: Long,
         @RequestBody appointmentOutcome: UpdateAppointmentRequest
     ) = communityPaybackAppointmentsService.updateAppointment(projectCode, appointmentId, appointmentOutcome)
+
+    @PutMapping(value = ["/{projectCode}/appointments"])
+    fun updateAppointments(
+        @PathVariable projectCode: String,
+        @Valid @RequestBody request: UpdateAppointmentsRequest
+    ) = communityPaybackAppointmentsService.updateAppointments(projectCode, request)
 
     @PostMapping(value = ["/{projectCode}/appointments"])
     fun createAppointments(

@@ -320,6 +320,83 @@ class CommunityPaybackAppointmentsService(
         }.requireDateAfterSentenceDate()
     }
 
+    fun updateAppointments(projectCode: String, requests: UpdateAppointmentsRequest) = with(requests.appointments) {
+        require(map { it.appointmentId }.distinct().size == size) { "Duplicate appointment IDs in request" }
+
+        val upwById = unpaidWorkAppointmentRepository.findByIdIn(map { it.appointmentId }).associateBy { it.id }
+        val targets = map { item ->
+            val upw = upwById[item.appointmentId]
+                ?: throw NotFoundException("Unpaid Work Appointment", "id", item.appointmentId)
+            require(projectCode == upw.project.code) {
+                "Appointment ${item.appointmentId} is not for the provided project"
+            }
+            upw.requireUnchangedDateAfterOutcome(item.appointment.date)
+                .validateVersion(item.appointment.version)
+            item to upw
+        }
+
+        val projectsByCode = unpaidWorkProjectRepository.getByCodeIn(mapNotNull { it.appointment.project?.code })
+        val staffByCode = staffRepository.getByCodeIn(map { it.appointment.supervisor.code })
+        val teamsByCode = teamRepository.getByCodeIn(mapNotNull { it.appointment.supervisorTeam?.code })
+        val outcomesByCode = contactOutcomeRepository.getByCodeIn(mapNotNull { it.appointment.outcome?.code })
+        val locationsByCode = officeLocationRepository.getByCodeIn(mapNotNull { it.appointment.pickUp?.location?.code })
+        val workQualityByCode = referenceDataRepository
+            .findByDatasetCodeAndCodeIn(Dataset.UPW_WORK_QUALITY, mapNotNull { it.appointment.workQuality?.code })
+            .associateBy { it.code }
+        val behaviourByCode = referenceDataRepository
+            .findByDatasetCodeAndCodeIn(Dataset.UPW_BEHAVIOUR, mapNotNull { it.appointment.behaviour?.code })
+            .associateBy { it.code }
+
+        val updatedById = appointmentService.bulkUpdate(this) {
+            id = { upwById.getValue(it.appointmentId).contact.id }
+            amendDateTime = {
+                copy(
+                    date = it.appointment.date,
+                    startTime = it.appointment.startTime,
+                    endTime = it.appointment.endTime,
+                    allowConflicts = true,
+                    allowRescheduleWithOutcome = true
+                )
+            }
+            applyOutcome = { copy(outcomeCode = it.appointment.outcome?.code, allowChanges = true) }
+            reassign = {
+                copy(staffCode = it.appointment.supervisor.code, teamCode = it.appointment.supervisorTeam?.code ?: teamCode)
+            }
+            flagAs = { copy(alert = it.appointment.alertActive, sensitive = it.appointment.sensitive) }
+            appendNotes = { it.appointment.notes }
+        }.associateBy { it.id }
+
+        targets.forEach { (item, upw) ->
+            val request = item.appointment
+            val outcome = request.outcome?.let { outcomesByCode[it.code].orNotFoundBy("code", it.code) }
+            val updatedProject = request.project?.let { projectsByCode[it.code].orNotFoundBy("code", it.code) }
+                ?: upw.project
+            upw.apply {
+                date = request.date
+                startTime = request.startTime
+                endTime = request.endTime
+                staff = staffByCode[request.supervisor.code].orNotFoundBy("code", request.supervisor.code)
+                team = request.supervisorTeam?.code?.let { teamsByCode[it].orNotFoundBy("code", it) } ?: team
+                project = updatedProject.requireAvailabilityOnDate(request.date)
+                hiVisWorn = request.hiVisWorn
+                workedIntensively = request.workedIntensively
+                minutesCredited = request.minutesCredited
+                penaltyMinutes = request.penaltyMinutes
+                workQuality = request.workQuality?.let { workQualityByCode[it.code].orNotFoundBy("code", it.code) }
+                behaviour = request.behaviour?.let { behaviourByCode[it.code].orNotFoundBy("code", it.code) }
+                outcomeId = outcome?.id
+                attended = outcome?.attended
+                complied = outcome?.complied
+                notes = updatedById.getValue(contact.id).notes
+                pickUpTime = request.pickUp?.time
+                pickUpLocation = request.pickUp?.location?.code
+                    ?.let { code -> locationsByCode[code].orNotFoundBy("code", code) }
+            }.requireDateAfterSentenceDate()
+        }
+
+        targets.map { (_, upw) -> upw.details }.distinct().forEach { updateStatus(it, allowOverCompletion = true) }
+    }
+
     fun updateStatus(details: UnpaidWorkDetails, allowOverCompletion: Boolean = false) {
         val upwMinutesDtos = unpaidWorkAppointmentRepository
             .getUpwRequiredAndCompletedMinutes(listOf(details.id))

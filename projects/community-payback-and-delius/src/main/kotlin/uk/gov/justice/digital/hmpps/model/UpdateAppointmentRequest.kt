@@ -1,5 +1,6 @@
 package uk.gov.justice.digital.hmpps.model
 
+import jakarta.validation.Valid
 import java.time.LocalDate
 import java.time.LocalTime
 import java.util.*
@@ -23,4 +24,13 @@ data class UpdateAppointmentRequest(
     val sensitive: Boolean?,
     val alertActive: Boolean?,
     val pickUp: CreateAppointmentPickUpData?,
+)
+
+data class UpdateAppointmentItem(
+    val appointmentId: Long,
+    val appointment: UpdateAppointmentRequest,
+)
+
+data class UpdateAppointmentsRequest(
+    @field:Valid val appointments: List<UpdateAppointmentItem>
 )
