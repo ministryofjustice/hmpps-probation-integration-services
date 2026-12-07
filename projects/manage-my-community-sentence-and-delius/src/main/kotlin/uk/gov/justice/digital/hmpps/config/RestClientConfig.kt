@@ -13,5 +13,6 @@ class RestClientConfig {
     fun alfrescoUploadClient(alfrescoRestClient: RestClient): AlfrescoUploadClient = createClient(alfrescoRestClient)
 
     @Bean
-    fun documentManagementClient(documentManagementRestClient: RestClient): DocumentManagementClient = createClient(documentManagementRestClient)
+    fun documentManagementClient(documentManagementRestClient: RestClient): DocumentManagementClient =
+        createClient(documentManagementRestClient)
 }

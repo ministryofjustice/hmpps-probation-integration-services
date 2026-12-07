@@ -143,7 +143,8 @@ internal class MessagingIntegrationTest @Autowired constructor(
             mapOf()
         )
 
-        val savedDocument = documentRepository.findByExternalReference(Document.missedAppointmentUrn(uploadId.toString()))
+        val savedDocument =
+            documentRepository.findByExternalReference(Document.missedAppointmentUrn(uploadId.toString()))
         assertNotNull(savedDocument)
         assertEquals("alfresco-document-id", savedDocument?.alfrescoId)
         assertEquals("attendance-evidence.pdf", savedDocument?.name)

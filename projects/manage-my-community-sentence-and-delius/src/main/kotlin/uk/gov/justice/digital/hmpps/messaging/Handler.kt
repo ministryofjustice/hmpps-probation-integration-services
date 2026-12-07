@@ -25,7 +25,10 @@ class Handler(
 ) : NotificationHandler<HmppsDomainEvent> {
     @Publish(
         messages = [
-            Message(name = "probation.accounts.missed-appointment.evidence-upload", payload = Schema(HmppsDomainEvent::class)),
+            Message(
+                name = "probation.accounts.missed-appointment.evidence-upload",
+                payload = Schema(HmppsDomainEvent::class)
+            ),
         ]
     )
     override fun handle(notification: Notification<HmppsDomainEvent>) {
@@ -36,14 +39,12 @@ class Handler(
                 val details = detailService.getDetail<MissedAppointmentMessageDetail>(notification.message)
                 documentService.uploadDocument(details)
                 telemetryService.trackEvent("MissedAppointmentContactCreated", notification.message.telemetry())
-
             }
         }
     }
 }
 
 val HmppsDomainEvent.id get() = additionalInformation["applicationId"] as? String
-
 
 fun HmppsDomainEvent.telemetry() = mapOf(
     "crn" to personReference.findCrn(),
