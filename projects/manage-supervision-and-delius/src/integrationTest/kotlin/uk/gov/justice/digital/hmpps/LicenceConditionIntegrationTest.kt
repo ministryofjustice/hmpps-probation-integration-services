@@ -54,7 +54,8 @@ class LicenceConditionIntegrationTest : IntegrationTestBase() {
                 LIC_COND_SUB_CAT.description,
                 LocalDate.now().minusDays(7),
                 LocalDate.now(),
-                active = true
+                active = true,
+                subcode = LIC_COND_SUB_CAT.code
             )
         )
 
@@ -87,7 +88,8 @@ class LicenceConditionIntegrationTest : IntegrationTestBase() {
                    ${LicenceConditionGenerator.LONG_NOTE}
                 """.trimIndent()
                 ),
-                active = true
+                active = true,
+                subcode = LIC_COND_SUB_CAT.code
             )
         )
 

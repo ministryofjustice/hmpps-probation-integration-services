@@ -189,6 +189,7 @@ class SentenceService(
             toRequirementNote(true),
             rar = rar,
             active = active,
+            subcode = subCategory?.code,
         )
 
         return requirement

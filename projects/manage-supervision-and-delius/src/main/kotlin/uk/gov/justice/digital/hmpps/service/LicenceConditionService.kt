@@ -39,6 +39,7 @@ fun EntityLicenceCondition.toLicenceCondition() =
         actualStartDate,
         toLicenceConditionNote(true),
         active = active,
+        subcode = subCategory?.code,
     )
 
 fun EntityLicenceCondition.toLicenceConditionSingleNote(noteId: Int, truncateNote: Boolean) =
@@ -51,6 +52,7 @@ fun EntityLicenceCondition.toLicenceConditionSingleNote(noteId: Int, truncateNot
         actualStartDate,
         licenceConditionNote = toLicenceConditionNote(truncateNote).elementAtOrNull(noteId),
         active = active,
+        subcode = subCategory?.code,
     )
 
 fun EntityLicenceCondition.toLicenceConditionNote(truncateNote: Boolean): List<NoteDetail> {

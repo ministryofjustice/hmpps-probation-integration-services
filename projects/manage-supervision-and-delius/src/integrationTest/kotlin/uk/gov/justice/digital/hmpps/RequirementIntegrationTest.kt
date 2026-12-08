@@ -55,7 +55,8 @@ class RequirementIntegrationTest : IntegrationTestBase() {
                 "Days",
                 requirementNote = NoteDetail(0, note = "my notes"),
                 rar = Rar(completed = 1, scheduled = 1, nsiCompleted = 0, totalDays = 2),
-                active = true
+                active = true,
+                subcode = PersonGenerator.MAIN_CAT_F_TYPE.code
             )
         )
 

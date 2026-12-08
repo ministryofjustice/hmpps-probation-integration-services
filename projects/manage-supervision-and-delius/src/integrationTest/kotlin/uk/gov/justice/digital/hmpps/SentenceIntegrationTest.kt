@@ -123,7 +123,8 @@ class SentenceIntegrationTest : IntegrationTestBase() {
                         "Days",
                         listOf(NoteDetail(0, note = "my notes", hasNoteBeenTruncated = false)),
                         null,
-                        active = true
+                        active = true,
+                        subcode = PersonGenerator.MAIN_CAT_W_TYPE.code
                     ),
                     Requirement(
                         REQUIREMENT.id,
@@ -138,7 +139,8 @@ class SentenceIntegrationTest : IntegrationTestBase() {
                         "Days",
                         listOf(NoteDetail(0, note = "my notes", hasNoteBeenTruncated = false)),
                         rar = Rar(completed = 1, scheduled = 1, nsiCompleted = 0, totalDays = 2),
-                        active = true
+                        active = true,
+                        subcode = PersonGenerator.MAIN_CAT_F_TYPE.code
                     ),
                 ),
                 listOf(
@@ -176,7 +178,8 @@ class SentenceIntegrationTest : IntegrationTestBase() {
                                 true
                             )
                         ),
-                        active = true
+                        active = true,
+                        subcode = LIC_COND_SUB_CAT.code
                     ),
                     LicenceCondition(
                         LC_WITH_NOTES_WITHOUT_ADDED_BY.id,
@@ -192,7 +195,8 @@ class SentenceIntegrationTest : IntegrationTestBase() {
                                 hasNoteBeenTruncated = false
                             )
                         ),
-                        active = true
+                        active = true,
+                        subcode = LIC_COND_SUB_CAT.code
                     ),
                     LicenceCondition(
                         LC_WITH_1500_CHAR_NOTE.id,
@@ -221,7 +225,8 @@ class SentenceIntegrationTest : IntegrationTestBase() {
                                 false
                             )
                         ),
-                        active = true
+                        active = true,
+                        subcode = LIC_COND_SUB_CAT.code
                     ),
                     LicenceCondition(
                         LC_WITHOUT_NOTES.id,

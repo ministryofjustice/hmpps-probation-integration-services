@@ -322,7 +322,8 @@ class SentenceServiceTest {
             requirement1.mainCategory.unitDetails!!.description,
             listOf(NoteDetail(0, note = requirement1.notes!!, hasNoteBeenTruncated = false)),
             null,
-            active = true
+            active = true,
+            subcode = requirement1.subCategory.code
         )
 
         assertEquals(expected, response.sentence!!.requirements!![0])
@@ -396,7 +397,8 @@ class SentenceServiceTest {
             requirement1.mainCategory.unitDetails!!.description,
             listOf(NoteDetail(0, note = requirement1.notes!!, hasNoteBeenTruncated = false)),
             null,
-            active = true
+            active = true,
+            subcode = requirement1.subCategory.code
         )
 
         assertEquals(expected, response.sentence!!.requirements!![0])
