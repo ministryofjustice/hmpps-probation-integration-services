@@ -131,6 +131,9 @@ class DocumentsService(
             contactDocument.personId = person.id
             contactDocument.primaryKeyId = contact.id
             contactDocument.type = "DOCUMENT"
+            if (contact.sensitive == true) {
+                contactDocument.sensitive = true
+            }
             contactDocument.lastUpdatedUserId = user.id
             contactDocument.createdByUserId = user.id
 
