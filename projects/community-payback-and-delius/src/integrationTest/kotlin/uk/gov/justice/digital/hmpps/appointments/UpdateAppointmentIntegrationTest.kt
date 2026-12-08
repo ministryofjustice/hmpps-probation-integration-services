@@ -36,6 +36,7 @@ import java.time.temporal.ChronoUnit.SECONDS
 import java.util.*
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
+import uk.gov.justice.digital.hmpps.data.generator.UPWGenerator.UPW_PROJECT_1
 import uk.gov.justice.digital.hmpps.model.UpdateAppointmentItem
 import uk.gov.justice.digital.hmpps.model.UpdateAppointmentsRequest
 import java.time.temporal.TemporalAdjusters
@@ -482,6 +483,50 @@ class UpdateAppointmentIntegrationTest @Autowired constructor(
         }.andExpect { status { isNotFound() } }
             .andReturn().response.contentAsJson<ErrorResponse>().also {
                 assertThat(it.message).isEqualTo("UnpaidWorkProject with code of INVALID not found")
+            }
+    }
+
+    @Test
+    fun `400 if appointment does not belong to the provided project`() {
+        val original = unpaidWorkAppointmentRepository.getAppointment(UPWGenerator.UPW_APPOINTMENT_TO_UPDATE[0].id)
+
+        mockMvc.put("/projects/${UPW_PROJECT_1.code}/appointments/${original.id}") {
+            withToken()
+            json = TestData.updateAppointment(original.id).copy(
+                version = UUID(original.rowVersion, original.contact.rowVersion),
+                date = original.date,
+                pickUp = null
+            )
+        }
+            .andExpect { status { isBadRequest() } }
+            .andReturn().response.contentAsJson<ErrorResponse>().also {
+                assertThat(it.message).isEqualTo("Appointment is not for the provided project")
+            }
+    }
+
+    @Test
+    fun `400 if any appointment in bulk update does not belong to the provided project`() {
+        val original = unpaidWorkAppointmentRepository.getAppointment(UPWGenerator.UPW_APPOINTMENT_TO_UPDATE[0].id)
+        val request = UpdateAppointmentsRequest(
+            listOf(
+                UpdateAppointmentItem(
+                    appointmentId = original.id,
+                    appointment = TestData.updateAppointment(original.id).copy(
+                        version = UUID(original.rowVersion, original.contact.rowVersion),
+                        date = original.date,
+                        pickUp = null
+                    )
+                ),
+            )
+        )
+
+        mockMvc.put("/projects/${UPW_PROJECT_1.code}/appointments") {
+            withToken()
+            json = request
+        }
+            .andExpect { status { isBadRequest() } }
+            .andReturn().response.contentAsJson<ErrorResponse>().also {
+                assertThat(it.message).isEqualTo("Appointment ${original.id} is not for the provided project")
             }
     }
 
