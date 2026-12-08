@@ -9,6 +9,7 @@ import uk.gov.justice.digital.hmpps.data.generator.LicenceConditionGenerator.LC_
 import uk.gov.justice.digital.hmpps.data.generator.LicenceConditionGenerator.LC_WITH_NOTES
 import uk.gov.justice.digital.hmpps.data.generator.LicenceConditionGenerator.LC_WITH_NOTES_WITHOUT_ADDED_BY
 import uk.gov.justice.digital.hmpps.data.generator.LicenceConditionGenerator.LIC_COND_MAIN_CAT
+import uk.gov.justice.digital.hmpps.data.generator.LicenceConditionGenerator.LIC_COND_SUB_CAT
 import uk.gov.justice.digital.hmpps.data.generator.PersonGenerator
 import uk.gov.justice.digital.hmpps.data.generator.PersonGenerator.ACTIVE_ORDER
 import uk.gov.justice.digital.hmpps.data.generator.PersonGenerator.EVENT_1
@@ -71,31 +72,47 @@ class SentencesIntegrationTest : IntegrationTestBase() {
                         MinimalLicenceCondition(
                             LC_WITH_NOTES.id,
                             LIC_COND_MAIN_CAT.code,
+                            LIC_COND_SUB_CAT.code,
                             LIC_COND_MAIN_CAT.description,
                             true
                         ),
                         MinimalLicenceCondition(
                             LC_WITH_NOTES_WITHOUT_ADDED_BY.id,
                             LIC_COND_MAIN_CAT.code,
+                            LIC_COND_SUB_CAT.code,
                             LIC_COND_MAIN_CAT.description,
                             true
                         ),
                         MinimalLicenceCondition(
                             LC_WITH_1500_CHAR_NOTE.id,
                             LIC_COND_MAIN_CAT.code,
+                            LIC_COND_SUB_CAT.code,
                             LIC_COND_MAIN_CAT.description,
                             true
                         ),
                         MinimalLicenceCondition(
                             LC_WITHOUT_NOTES.id,
                             LIC_COND_MAIN_CAT.code,
+                            null,
                             LIC_COND_MAIN_CAT.description,
                             true
                         ),
                     ),
                     requirements = listOf(
-                        MinimalRequirement(REQUIREMENT_UNPAID_WORK.id, "W", "Unpaid Work - Intensive", true),
-                        MinimalRequirement(REQUIREMENT.id, "F", "2 of 12 RAR days completed", true),
+                        MinimalRequirement(
+                            REQUIREMENT_UNPAID_WORK.id,
+                            "W",
+                            PersonGenerator.MAIN_CAT_W_TYPE.code,
+                            "Unpaid Work - Intensive",
+                            true
+                        ),
+                        MinimalRequirement(
+                            REQUIREMENT.id,
+                            "F",
+                            PersonGenerator.MAIN_CAT_F_TYPE.code,
+                            "2 of 12 RAR days completed",
+                            true
+                        ),
                     )
                 )
             )

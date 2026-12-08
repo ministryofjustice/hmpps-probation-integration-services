@@ -23,6 +23,7 @@ data class LicenceConditionNoteDetail(
 data class MinimalLicenceCondition(
     val id: Long,
     val code: String,
+    val subcode: String? = null,
     val mainDescription: String,
     val active: Boolean,
 )

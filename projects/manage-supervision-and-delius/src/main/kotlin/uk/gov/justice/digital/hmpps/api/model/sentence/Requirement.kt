@@ -24,6 +24,7 @@ data class Requirement(
 data class MinimalRequirement(
     val id: Long,
     val code: String,
+    val subcode: String? = null,
     val description: String,
     val active: Boolean,
 )
