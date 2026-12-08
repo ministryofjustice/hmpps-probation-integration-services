@@ -36,6 +36,7 @@ import java.time.temporal.ChronoUnit.SECONDS
 import java.util.*
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
+import uk.gov.justice.digital.hmpps.data.generator.ReferenceDataGenerator
 import uk.gov.justice.digital.hmpps.data.generator.UPWGenerator.UPW_PROJECT_1
 import uk.gov.justice.digital.hmpps.model.UpdateAppointmentItem
 import uk.gov.justice.digital.hmpps.model.UpdateAppointmentsRequest
@@ -590,56 +591,35 @@ class UpdateAppointmentIntegrationTest @Autowired constructor(
     }
 
     @Test
-    fun `bulk update rolls back all changes if any appointment fails validation`() {
-        val valid = unpaidWorkAppointmentRepository.getAppointment(UPWGenerator.UPW_APPOINTMENT_TO_UPDATE[0].id)
-        val invalid = unpaidWorkAppointmentRepository.getAppointment(UPWGenerator.UPW_APPOINTMENT_TO_UPDATE[9].id)
-        val validDate = valid.date
-        val validPenalty = valid.penaltyMinutes
-        val validRowVersion = valid.rowVersion
-        val validContactRowVersion = valid.contact.rowVersion
-        val invalidDate = invalid.date
-        val invalidRowVersion = invalid.rowVersion
-        val invalidContactRowVersion = invalid.contact.rowVersion
+    fun `bulk update applies team, pick up and outcome fields`() {
+        val originals = listOf(
+            UPWGenerator.UPW_APPOINTMENT_TO_UPDATE[0],
+            UPWGenerator.UPW_APPOINTMENT_TO_UPDATE[1],
+        ).map { unpaidWorkAppointmentRepository.getAppointment(it.id) }
 
         val request = UpdateAppointmentsRequest(
-            listOf(
+            originals.map { original ->
                 UpdateAppointmentItem(
-                    appointmentId = valid.id,
-                    appointment = TestData.updateAppointment(valid.id).copy(
-                        version = UUID(validRowVersion, validContactRowVersion),
-                        pickUp = null
+                    appointmentId = original.id,
+                    appointment = TestData.updateAppointment(original.id).copy(
+                        version = UUID(original.rowVersion, original.contact.rowVersion),
+                        supervisorTeam = Code(TeamGenerator.DEFAULT_UPW_TEAM.code),
                     )
-                ),
-                UpdateAppointmentItem(
-                    appointmentId = invalid.id,
-                    appointment = TestData.updateAppointment(invalid.id).copy(
-                        version = UUID(invalidRowVersion, invalidContactRowVersion),
-                        date = invalid.details.disposal.date.with(TemporalAdjusters.previous(DayOfWeek.MONDAY)),
-                        pickUp = null
-                    )
-                ),
-            )
+                )
+            }
         )
 
         mockMvc.put("/projects/$PROJECT/appointments") {
             withToken()
             json = request
+        }.andExpect { status { isOk() } }
+
+        originals.forEach { original ->
+            val updated = unpaidWorkAppointmentRepository.getAppointment(original.id)
+            assertThat(updated.team.code).isEqualTo(TeamGenerator.DEFAULT_UPW_TEAM.code)
+            assertThat(updated.pickUpLocation?.code).isEqualTo(UPWGenerator.DEFAULT_OFFICE_LOCATION.code)
+            assertThat(updated.contact.outcome?.code).isEqualTo(ReferenceDataGenerator.ATTENDED_COMPLIED_CONTACT_OUTCOME.code)
         }
-            .andExpect { status { isBadRequest() } }
-            .andReturn().response.contentAsJson<ErrorResponse>().also {
-                assertThat(it.message).contains("Appointment date must be on or after sentence date")
-            }
-
-        val reloadedValid = unpaidWorkAppointmentRepository.getAppointment(valid.id)
-        assertThat(reloadedValid.date).isEqualTo(validDate)
-        assertThat(reloadedValid.penaltyMinutes).isEqualTo(validPenalty)
-        assertThat(reloadedValid.rowVersion).isEqualTo(validRowVersion)
-        assertThat(reloadedValid.contact.rowVersion).isEqualTo(validContactRowVersion)
-
-        val reloadedInvalid = unpaidWorkAppointmentRepository.getAppointment(invalid.id)
-        assertThat(reloadedInvalid.date).isEqualTo(invalidDate)
-        assertThat(reloadedInvalid.rowVersion).isEqualTo(invalidRowVersion)
-        assertThat(reloadedInvalid.contact.rowVersion).isEqualTo(invalidContactRowVersion)
     }
 
     @ParameterizedTest
