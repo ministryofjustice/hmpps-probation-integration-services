@@ -1,7 +1,10 @@
 package uk.gov.justice.digital.hmpps.service
 
 import org.springframework.stereotype.Service
-import uk.gov.justice.digital.hmpps.api.model.sentence.*
+import uk.gov.justice.digital.hmpps.api.model.sentence.LicenceCondition
+import uk.gov.justice.digital.hmpps.api.model.sentence.LicenceConditionNoteDetail
+import uk.gov.justice.digital.hmpps.api.model.sentence.MinimalLicenceCondition
+import uk.gov.justice.digital.hmpps.api.model.sentence.NoteDetail
 import uk.gov.justice.digital.hmpps.integrations.delius.overview.entity.PersonRepository
 import uk.gov.justice.digital.hmpps.integrations.delius.overview.entity.getPerson
 import uk.gov.justice.digital.hmpps.integrations.delius.sentence.entity.LicenceConditionRepository
@@ -56,4 +59,4 @@ fun EntityLicenceCondition.toLicenceConditionNote(truncateNote: Boolean): List<N
 }
 
 fun EntityLicenceCondition.toMinimalLicenceCondition() =
-    MinimalLicenceCondition(id, mainCategory.code, mainCategory.description, active)
+    MinimalLicenceCondition(id, mainCategory.code, subCategory?.code, mainCategory.description, active)

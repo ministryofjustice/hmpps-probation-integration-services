@@ -27,6 +27,7 @@ fun Requirement.toMinimalRequirement(rar: (Requirement) -> Rar?): MinimalRequire
     return MinimalRequirement(
         id,
         category.code,
+        subCategory?.code,
         populateRequirementDescription(category.description, subCategory?.description, length, rar(this)),
         active
     )
