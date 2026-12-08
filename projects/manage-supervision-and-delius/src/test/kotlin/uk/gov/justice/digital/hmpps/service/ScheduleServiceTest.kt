@@ -156,6 +156,22 @@ internal class ScheduleServiceTest {
         assertThat(contactType("ZZZZ", sparksAllowed = null).toAppointmentType().isSparksAllowed, equalTo(false))
     }
 
+    @Test
+    fun `appointment type supervisionPackage reflects contact type flag`() {
+        assertThat(
+            contactType("ZZZZ", supervisionPackage = true).toAppointmentType().supervisionPackage,
+            equalTo(true)
+        )
+        assertThat(
+            contactType("ZZZZ", supervisionPackage = false).toAppointmentType().supervisionPackage,
+            equalTo(false)
+        )
+        assertThat(
+            contactType("ZZZZ", supervisionPackage = null).toAppointmentType().supervisionPackage,
+            equalTo(null)
+        )
+    }
+
     private fun summaryEntity() = Summary(
         id = 1,
         forename = "Joe",
@@ -233,7 +249,11 @@ internal class ScheduleServiceTest {
         surname = "Bloggs",
     )
 
-    private fun contactType(code: String, sparksAllowed: Boolean? = false) = ContactType(
+    private fun contactType(
+        code: String,
+        sparksAllowed: Boolean? = false,
+        supervisionPackage: Boolean? = null,
+    ) = ContactType(
         id = 1,
         code = code,
         attendanceContact = true,
@@ -241,6 +261,7 @@ internal class ScheduleServiceTest {
         locationRequired = "N",
         editable = true,
         sparksAllowed = sparksAllowed,
+        supervisionPackage = supervisionPackage,
     )
 
     private fun requirement(mainCategoryCode: String) = Requirement(

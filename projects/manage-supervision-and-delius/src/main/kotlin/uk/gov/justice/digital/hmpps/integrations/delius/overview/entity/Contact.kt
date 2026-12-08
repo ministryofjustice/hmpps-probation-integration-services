@@ -307,6 +307,10 @@ class ContactType(
 
     @Convert(converter = YesNoConverter::class)
     val editable: Boolean?,
+
+    @Column(name = "supervision_package")
+    @Convert(converter = YesNoConverter::class)
+    var supervisionPackage: Boolean? = null
 )
 
 interface ContactTypeRepository : CrudRepository<ContactType, Long> {
