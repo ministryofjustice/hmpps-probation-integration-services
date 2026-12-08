@@ -13,6 +13,7 @@ data class LicenceCondition(
     val licenceConditionNotes: List<NoteDetail>? = null,
     val licenceConditionNote: NoteDetail? = null,
     val active: Boolean,
+    val subcode: String? = null,
 )
 
 data class LicenceConditionNoteDetail(

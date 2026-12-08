@@ -43,6 +43,7 @@ class RequirementService(
             requirementNote = toRequirementNote(false).elementAtOrNull(noteId),
             rar = rar,
             active = active,
+            subcode = subCategory?.code,
         )
 
         return requirement

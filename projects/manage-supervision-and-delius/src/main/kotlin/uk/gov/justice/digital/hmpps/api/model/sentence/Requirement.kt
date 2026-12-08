@@ -19,6 +19,7 @@ data class Requirement(
     val requirementNote: NoteDetail? = null,
     val rar: Rar? = null,
     val active: Boolean,
+    val subcode: String? = null,
 )
 
 data class MinimalRequirement(
