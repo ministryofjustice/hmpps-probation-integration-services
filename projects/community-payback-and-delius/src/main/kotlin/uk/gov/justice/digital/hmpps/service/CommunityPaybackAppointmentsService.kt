@@ -360,7 +360,10 @@ class CommunityPaybackAppointmentsService(
             }
             applyOutcome = { copy(outcomeCode = it.appointment.outcome?.code, allowChanges = true) }
             reassign = {
-                copy(staffCode = it.appointment.supervisor.code, teamCode = it.appointment.supervisorTeam?.code ?: teamCode)
+                copy(
+                    staffCode = it.appointment.supervisor.code,
+                    teamCode = it.appointment.supervisorTeam?.code ?: teamCode
+                )
             }
             flagAs = { copy(alert = it.appointment.alertActive, sensitive = it.appointment.sensitive) }
             appendNotes = { it.appointment.notes }
