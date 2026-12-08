@@ -36,6 +36,11 @@ import java.time.temporal.ChronoUnit.SECONDS
 import java.util.*
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
+import uk.gov.justice.digital.hmpps.data.generator.ReferenceDataGenerator
+import uk.gov.justice.digital.hmpps.data.generator.UPWGenerator.UPW_PROJECT_1
+import uk.gov.justice.digital.hmpps.model.UpdateAppointmentItem
+import uk.gov.justice.digital.hmpps.model.UpdateAppointmentsRequest
+import java.time.temporal.TemporalAdjusters
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -480,6 +485,141 @@ class UpdateAppointmentIntegrationTest @Autowired constructor(
             .andReturn().response.contentAsJson<ErrorResponse>().also {
                 assertThat(it.message).isEqualTo("UnpaidWorkProject with code of INVALID not found")
             }
+    }
+
+    @Test
+    fun `400 if appointment does not belong to the provided project`() {
+        val original = unpaidWorkAppointmentRepository.getAppointment(UPWGenerator.UPW_APPOINTMENT_TO_UPDATE[0].id)
+
+        mockMvc.put("/projects/${UPW_PROJECT_1.code}/appointments/${original.id}") {
+            withToken()
+            json = TestData.updateAppointment(original.id).copy(
+                version = UUID(original.rowVersion, original.contact.rowVersion),
+                date = original.date,
+                pickUp = null
+            )
+        }
+            .andExpect { status { isBadRequest() } }
+            .andReturn().response.contentAsJson<ErrorResponse>().also {
+                assertThat(it.message).isEqualTo("Appointment is not for the provided project")
+            }
+    }
+
+    @Test
+    fun `400 if any appointment in bulk update does not belong to the provided project`() {
+        val original = unpaidWorkAppointmentRepository.getAppointment(UPWGenerator.UPW_APPOINTMENT_TO_UPDATE[0].id)
+        val request = UpdateAppointmentsRequest(
+            listOf(
+                UpdateAppointmentItem(
+                    appointmentId = original.id,
+                    appointment = TestData.updateAppointment(original.id).copy(
+                        version = UUID(original.rowVersion, original.contact.rowVersion),
+                        date = original.date,
+                        pickUp = null
+                    )
+                ),
+            )
+        )
+
+        mockMvc.put("/projects/${UPW_PROJECT_1.code}/appointments") {
+            withToken()
+            json = request
+        }
+            .andExpect { status { isBadRequest() } }
+            .andReturn().response.contentAsJson<ErrorResponse>().also {
+                assertThat(it.message).isEqualTo("Appointment ${original.id} is not for the provided project")
+            }
+    }
+
+    @Test
+    fun `can bulk update appointments`() {
+        val originals = listOf(
+            UPWGenerator.UPW_APPOINTMENT_TO_UPDATE[0],
+            UPWGenerator.UPW_APPOINTMENT_TO_UPDATE[1],
+        ).map { unpaidWorkAppointmentRepository.getAppointment(it.id) }
+
+        val request = UpdateAppointmentsRequest(
+            originals.map { original ->
+                UpdateAppointmentItem(
+                    appointmentId = original.id,
+                    appointment = TestData.updateAppointment(original.id).copy(
+                        version = UUID(original.rowVersion, original.contact.rowVersion),
+                        pickUp = null
+                    )
+                )
+            }
+        )
+
+        mockMvc.put("/projects/$PROJECT/appointments") {
+            withToken()
+            json = request
+        }.andExpect { status { isOk() } }
+
+        originals.forEach { original ->
+            val updated = unpaidWorkAppointmentRepository.getAppointment(original.id)
+            assertThat(updated.date).isEqualTo(TestData.updateDate)
+            assertThat(updated.penaltyMinutes).isEqualTo(65L)
+        }
+    }
+
+    @Test
+    fun `404 if any appointment id in bulk update is invalid`() {
+        val valid = unpaidWorkAppointmentRepository.getAppointment(UPWGenerator.UPW_APPOINTMENT_TO_UPDATE[0].id)
+        val request = UpdateAppointmentsRequest(
+            listOf(
+                UpdateAppointmentItem(
+                    appointmentId = valid.id,
+                    appointment = TestData.updateAppointment(valid.id).copy(
+                        version = UUID(valid.rowVersion, valid.contact.rowVersion)
+                    )
+                ),
+                UpdateAppointmentItem(
+                    appointmentId = 9999,
+                    appointment = TestData.updateAppointment(9999)
+                ),
+            )
+        )
+
+        mockMvc.put("/projects/$PROJECT/appointments") {
+            withToken()
+            json = request
+        }
+            .andExpect { status { isNotFound() } }
+            .andReturn().response.contentAsJson<ErrorResponse>().also {
+                assertThat(it.message).contains("Unpaid Work Appointment with id of 9999 not found")
+            }
+    }
+
+    @Test
+    fun `bulk update applies team, pick up and outcome fields`() {
+        val originals = listOf(
+            UPWGenerator.UPW_APPOINTMENT_TO_UPDATE[0],
+            UPWGenerator.UPW_APPOINTMENT_TO_UPDATE[1],
+        ).map { unpaidWorkAppointmentRepository.getAppointment(it.id) }
+
+        val request = UpdateAppointmentsRequest(
+            originals.map { original ->
+                UpdateAppointmentItem(
+                    appointmentId = original.id,
+                    appointment = TestData.updateAppointment(original.id).copy(
+                        version = UUID(original.rowVersion, original.contact.rowVersion),
+                        supervisorTeam = Code(TeamGenerator.DEFAULT_UPW_TEAM.code),
+                    )
+                )
+            }
+        )
+
+        mockMvc.put("/projects/$PROJECT/appointments") {
+            withToken()
+            json = request
+        }.andExpect { status { isOk() } }
+
+        originals.forEach { original ->
+            val updated = unpaidWorkAppointmentRepository.getAppointment(original.id)
+            assertThat(updated.team.code).isEqualTo(TeamGenerator.DEFAULT_UPW_TEAM.code)
+            assertThat(updated.pickUpLocation?.code).isEqualTo(UPWGenerator.DEFAULT_OFFICE_LOCATION.code)
+            assertThat(updated.contact.outcome?.code).isEqualTo(ReferenceDataGenerator.ATTENDED_COMPLIED_CONTACT_OUTCOME.code)
+        }
     }
 
     @ParameterizedTest

@@ -554,6 +554,9 @@ interface UnpaidWorkAppointmentRepository : JpaRepository<UnpaidWorkAppointment,
         ),
         pageable
     )
+
+    @EntityGraph(value = "UnpaidWorkAppointment.all")
+    fun findByIdIn(ids: Collection<Long>): List<UnpaidWorkAppointment>
 }
 
 fun UnpaidWorkAppointmentRepository.getAppointment(id: Long) =

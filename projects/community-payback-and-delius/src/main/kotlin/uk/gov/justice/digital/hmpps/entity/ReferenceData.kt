@@ -85,6 +85,15 @@ interface ReferenceDataRepository : JpaRepository<ReferenceData, Long> {
     """
     )
     fun findSelectableByDatasetCodeAndCodeIn(datasetCode: String, codes: Collection<String>): List<ReferenceData>
+
+    @Query(
+        """
+    select rd from ReferenceData rd
+    join Dataset ds on rd.datasetId = ds.id
+    where ds.code = :datasetCode and rd.code in (:codes)
+"""
+    )
+    fun findByDatasetCodeAndCodeIn(datasetCode: String, codes: Collection<String>): List<ReferenceData>
 }
 
 fun ReferenceDataRepository.getProjectTypesByCodeIn(codes: Collection<String>): Map<String, ReferenceData> {
