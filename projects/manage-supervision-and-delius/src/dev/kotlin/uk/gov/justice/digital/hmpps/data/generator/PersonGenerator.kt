@@ -32,7 +32,8 @@ object PersonGenerator {
     val OVERVIEW = generateOverview("X000004", smsAllowed = false)
     val SOFT_DELETED = generateOverview("X000099", forename = "Deleted", surname = "Person", softDeleted = true)
     val E_SUP_PERSON = generateOverview("E500700")
-    val CUSTODY_DISPOSAL_TYPE = generateDisposalType("CST", "Custody Sentence Type", "NC", 0)
+    val CUSTODY_DISPOSAL_TYPE =
+        generateDisposalType("CST", "Custody Sentence Type", "NC", 0, earlyTermination = true)
     val CUSTODY_PERSON = generateOverview(crn = "X123422", forename = "custody", surname = "person")
     val PRE_SENTENCE_PERSON = generateOverview(crn = "X123423", forename = "pre sentence", surname = "person")
     val UPDATE_PERSON = generateOverview("U000001")
@@ -562,8 +563,17 @@ object PersonGenerator {
         sentenceType: String? = null,
         ftcLimit: Long? = null,
         pssRequirement: Boolean? = null,
-        id: Long = IdGenerator.getAndIncrement()
-    ) = DisposalType(code, description, sentenceType, ftcLimit, pssRequirement, id)
+        id: Long = IdGenerator.getAndIncrement(),
+        earlyTermination: Boolean? = null
+    ) = DisposalType(
+        code = code,
+        description = description,
+        sentenceType = sentenceType,
+        ftcLimit = ftcLimit,
+        pssRequirement = pssRequirement,
+        earlyTermination = earlyTermination,
+        id = id
+    )
 
     fun generateTerminationReason() =
         ReferenceData(id = IdGenerator.getAndIncrement(), code = "TERM1", "Termination Reason")

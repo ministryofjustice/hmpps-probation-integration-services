@@ -23,22 +23,33 @@ class Handler(
 ) : NotificationHandler<HmppsDomainEvent> {
     @Publish(
         messages = [
-            Message(name = "pre-sentence.report.created", payload = Schema(HmppsDomainEvent::class))
+            Message(name = PRE_SENTENCE_REPORT_CREATED, payload = Schema(HmppsDomainEvent::class)),
+            Message(name = PRE_SENTENCE_REPORT_COMPLETED, payload = Schema(HmppsDomainEvent::class)),
         ]
     )
     override fun handle(notification: Notification<HmppsDomainEvent>) {
         telemetryService.notificationReceived(notification)
+        val file by lazy { detailService.getDetail<ByteArray>(notification.message) }
         when (notification.eventType) {
-            "pre-sentence.report.created" -> {
-                val file = detailService.getDetail<ByteArray>(notification.message)
-                documentService.uploadDocument(notification.message, file)
+            PRE_SENTENCE_REPORT_CREATED -> {
+                documentService.uploadDocument(notification.message, file, "Y", "N", null)
                 telemetryService.trackEvent("DocumentUploaded", notification.message.telemetry())
+            }
+
+            PRE_SENTENCE_REPORT_COMPLETED -> {
+                documentService.uploadDocument(notification.message, file, "N", "N", "COMPLETED")
+                telemetryService.trackEvent("DocumentMarkedAsCompleted", notification.message.telemetry())
             }
 
             else -> {
                 telemetryService.trackEvent("UnknownEventType", notification.message.telemetry())
             }
         }
+    }
+
+    companion object {
+        const val PRE_SENTENCE_REPORT_CREATED = "pre-sentence.report.created"
+        const val PRE_SENTENCE_REPORT_COMPLETED = "pre-sentence.report.completed"
     }
 }
 

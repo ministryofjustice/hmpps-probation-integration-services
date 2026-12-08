@@ -36,7 +36,11 @@ class ActivityIntegrationTest : IntegrationTestBase() {
             results = listOf(
                 ContactSearchResult(
                     crn = person.crn,
-                    id = ContactGenerator.FIRST_APPT_CONTACT.id
+                    id = ContactGenerator.FIRST_APPT_CONTACT.id,
+                    highlights = mapOf(
+                        "notes" to listOf("First <em>match</em>", "Second <em>match</em>"),
+                        "description" to listOf("<em>match</em> in description")
+                    )
                 ),
                 ContactSearchResult(
                     crn = person.crn,
@@ -62,7 +66,13 @@ class ActivityIntegrationTest : IntegrationTestBase() {
             withToken()
             json = ActivitySearchRequest(crn = person.crn)
         }
-            .andExpect { status { isOk() } }
+            .andExpect {
+                status { isOk() }
+                jsonPath("$.activities[0].highlights.notes[0]") { value("First <em>match</em>") }
+                jsonPath("$.activities[0].highlights.notes[1]") { value("Second <em>match</em>") }
+                jsonPath("$.activities[0].highlights.description[0]") { value("<em>match</em> in description") }
+                jsonPath("$.activities[1].highlights") { value(equalTo(emptyMap<String, Any>())) }
+            }
             .andReturn().response.contentAsJson<PersonActivity>()
 
         assertThat(res.personSummary.crn, equalTo(person.crn))
@@ -80,7 +90,10 @@ class ActivityIntegrationTest : IntegrationTestBase() {
     fun `all person activity is returned sorted in date descending order`() {
         val person = OVERVIEW
         val res = mockMvc.get("/activity/${person.crn}") { withToken() }
-            .andExpect { status { isOk() } }
+            .andExpect {
+                status { isOk() }
+                jsonPath("$.activities[0].highlights") { doesNotExist() }
+            }
             .andReturn().response.contentAsJson<PersonActivity>()
 
         assertThat(res.personSummary.crn, equalTo(person.crn))
@@ -168,7 +181,8 @@ class ActivityIntegrationTest : IntegrationTestBase() {
                 ),
                 ContactSearchResult(
                     crn = person.crn,
-                    id = ContactGenerator.FIRST_NON_APPT_CONTACT.id
+                    id = ContactGenerator.FIRST_NON_APPT_CONTACT.id,
+                    highlights = mapOf("notes" to listOf("A semantic <em>match</em>"))
                 ),
                 ContactSearchResult(
                     crn = person.crn,
@@ -192,6 +206,8 @@ class ActivityIntegrationTest : IntegrationTestBase() {
         }
             .andExpect {
                 status { isOk() }
+                jsonPath("$.activities[0].highlights") { value(equalTo(emptyMap<String, Any>())) }
+                jsonPath("$.activities[1].highlights.notes[0]") { value("A semantic <em>match</em>") }
             }
             .andReturn().response.contentAsJson<PersonActivity>()
 

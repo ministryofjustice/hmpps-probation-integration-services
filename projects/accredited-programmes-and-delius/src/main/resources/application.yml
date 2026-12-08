@@ -35,6 +35,7 @@ spring:
 
 oauth2.roles:
   - PROBATION_API__ACCREDITED_PROGRAMMES__CASE_DETAIL
+  - PROBATION_API__ACCREDITED_PROGRAMMES__CASE_ADMIN
 
 springdoc.default-produces-media-type: application/json
 
@@ -64,6 +65,7 @@ dev:
 
 messaging.consumer.queue: message-queue
 messaging.consumer.detail.urls: http://localhost:${dev.wiremock.port}
+integrations.alfresco.url: http://localhost:${dev.wiremock.port}/alfresco
 
 oauth2:
   client-id: accredited-programmes-and-delius

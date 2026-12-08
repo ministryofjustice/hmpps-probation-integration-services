@@ -21,7 +21,8 @@ data class UnpaidWorkMinutes(
     val convictionDate: LocalDate?,
     val court: CodeDescription?,
     val mainOffence: Offence,
-    val unpaidWorkRequirements: List<RequirementSubType> = emptyList()
+    val unpaidWorkRequirements: List<RequirementSubType> = emptyList(),
+    val notes: String? = null
 )
 
 data class Offence(

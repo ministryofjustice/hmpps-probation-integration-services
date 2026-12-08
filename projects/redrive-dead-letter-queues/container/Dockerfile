@@ -1,4 +1,4 @@
-FROM amazon/aws-cli:2.42.2
+FROM amazon/aws-cli:2.43.2
 
 USER root
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]

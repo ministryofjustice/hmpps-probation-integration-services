@@ -1,6 +1,5 @@
 package uk.gov.justice.digital.hmpps
 
-import jakarta.persistence.EntityManager
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -12,22 +11,26 @@ import org.springframework.test.web.servlet.get
 import uk.gov.justice.digital.hmpps.advice.ErrorResponse
 import uk.gov.justice.digital.hmpps.data.generator.PersonGenerator
 import uk.gov.justice.digital.hmpps.data.generator.PersonalCircumstancesGenerator
+import uk.gov.justice.digital.hmpps.data.generator.RequirementManagerGenerator
 import uk.gov.justice.digital.hmpps.data.generator.UPWGenerator
 import uk.gov.justice.digital.hmpps.data.generator.UserGenerator
+import uk.gov.justice.digital.hmpps.model.CodeDescription
+import uk.gov.justice.digital.hmpps.model.Disability
+import uk.gov.justice.digital.hmpps.model.PersonManagerModel
 import uk.gov.justice.digital.hmpps.model.PersonalCircumstances
+import uk.gov.justice.digital.hmpps.model.RequirementManagerModel
 import uk.gov.justice.digital.hmpps.model.ScheduleResponse
+import uk.gov.justice.digital.hmpps.model.StaffName
 import uk.gov.justice.digital.hmpps.model.UnpaidWorkDetails
 import uk.gov.justice.digital.hmpps.test.MockMvcExtensions.contentAsJson
 import uk.gov.justice.digital.hmpps.test.MockMvcExtensions.withToken
+import java.time.LocalDate
 
 @AutoConfigureMockMvc
 @SpringBootTest
 class CaseControllerIntegrationTest @Autowired constructor(
     private val mockMvc: MockMvc,
 ) {
-    @Autowired
-    lateinit var entityManager: EntityManager
-
     @Test
     fun `returns schedule with requirement progress, allocations and appointments`() {
         val response = mockMvc
@@ -94,6 +97,7 @@ class CaseControllerIntegrationTest @Autowired constructor(
         assertThat(response.unpaidWorkDetails[0].eventOutcome).isNotEmpty()
         assertThat(response.unpaidWorkDetails[0].eventOutcomeCode).isNotEmpty()
         assertThat(response.unpaidWorkDetails[0].unpaidWorkRequirements).isNotNull
+        assertThat(response.unpaidWorkDetails[0].notes).isEqualTo(UPWGenerator.UPW_DETAILS_1.notes)
     }
 
     @Test
@@ -106,6 +110,99 @@ class CaseControllerIntegrationTest @Autowired constructor(
                 jsonPath("$.case.currentRestriction") { value(true) }
                 jsonPath("$.case.restrictionMessage") { value("username not provided so cannot determine restriction") }
             }
+    }
+
+    @Test
+    fun `summary includes the current offender manager and grade`() {
+        val response =
+            mockMvc.get("/case/${PersonGenerator.PERSON_2.crn}/summary?username=${UserGenerator.DEFAULT_USER.username}") {
+                withToken()
+            }
+                .andExpect {
+                    status { isOk() }
+                    jsonPath("$.case.personManager.name.middleName") { value("Test") }
+                    jsonPath("$.case.personManager.name.middleNames") { doesNotExist() }
+                }
+                .andReturn().response.contentAsJson<UnpaidWorkDetails>()
+
+        assertThat(response.case.personManager).isEqualTo(
+            PersonManagerModel(
+                name = StaffName(
+                    forename = "Case",
+                    middleName = "Test",
+                    surname = "Manager"
+                ),
+                grade = CodeDescription(code = "PO", description = "Probation Officer")
+            )
+        )
+    }
+
+    @Test
+    fun `summary includes only active managers of non-deleted unpaid work requirements`() {
+        val response =
+            mockMvc.get("/case/${PersonGenerator.DEFAULT_PERSON.crn}/summary?username=${UserGenerator.DEFAULT_USER.username}") {
+                withToken()
+            }
+                .andExpect { status { isOk() } }
+                .andReturn().response.contentAsJson<UnpaidWorkDetails>()
+
+        assertThat(response.case.requirementManagers).containsExactlyInAnyOrder(
+            RequirementManagerModel(
+                requirementId = UPWGenerator.DEFAULT_RQMNT.id,
+                name = StaffName(forename = "Case", middleName = "Test", surname = "Manager"),
+                grade = CodeDescription(code = "PO", description = "Probation Officer"),
+            ),
+            RequirementManagerModel(
+                requirementId = UPWGenerator.SECOND_RQMNT.id,
+                name = StaffName(forename = "Default", middleName = null, surname = "Staff"),
+                grade = null,
+            ),
+        )
+    }
+
+    @Test
+    fun `summary includes requirement manager when sentence has no unpaid work details`() {
+        val response = mockMvc.get("/case/${PersonGenerator.PERSON_2.crn}/summary") { withToken() }
+            .andExpect { status { isOk() } }
+            .andReturn().response.contentAsJson<UnpaidWorkDetails>()
+
+        assertThat(response.unpaidWorkDetails).isEmpty()
+        assertThat(response.case.requirementManagers).containsExactly(
+            RequirementManagerModel(
+                requirementId = RequirementManagerGenerator.REQUIREMENT_WITHOUT_UPW_DETAILS.id,
+                name = StaffName(forename = "Case", middleName = "Test", surname = "Manager"),
+                grade = CodeDescription(code = "PO", description = "Probation Officer"),
+            )
+        )
+    }
+
+    @Test
+    fun `summary selects active non-deleted manager`() {
+        mockMvc.get("/case/${PersonGenerator.PERSON_2.crn}/summary?username=${UserGenerator.DEFAULT_USER.username}") {
+            withToken()
+        }.andExpect {
+            status { isOk() }
+            jsonPath("$.case.personManager.name.forename") { value("Case") }
+            jsonPath("$.case.personManager.name.surname") { value("Manager") }
+        }
+    }
+
+    @Test
+    fun `summary includes manager without middle name or grade`() {
+        val response =
+            mockMvc.get("/case/${PersonGenerator.SECOND_PERSON.crn}/summary?username=${UserGenerator.DEFAULT_USER.username}") {
+                withToken()
+            }
+                .andExpect { status { isOk() } }
+                .andReturn().response.contentAsJson<UnpaidWorkDetails>()
+
+        assertThat(response.case.personManager).isEqualTo(
+            PersonManagerModel(
+                name = StaffName(forename = "Default", middleName = null, surname = "Staff"),
+                grade = null,
+            )
+        )
+        assertThat(response.case.requirementManagers).isEmpty()
     }
 
     @Test
@@ -246,5 +343,81 @@ class CaseControllerIntegrationTest @Autowired constructor(
             .andReturn().response.contentAsJson<ErrorResponse>().also {
                 assertThat(it.message).contains("Person with crn of X999999 not found")
             }
+    }
+
+    @Test
+    fun `returns historic and current disabilities including missing fields but excludes deleted records`() {
+        val response = mockMvc.get("/case/${PersonGenerator.DEFAULT_PERSON.crn}/disabilities") { withToken() }
+            .andExpect { status { isOk() } }
+            .andReturn().response.contentAsJson<List<Disability>>()
+
+        assertThat(response).containsExactlyInAnyOrder(
+            Disability(
+                type = CodeDescription("D1", "Disability type"),
+                condition = CodeDescription("C1", "Condition"),
+                diagnosed = CodeDescription("Y", "Diagnosed"),
+                startDate = LocalDate.of(2020, 1, 2),
+                endDate = LocalDate.of(2021, 3, 4),
+                notes = "Disability notes"
+            ),
+            Disability(
+                type = CodeDescription("D1", "Disability type"),
+                condition = null,
+                diagnosed = null,
+                startDate = null,
+                endDate = null,
+                notes = null
+            ),
+            Disability(
+                type = null,
+                condition = null,
+                diagnosed = null,
+                startDate = null,
+                endDate = null,
+                notes = "Type not recorded"
+            )
+        )
+    }
+
+    @Test
+    fun `returns only disabilities belonging to the requested person`() {
+        val response = mockMvc.get("/case/${PersonGenerator.SECOND_PERSON.crn}/disabilities") { withToken() }
+            .andExpect { status { isOk() } }
+            .andReturn().response.contentAsJson<List<Disability>>()
+
+        assertThat(response).containsExactly(
+            Disability(
+                type = CodeDescription("D1", "Disability type"),
+                condition = CodeDescription("C1", "Condition"),
+                diagnosed = CodeDescription("Y", "Diagnosed"),
+                startDate = null,
+                endDate = null,
+                notes = null
+            )
+        )
+    }
+
+    @Test
+    fun `returns empty disabilities for known person with none`() {
+        mockMvc.get("/case/${PersonGenerator.PERSON_2.crn}/disabilities") { withToken() }
+            .andExpect {
+                status { isOk() }
+                content { json("[]", JsonCompareMode.STRICT) }
+            }
+    }
+
+    @Test
+    fun `returns 404 for unknown person disabilities`() {
+        mockMvc.get("/case/X999999/disabilities") { withToken() }
+            .andExpect { status { isNotFound() } }
+            .andReturn().response.contentAsJson<ErrorResponse>().also {
+                assertThat(it.message).contains("Person with crn of X999999 not found")
+            }
+    }
+
+    @Test
+    fun `requires authentication for disabilities`() {
+        mockMvc.get("/case/${PersonGenerator.DEFAULT_PERSON.crn}/disabilities")
+            .andExpect { status { isUnauthorized() } }
     }
 }

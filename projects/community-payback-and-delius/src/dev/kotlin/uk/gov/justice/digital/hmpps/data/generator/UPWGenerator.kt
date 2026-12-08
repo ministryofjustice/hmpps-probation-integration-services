@@ -45,6 +45,13 @@ object UPWGenerator {
         provider = ProviderGenerator.SECOND_PROVIDER,
     )
 
+    val EXPIRED_OFFICE_LOCATION = generateOfficeLocation(
+        code = "LOC0202",
+        description = "Expired Provider Location",
+        provider = ProviderGenerator.SECOND_PROVIDER,
+        endDate = ZonedDateTime.now().minusDays(1)
+    )
+
     val UPW_PROJECT_1 = generateUpwProject(
         name = "Default UPW Project",
         code = "N01P01",
@@ -292,7 +299,7 @@ object UPWGenerator {
     )
 
     val UPW_DETAILS_ADJUSTMENT = generateUpwDetails(disposal = DISPOSAL_ADJUSTMENT)
-    val UPW_DETAILS_1 = generateUpwDetails(disposal = DISPOSAL_1)
+    val UPW_DETAILS_1 = generateUpwDetails(disposal = DISPOSAL_1, notes = "Unpaid work notes")
     val UPW_DETAILS_2 = generateUpwDetails(disposal = DISPOSAL_2)
     val UPW_DETAILS_3 = generateUpwDetails(disposal = DISPOSAL_3)
     val UPW_DETAILS_4 =
@@ -678,10 +685,12 @@ object UPWGenerator {
         softDeleted: Boolean = false,
         status: ReferenceData? = null,
         statusDate: ZonedDateTime = ZonedDateTime.now(),
+        notes: String? = null,
     ) = UnpaidWorkDetails(
         id = id, disposal = disposal, softDeleted = softDeleted,
         status = status,
-        statusDate = statusDate
+        statusDate = statusDate,
+        notes = notes,
     )
 
     fun generateUPWAdjustment(
@@ -847,9 +856,10 @@ object UPWGenerator {
         county: String? = null,
         postcode: String? = null,
         provider: Provider = ProviderGenerator.DEFAULT_PROVIDER,
+        endDate: ZonedDateTime? = null,
     ) = OfficeLocation(
         id, code, description, buildingName, addressNumber, streetName, town, county, postcode,
-        provider, ZonedDateTime.now().minusDays(7), null
+        provider, ZonedDateTime.now().minusDays(7), endDate
     )
 
     fun generateRequirement(

@@ -38,9 +38,8 @@ object KeyDateCalculator {
 
     /**
      * Calculate EMED using Delius data
-     * For SDS cases, calculate the EMED to be SED - (sentence length in days x 0.6) - takes away 60% of the sentence so takes us to the 40% point.
-     * For SDS+ cases, calculate the EMED to be SED - (sentence length in days /3) - takes away 1/3rd of the sentence so takes us to the 67% point.
-     * For all cases, if CRD + 30 days is a later date than the calculated date, set the EMED to be CRD + 30 days.
+     * For SDS cases, EMED = CRD + 7% of Delius sentence length in days (where released at 33% point, takes us up to 40% point)
+     * For SDS+ cases, EMED = CRD + 17% of Delius sentence length in days (where released at 50% point, takes us up to 67% point)
      *
      * Only add or update the EMED for cases that are on a determinate custody sentence (L1+SC) and not excluded from the progression model (PMEX registration)
      * Both CRD and the calculated EMED must be on or after 1 October 2026
@@ -51,11 +50,8 @@ object KeyDateCalculator {
         val conditionalReleaseDate =
             keyDates.firstOrNull { it.type.code == AUTOMATIC_CONDITIONAL_RELEASE_DATE.code }?.date ?: return null
         if (conditionalReleaseDate < emedCutoffDate) return null
-        val sentenceExpiryDate = keyDates.firstOrNull { it.type.code == SENTENCE_EXPIRY_DATE.code }?.date ?: return null
-
-        val deduction = if (sdsPlus == true) lengthInDays / 3.0 else lengthInDays * 0.6
-        sentenceExpiryDate.minusDays(ceil(deduction).toLong())
-            .coerceAtLeast(conditionalReleaseDate.plusDays(30))
+        val factor = if (sdsPlus == true) 0.17 else 0.07
+        conditionalReleaseDate.plusDays(floor(lengthInDays * factor).toLong())
             .takeIf { it >= emedCutoffDate }
     }
 

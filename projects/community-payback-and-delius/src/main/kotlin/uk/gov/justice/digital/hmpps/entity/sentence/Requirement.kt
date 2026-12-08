@@ -30,7 +30,8 @@ class Requirement(
 
     @Column(columnDefinition = "number")
     @Convert(converter = NumericBooleanConverter::class)
-    val softDeleted: Boolean
+    val softDeleted: Boolean,
+
 )
 
 @Immutable
@@ -65,5 +66,6 @@ class RequirementSubCategory(
 
     @Column(name = "selectable")
     @Convert(converter = YesNoConverter::class)
-    val selectable: Boolean = true
+    val selectable: Boolean = true,
+
 )

@@ -1,6 +1,7 @@
 package uk.gov.justice.digital.hmpps
 
 import org.assertj.core.api.Assertions.assertThat
+import org.assertj.core.api.Assertions.within
 import org.hamcrest.Matchers.hasItem
 import org.hamcrest.Matchers.not
 import org.junit.jupiter.api.Test
@@ -12,6 +13,8 @@ import org.springframework.test.web.servlet.get
 import uk.gov.justice.digital.hmpps.advice.ErrorResponse
 import uk.gov.justice.digital.hmpps.data.generator.StaffGenerator
 import uk.gov.justice.digital.hmpps.data.generator.TeamGenerator
+import uk.gov.justice.digital.hmpps.data.generator.UPWGenerator.EXPIRED_OFFICE_LOCATION
+import uk.gov.justice.digital.hmpps.data.generator.UPWGenerator.SECOND_PROVIDER_OFFICE_LOCATION
 import uk.gov.justice.digital.hmpps.data.generator.UPWGenerator.COMPLETED_UPW_PROJECT
 import uk.gov.justice.digital.hmpps.model.PickUpLocationsResponse
 import uk.gov.justice.digital.hmpps.model.ProvidersResponse
@@ -21,11 +24,12 @@ import uk.gov.justice.digital.hmpps.test.MockMvcExtensions.contentAsJson
 import uk.gov.justice.digital.hmpps.test.MockMvcExtensions.jsonPath
 import uk.gov.justice.digital.hmpps.test.MockMvcExtensions.withToken
 import java.time.LocalDate
+import java.time.temporal.ChronoUnit.SECONDS
 
 @AutoConfigureMockMvc
 @SpringBootTest
 class ProvidersIntegrationTest @Autowired constructor(
-    private val mockMvc: MockMvc
+    private val mockMvc: MockMvc,
 ) {
 
     @Test
@@ -250,10 +254,25 @@ class ProvidersIntegrationTest @Autowired constructor(
                 status { isOk() }
             }
             .andReturn().response.contentAsJson<PickUpLocationsResponse>()
-        assertThat(actual.locations.size).isEqualTo(1)
-        assertThat(actual.locations[0].description).isEqualTo("Second Provider Location")
-        assertThat(actual.locations[0].code).isEqualTo("LOC0201")
-        assertThat(actual.locations[0].postCode).isEqualTo("ZY98XZ")
+        assertThat(actual.locations.map { it.code }).containsExactlyInAnyOrder("LOC0201", EXPIRED_OFFICE_LOCATION.code)
+        val activeLocation = actual.locations.single { it.code == "LOC0201" }
+        assertThat(activeLocation.description).isEqualTo("Second Provider Location")
+        assertThat(activeLocation.postCode).isEqualTo("ZY98XZ")
+        assertThat(activeLocation.startDate).isCloseTo(SECOND_PROVIDER_OFFICE_LOCATION.startDate, within(1, SECONDS))
+        assertThat(activeLocation.endDate).isNull()
+    }
+
+    @Test
+    fun `expired pickup locations are included in team locations`() {
+        val response = mockMvc
+            .get("/providers/team/${TeamGenerator.OTHER_PROVIDER_TEAM.code}/locations") { withToken() }
+            .andExpect { status { isOk() } }
+            .andReturn().response.contentAsJson<PickUpLocationsResponse>()
+
+        val expiredLocation = response.locations.single { it.code == EXPIRED_OFFICE_LOCATION.code }
+        assertThat(expiredLocation.description).isEqualTo(EXPIRED_OFFICE_LOCATION.description)
+        assertThat(expiredLocation.startDate).isCloseTo(EXPIRED_OFFICE_LOCATION.startDate, within(1, SECONDS))
+        assertThat(expiredLocation.endDate).isCloseTo(EXPIRED_OFFICE_LOCATION.endDate, within(1, SECONDS))
     }
 
     private fun MockMvc.getSessions(

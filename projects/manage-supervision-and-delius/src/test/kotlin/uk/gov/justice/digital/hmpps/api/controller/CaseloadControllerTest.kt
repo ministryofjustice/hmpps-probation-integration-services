@@ -4,11 +4,15 @@ import org.hamcrest.MatcherAssert.assertThat
 import org.hamcrest.Matchers.equalTo
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.CsvSource
 import org.mockito.InjectMocks
 import org.mockito.Mock
 import org.mockito.junit.jupiter.MockitoExtension
+import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 import org.springframework.data.domain.PageRequest
+import org.springframework.data.domain.Sort
 import uk.gov.justice.digital.hmpps.api.model.Name
 import uk.gov.justice.digital.hmpps.api.model.user.*
 import uk.gov.justice.digital.hmpps.data.generator.ContactGenerator.USER
@@ -44,6 +48,40 @@ internal class CaseloadControllerTest {
         whenever(userService.getUserCaseload(username, PageRequest.of(0, 10))).thenReturn(expectedResponse)
         val res = controller.getUserCaseload(username, 0, 10)
         assertThat(res, equalTo(expectedResponse))
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        "nextContact, next_appointment_date_time",
+        "lastContact, prev_appointment_date_time",
+        "sentence, latest_sentence_type_description",
+        "surname, surname",
+        "nameOrCrn, surname",
+        "dob, date_of_birth"
+    )
+    fun `caseload search appends offender ID ascending to the requested sort`(sortBy: String, column: String) {
+        val filter = UserSearchFilter(nameOrCrn = "Bloggs")
+        val expectedResponse = StaffCaseload(
+            totalPages = 0,
+            totalElements = 0,
+            provider = USER.staff?.provider?.description,
+            caseload = emptyList(),
+            staff = USER.staff!!.name()
+        )
+
+        Sort.Direction.entries.forEach { direction ->
+            val requestedSort = "$sortBy.${direction.name.lowercase()}"
+            val pageable = PageRequest.of(
+                2, 10, Sort.by(Sort.Order(direction, column), Sort.Order.asc("offender_id"))
+            )
+            whenever(userService.searchUserCaseload(USER.username, filter, pageable, requestedSort))
+                .thenReturn(expectedResponse)
+
+            val response = controller.searchUserCaseload(USER.username, 2, 10, requestedSort, filter)
+
+            assertThat(response, equalTo(expectedResponse))
+            verify(userService).searchUserCaseload(USER.username, filter, pageable, requestedSort)
+        }
     }
 
     @Test

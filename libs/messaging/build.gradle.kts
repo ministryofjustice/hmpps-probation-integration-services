@@ -15,6 +15,12 @@ dependencies {
     api("software.amazon.awssdk:sts")
     api(libs.asyncapi)
 
+    constraints {
+        runtimeOnly("io.github.classgraph:classgraph:4.8.201") {
+            because("SNYK-JAVA-IOGITHUBCLASSGRAPH-23787338")
+        }
+    }
+
     testImplementation(project(":libs:dev-tools"))
     testImplementation(libs.bundles.mockito)
     testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")

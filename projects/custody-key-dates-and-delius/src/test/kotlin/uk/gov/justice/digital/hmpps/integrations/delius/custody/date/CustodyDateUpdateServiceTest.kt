@@ -708,17 +708,16 @@ internal class CustodyDateUpdateServiceTest {
                 assertThat(saved.any { it.type.code == CustodyDateType.FINAL_THIRD_START_DATE.code }, equalTo(false))
                 assertThat(
                     saved.single { it.type.code == CustodyDateType.ELECTRONIC_MONITORING_END_DATE.code }.date,
-                    equalTo(LocalDate.of(2027, 9, 1))
+                    equalTo(LocalDate.of(2027, 3, 4))
                 )
             }
         )
     }
 
     @Test
-    fun `Feature flag enabled uses disposal length and SED for EMED and final third`() {
+    fun `Feature flag enabled uses disposal length with CRD for EMED and SED for final third`() {
         featureFlagEnabled(true)
         listOf(
-            CustodyDateType.AUTOMATIC_CONDITIONAL_RELEASE_DATE,
             CustodyDateType.SUSPENSION_DATE_IF_RESET,
             CustodyDateType.ELECTRONIC_MONITORING_END_DATE,
             CustodyDateType.FINAL_THIRD_START_DATE,
@@ -736,6 +735,11 @@ internal class CustodyDateUpdateServiceTest {
             lengthInDays = 820L
         )
         val custody = generateCustodialSentence(disposal = disposal, bookingRef = booking.bookingNo)
+        custody.keyDates += KeyDate(
+            custody,
+            ReferenceDataGenerator.KEY_DATE_TYPES[CustodyDateType.AUTOMATIC_CONDITIONAL_RELEASE_DATE.code]!!,
+            LocalDate.of(2026, 9, 30)
+        )
         whenever(prisonApi.getSentenceDetail(booking.id)).thenReturn(
             SentenceDetail(
                 conditionalReleaseDate = LocalDate.of(2026, 10, 1),
@@ -782,7 +786,7 @@ internal class CustodyDateUpdateServiceTest {
                 )
                 assertThat(
                     saved.single { it.type.code == CustodyDateType.ELECTRONIC_MONITORING_END_DATE.code }.date,
-                    equalTo(LocalDate.of(2026, 11, 6))
+                    equalTo(LocalDate.of(2026, 11, 27))
                 )
             }
         )

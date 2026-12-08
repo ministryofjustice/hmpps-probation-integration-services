@@ -29,6 +29,7 @@ data class MinimalOrder(
     val startDate: LocalDate? = null,
     val endDate: LocalDate? = null,
     val pss: Boolean? = null,
+    val earlyTermination: Boolean = false,
 )
 
 data class NoteDetail(

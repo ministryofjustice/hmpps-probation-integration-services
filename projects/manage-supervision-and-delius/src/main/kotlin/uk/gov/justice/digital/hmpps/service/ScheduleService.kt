@@ -172,7 +172,7 @@ fun Contact.toActivityOverview(): Activity {
     )
 }
 
-fun Contact.toActivity(noteId: Int? = null): Activity {
+fun Contact.toActivity(noteId: Int? = null, highlights: Map<String, List<String>>? = null): Activity {
     val outcome = outcome
     return Activity(
         id = id,
@@ -240,7 +240,8 @@ fun Contact.toActivity(noteId: Int? = null): Activity {
         alert = alert,
         sparks = sparks.sortedBy { it.code }.map { CodeAndDescription(it.code, it.description) },
         editable = type.editable ?: false,
-        isSparksAllowed = type.sparksAllowed ?: false
+        isSparksAllowed = type.sparksAllowed ?: false,
+        highlights = highlights
     )
 }
 

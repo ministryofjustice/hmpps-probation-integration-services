@@ -13,6 +13,7 @@ import org.springframework.test.web.client.match.MockRestRequestMatchers.*
 import org.springframework.test.web.client.response.MockRestResponseCreators.withStatus
 import org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess
 import org.springframework.web.client.RestClient
+import org.springframework.web.client.HttpServerErrorException
 import uk.gov.justice.digital.hmpps.exception.NotFoundException
 import java.io.ByteArrayOutputStream
 import java.nio.charset.StandardCharsets
@@ -76,6 +77,46 @@ class AlfrescoClientTest {
         assertThatThrownBy { client.textSearch(id, query) }
             .isInstanceOf(RuntimeException::class.java)
             .hasMessage("Document text search failed. Alfresco responded with 500 INTERNAL_SERVER_ERROR.")
+
+        mockServer.verify()
+    }
+
+    @Test
+    fun `hardDeleteDocumentById sends delete request to Alfresco`() {
+        val id = "document-123"
+
+        mockServer.expect(requestTo("http://localhost/deletehard/$id"))
+            .andExpect(method(HttpMethod.DELETE))
+            .andRespond(withStatus(HttpStatus.NO_CONTENT))
+
+        client.hardDeleteDocumentById(id)
+
+        mockServer.verify()
+    }
+
+    @Test
+    fun `hardDeleteDocumentById accepts an already missing document`() {
+        val id = "document-123"
+
+        mockServer.expect(requestTo("http://localhost/deletehard/$id"))
+            .andExpect(method(HttpMethod.DELETE))
+            .andRespond(withStatus(HttpStatus.NOT_FOUND))
+
+        client.hardDeleteDocumentById(id)
+
+        mockServer.verify()
+    }
+
+    @Test
+    fun `hardDeleteDocumentById throws when Alfresco returns server error`() {
+        val id = "document-123"
+
+        mockServer.expect(requestTo("http://localhost/deletehard/$id"))
+            .andExpect(method(HttpMethod.DELETE))
+            .andRespond(withStatus(HttpStatus.INTERNAL_SERVER_ERROR))
+
+        assertThatThrownBy { client.hardDeleteDocumentById(id) }
+            .isInstanceOf(HttpServerErrorException::class.java)
 
         mockServer.verify()
     }

@@ -27,6 +27,15 @@ dependencies {
 
     runtimeOnly("com.oracle.database.jdbc:ojdbc11")
 
+    constraints {
+        runtimeOnly("com.google.guava:guava:33.7.2-jre") {
+            because("SNYK-JAVA-COMGOOGLEGUAVA-20825054")
+        }
+        runtimeOnly("org.jsoup:jsoup:1.23.2") {
+            because("SNYK-JAVA-ORGJSOUP-19233597")
+        }
+    }
+
     testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
     testImplementation(libs.bundles.mockito)
 }

@@ -42,6 +42,51 @@ class CreateAppointmentIntegrationTest @Autowired constructor(
     }
 
     @Test
+    fun `can create appointment with expired pickup location`() {
+        val location = UPWGenerator.EXPIRED_OFFICE_LOCATION
+        val pickUp = CreateAppointmentPickUpData(LocalTime.of(8, 0), Code(location.code))
+        val request = TestData.createAppointment().copy(pickUp = pickUp)
+        val created = mockMvc.post("/projects/$PROJECT/appointments") {
+            withToken()
+            json = CreateAppointmentsRequest(listOf(request))
+        }.andExpect { status { isOk() } }
+            .andReturn().response.contentAsJson<List<CreatedAppointment>>().single()
+
+        val appointment = unpaidWorkAppointmentRepository.findById(created.id).orElseThrow()
+        assertThat(appointment.pickUpLocation?.code).isEqualTo(pickUp.location?.code)
+        assertThat(appointment.pickUpTime).isEqualTo(pickUp.time)
+    }
+
+    @Test
+    fun `can create appointment with null pickup location`() {
+        val pickUp = CreateAppointmentPickUpData(LocalTime.of(8, 0), null)
+        val request = TestData.createAppointment().copy(pickUp = pickUp)
+        val created = mockMvc.post("/projects/$PROJECT/appointments") {
+            withToken()
+            json = CreateAppointmentsRequest(listOf(request))
+        }.andExpect { status { isOk() } }
+            .andReturn().response.contentAsJson<List<CreatedAppointment>>().single()
+
+        val appointment = unpaidWorkAppointmentRepository.findById(created.id).orElseThrow()
+        assertThat(appointment.pickUpLocation?.code).isEqualTo(pickUp.location?.code)
+        assertThat(appointment.pickUpTime).isEqualTo(pickUp.time)
+    }
+
+    @Test
+    fun `can create appointment with null pickup`() {
+        val request = TestData.createAppointment().copy(pickUp = null)
+        val created = mockMvc.post("/projects/$PROJECT/appointments") {
+            withToken()
+            json = CreateAppointmentsRequest(listOf(request))
+        }.andExpect { status { isOk() } }
+            .andReturn().response.contentAsJson<List<CreatedAppointment>>().single()
+
+        val appointment = unpaidWorkAppointmentRepository.findById(created.id).orElseThrow()
+        assertThat(appointment.pickUpLocation?.code).isNull()
+        assertThat(appointment.pickUpTime).isNull()
+    }
+
+    @Test
     fun `attempt to create appointment with invalid project code`() {
         mockMvc
             .post("/projects/DOESNOTEXIST/appointments") {

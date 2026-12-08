@@ -1,9 +1,13 @@
 package uk.gov.justice.digital.hmpps.service
 
 import org.springframework.stereotype.Service
+import uk.gov.justice.digital.hmpps.entity.person.DisabilityRepository
 import uk.gov.justice.digital.hmpps.entity.person.PersonRepository
 import uk.gov.justice.digital.hmpps.entity.person.PersonalCircumstanceRepository
 import uk.gov.justice.digital.hmpps.entity.person.getByCrn
+import uk.gov.justice.digital.hmpps.entity.toCodeDescription
+import uk.gov.justice.digital.hmpps.entity.staff.RequirementManagerRepository
+import uk.gov.justice.digital.hmpps.entity.staff.toModel
 import uk.gov.justice.digital.hmpps.entity.sentence.EventRepository
 import uk.gov.justice.digital.hmpps.entity.sentence.MainOffenceRepository
 import uk.gov.justice.digital.hmpps.entity.unpaidwork.LinkedListRepository
@@ -22,12 +26,15 @@ class CaseSummaryService(
     private val userAccessService: UserAccessService,
     private val mainOffenceRepository: MainOffenceRepository,
     private val personalCircumstanceRepository: PersonalCircumstanceRepository,
+    private val disabilityRepository: DisabilityRepository,
+    private val requirementManagerRepository: RequirementManagerRepository,
 ) {
     fun getSummaryForCase(crn: String, username: String?): UnpaidWorkDetails {
         val person = personRepository.getByCrn(crn)
         val personId = person.id
         val laoStatus = getLaoStatus(crn, username)
         val events = eventRepository.getByPersonId(personId)
+        val requirementManagers = requirementManagerRepository.findForActiveUnpaidWorkRequirements(personId)
         val details = upwDetailsRepository.findByEventIdIn(events.map { it.id })
         val requiredMinutes = unpaidWorkAppointmentRepository
             .getUpwRequiredAndCompletedMinutes(details.map { it.id })
@@ -50,6 +57,8 @@ class CaseSummaryService(
             exclusionMessage = laoStatus.exclusionMessage,
             currentRestriction = laoStatus.userRestricted,
             restrictionMessage = laoStatus.restrictionMessage,
+            personManager = person.personManager.toModel(),
+            requirementManagers = requirementManagers.map { it.toModel() }
         )
 
         val upwMinutes = details.mapNotNull { detail ->
@@ -70,6 +79,7 @@ class CaseSummaryService(
                 referralDate = disposal.event.referralDate,
                 convictionDate = disposal.event.convictionDate,
                 court = detail.disposal.event.court?.let { CodeDescription(it.code, it.courtName) },
+                notes = detail.notes,
                 mainOffence = Offence(
                     date = mainOffence.offenceDate,
                     count = mainOffence.offenceCount,
@@ -116,5 +126,20 @@ class CaseSummaryService(
                     notes = it.notes
                 )
             }
+    }
+
+    fun getDisabilities(crn: String): List<Disability> {
+        if (!personRepository.existsByCrn(crn)) throw NotFoundException("Person", "crn", crn)
+        val disabilities = disabilityRepository.findAllByPersonCrn(crn)
+        return disabilities.map {
+            Disability(
+                type = it.type?.toCodeDescription(),
+                condition = it.condition?.toCodeDescription(),
+                diagnosed = it.diagnosed?.toCodeDescription(),
+                startDate = it.startDate,
+                endDate = it.endDate,
+                notes = it.notes
+            )
+        }
     }
 }

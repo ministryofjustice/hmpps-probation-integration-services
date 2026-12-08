@@ -129,7 +129,7 @@ internal class ActivityServiceTest {
 
         assertThat(res.totalResults, equalTo(1L))
         assertThat(res.activities.size, equalTo(1))
-        assertThat(res.activities[0], equalTo(contact.toActivity()))
+        assertThat(res.activities[0], equalTo(contact.toActivity(highlights = emptyMap())))
     }
 
     @Test
@@ -190,7 +190,7 @@ internal class ActivityServiceTest {
 
         assertThat(res.totalResults, equalTo(1L))
         assertThat(res.activities.size, equalTo(1))
-        assertThat(res.activities[0], equalTo(contact.toActivity()))
+        assertThat(res.activities[0], equalTo(contact.toActivity(highlights = emptyMap())))
     }
 
     @Test

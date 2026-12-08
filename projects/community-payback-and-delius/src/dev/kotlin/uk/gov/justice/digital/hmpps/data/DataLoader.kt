@@ -24,7 +24,9 @@ class DataLoader(dataManager: DataManager) : BaseDataLoader(dataManager) {
         loadProbationAreaUsers()
         loadPeople()
         loadPersonalCircumstances()
+        loadDisabilities()
         loadReferenceData()
+        loadOffenderManagers()
         loadUnpaidWorkData()
         loadLimitedAccessData()
         loadLinkedListData()
@@ -52,6 +54,18 @@ class DataLoader(dataManager: DataManager) : BaseDataLoader(dataManager) {
         save(PersonalCircumstancesGenerator.PERSONALCIRCUMSTANCE1)
         save(PersonalCircumstancesGenerator.PERSONALCIRCUMSTANCE2)
         save(PersonalCircumstancesGenerator.PERSONALCIRCUMSTANCE3)
+    }
+
+    fun loadDisabilities() {
+        save(DisabilityGenerator.DATASET)
+        save(DisabilityGenerator.TYPE)
+        save(DisabilityGenerator.CONDITION)
+        save(DisabilityGenerator.DIAGNOSED)
+        save(DisabilityGenerator.COMPLETE)
+        save(DisabilityGenerator.OPTIONAL_FIELDS_MISSING)
+        save(DisabilityGenerator.TYPE_MISSING)
+        save(DisabilityGenerator.DELETED)
+        save(DisabilityGenerator.OTHER_PERSON)
     }
 
     fun loadProviders() {
@@ -90,7 +104,11 @@ class DataLoader(dataManager: DataManager) : BaseDataLoader(dataManager) {
         save(StaffGenerator.SECOND_STAFF)
         save(StaffGenerator.OTHER_PROVIDER_STAFF)
         save(StaffGenerator.UNALLOCATED_STAFF)
-        save(PersonGenerator.DEFAULT_PERSON_MANAGER)
+    }
+
+    fun loadOffenderManagers() {
+        save(PersonManagerGenerator.INACTIVE_PERSON_2_MANAGER)
+        save(PersonManagerGenerator.DELETED_PERSON_2_MANAGER)
     }
 
     fun loadReferenceData() {
@@ -104,6 +122,8 @@ class DataLoader(dataManager: DataManager) : BaseDataLoader(dataManager) {
         save(DatasetGenerator.UPW_PROJECT_CATEGORY_DATASET)
         save(DatasetGenerator.UPW_STATUS)
         save(DatasetGenerator.UPW_ADJUSTMENT_REASON)
+        save(DatasetGenerator.STAFF_GRADE_DATASET)
+        save(ReferenceDataGenerator.STAFF_GRADE)
         save(ReferenceDataGenerator.GROUP_PLACEMENT_PROJECT_TYPE)
         save(ReferenceDataGenerator.INDIVIDUAL_PLACEMENT_PROJECT_TYPE)
         save(ReferenceDataGenerator.ETE_PROJECT_TYPE)
@@ -139,7 +159,9 @@ class DataLoader(dataManager: DataManager) : BaseDataLoader(dataManager) {
         save(UPWGenerator.DEFAULT_ADDRESS)
         save(UPWGenerator.DEFAULT_OFFICE_LOCATION)
         save(UPWGenerator.SECOND_PROVIDER_OFFICE_LOCATION)
+        save(UPWGenerator.EXPIRED_OFFICE_LOCATION)
         save(TeamGenerator.DEFAULT_TEAM_PICKUP_LOCATION)
+        save(TeamGenerator.EXPIRED_TEAM_PICKUP_LOCATION)
         save(UPWGenerator.UPW_PROJECT_1)
         save(UPWGenerator.UPW_PROJECT_2)
         save(UPWGenerator.UPW_PROJECT_3)
@@ -197,6 +219,16 @@ class DataLoader(dataManager: DataManager) : BaseDataLoader(dataManager) {
         save(UPWGenerator.SIXTH_RQMNT)
         save(UPWGenerator.SEVENTH_RQMNT)
         save(UPWGenerator.ADJUSTMENT_RQMNT)
+        save(RequirementManagerGenerator.EVENT_WITHOUT_UPW_DETAILS)
+        save(RequirementManagerGenerator.DISPOSAL_WITHOUT_UPW_DETAILS)
+        save(RequirementManagerGenerator.REQUIREMENT_WITHOUT_UPW_DETAILS)
+        save(RequirementManagerGenerator.MANAGER_WITHOUT_UPW_DETAILS)
+        save(RequirementManagerGenerator.DELETED_REQUIREMENT)
+        save(RequirementManagerGenerator.DEFAULT_MANAGER)
+        save(RequirementManagerGenerator.SECOND_MANAGER)
+        save(RequirementManagerGenerator.INACTIVE_MANAGER)
+        save(RequirementManagerGenerator.DELETED_MANAGER)
+        save(RequirementManagerGenerator.DELETED_REQUIREMENT_MANAGER)
         save(UPWGenerator.LAO_EXCLUDED_UPW_APPOINTMENT)
         save(UPWGenerator.LAO_RESTRICTED_UPW_APPOINTMENT)
         save(UPWGenerator.DEFAULT_UPW_DETAILS_ADJUSTMENT_NEGATIVE)
