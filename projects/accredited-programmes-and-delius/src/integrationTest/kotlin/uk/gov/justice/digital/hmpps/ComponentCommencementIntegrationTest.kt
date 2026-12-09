@@ -59,6 +59,8 @@ class ComponentCommencementIntegrationTest @Autowired constructor(
         assertThat(contact!!.date).isEqualTo(wireMockStartDate)
         assertThat(contact.staff.id).isEqualTo(TestData.STAFF.id)
         assertThat(contact.team.id).isEqualTo(TestData.TEAM.id)
+        assertThat(contact.notes)
+            .isEqualTo("Requirement commenced on 01/04/2025 following notification from the Accredited Programmes – Intervention Service")
     }
 
     @Test
@@ -73,6 +75,8 @@ class ComponentCommencementIntegrationTest @Autowired constructor(
         assertThat(contact).isNotNull
         assertThat(contact!!.date).isEqualTo(wireMockStartDate)
         assertThat(contact.staff.id).isEqualTo(TestData.STAFF.id)
+        assertThat(contact.notes)
+            .isEqualTo("Licence Condition commenced on 01/04/2025 following notification from the Accredited Programmes – Intervention Service")
     }
 
     @Test

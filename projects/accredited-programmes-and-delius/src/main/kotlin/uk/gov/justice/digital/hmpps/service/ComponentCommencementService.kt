@@ -61,6 +61,7 @@ class ComponentCommencementService(
                 team = manager.team,
                 staff = manager.staff,
                 type = contactTypeRepository.getByCode(ContactType.ORDER_COMPONENT_COMMENCED),
+                notes = "$type commenced on ${startedAt.toDeliusDate()} following notification from the Accredited Programmes – Intervention Service",
             )
         )
     }
