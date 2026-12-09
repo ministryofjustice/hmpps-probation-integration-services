@@ -51,13 +51,25 @@ class OverviewControllerV2IntegrationTest : IntegrationTestBase() {
         assertThat(response.personalDetails.disabilities[1].description, equalTo(DISABILITIES[1].type.description))
         assertThat(response.personalDetails.provisions[0].description, equalTo(PROVISIONS[0].type.description))
         assertThat(response.personalDetails.provisions[1].description, equalTo(PROVISIONS[1].type.description))
-        assertThat(response.personalDetails.personalCircumstances[0].type, equalTo(PERSONAL_CIRCUMSTANCES[0].type.description))
-        assertThat(response.personalDetails.personalCircumstances[1].type, equalTo(PERSONAL_CIRCUMSTANCES[1].type.description))
+        assertThat(
+            response.personalDetails.personalCircumstances[0].type,
+            equalTo(PERSONAL_CIRCUMSTANCES[0].type.description)
+        )
+        assertThat(
+            response.personalDetails.personalCircumstances[1].type,
+            equalTo(PERSONAL_CIRCUMSTANCES[1].type.description)
+        )
         assertThat(response.schedule.description, equalTo(ContactGenerator.FIRST_APPT_CONTACT.type.description))
         assertThat(response.sentences.size, equalTo(2))
         assertThat(response.sentences[1].mainOffence, equalTo(MAIN_OFFENCE_1.offence.description))
-        assertThat(response.sentences[1].additionalOffences[0].description, equalTo(ADDITIONAL_OFFENCE_1.offence.description))
-        assertThat(response.sentences[1].additionalOffences[1].description, equalTo(ADDITIONAL_OFFENCE_2.offence.description))
+        assertThat(
+            response.sentences[1].additionalOffences[0].description,
+            equalTo(ADDITIONAL_OFFENCE_1.offence.description)
+        )
+        assertThat(
+            response.sentences[1].additionalOffences[1].description,
+            equalTo(ADDITIONAL_OFFENCE_2.offence.description)
+        )
         assertThat(response.previousOrders.count, equalTo(4))
         assertThat(response.previousOrders.breaches, equalTo(2))
         assertThat(response.compliance!!.priorBreachesOnCurrentOrderCount, equalTo(0))

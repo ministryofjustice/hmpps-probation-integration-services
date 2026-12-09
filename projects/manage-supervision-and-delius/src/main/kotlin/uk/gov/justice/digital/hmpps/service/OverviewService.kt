@@ -132,15 +132,15 @@ class OverviewService(
             })
     }
 
-        fun OverviewSentence.toSentenceSlim() = (
-            OverviewSentenceSlim(
-                mainOffence = mainOffence.description,
-                eventNumber = eventNumber,
-                additionalOffences = additionalOffences,
-                order = order?.let { OrderSlim(it.description, it.length, it.endDate, it.startDate) },
-                rarDescription = rarDescription,
-                )
-    )
+    fun OverviewSentence.toSentenceSlim() = (
+        OverviewSentenceSlim(
+            mainOffence = mainOffence.description,
+            eventNumber = eventNumber,
+            additionalOffences = additionalOffences,
+            order = order?.let { OrderSlim(it.description, it.length, it.endDate, it.startDate) },
+            rarDescription = rarDescription,
+        )
+        )
 
     fun Person.toPersonalDetails(
         personalCircumstances: List<PersonalCircumstance>,

@@ -535,6 +535,5 @@ fun PersonDocument.toDocument() =
         }
     )
 
-
 fun PersonSummaryEntity.toPersonSummary() =
     PersonSummary(Name(forename, secondName, surname), crn, id, pnc, noms, dateOfBirth.toLocalDate())
