@@ -18,6 +18,7 @@ import uk.gov.justice.digital.hmpps.model.MissedAppointmentMessageDetail
 import uk.gov.justice.digital.hmpps.repository.AlertRepository
 import uk.gov.justice.digital.hmpps.repository.ContactRepository
 import uk.gov.justice.digital.hmpps.repository.PersonRepository
+import uk.gov.justice.digital.hmpps.telemetry.TelemetryService
 import java.util.UUID
 
 @Service
@@ -29,13 +30,14 @@ class DocumentService(
     private val documentManagementClient: DocumentManagementClient,
     private val personRepository: PersonRepository,
     private val alertRepository: AlertRepository,
-
+    private val telemetryService: TelemetryService,
 ) : AuditableService(auditedInteractionService) {
     @Transactional
     fun uploadDocument(details: MissedAppointmentMessageDetail) {
         audit(BusinessInteractionCode.UPLOAD_DOCUMENT) { audit ->
             val externalReference = Document.missedAppointmentUrn(details.uploadId)
             if (documentRepository.existsByExternalReference(externalReference)) {
+                telemetryService.trackEvent("DocumentAlreadyExists", mapOf("externalReference" to externalReference))
                 return@audit
             }
             val contact =
