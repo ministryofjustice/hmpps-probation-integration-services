@@ -2,7 +2,10 @@ database:
   access:
     username_key: /manage-my-community-sentence-and-delius/db-username
     password_key: /manage-my-community-sentence-and-delius/db-password
-
+    tables:
+      - contact
+      - contact_alert
+      - document
   audit:
     username: ManageMyCommunitySentenceAndDelius
     forename: Manage My Community Sentence
