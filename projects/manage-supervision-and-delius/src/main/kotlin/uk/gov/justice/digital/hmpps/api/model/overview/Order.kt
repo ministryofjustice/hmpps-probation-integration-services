@@ -13,3 +13,10 @@ data class Order(
     val mainOffence: String? = null,
     val breaches: Int? = 0
 )
+
+data class OrderSlim(
+    val description: String,
+    val length: Long? = null,
+    val endDate: LocalDate?,
+    val startDate: LocalDate,
+)

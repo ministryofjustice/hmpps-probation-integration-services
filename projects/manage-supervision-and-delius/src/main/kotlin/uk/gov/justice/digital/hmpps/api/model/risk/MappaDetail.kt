@@ -11,3 +11,9 @@ data class MappaDetail(
     val reviewDate: LocalDate? = null,
     val lastUpdated: LocalDate
 )
+
+data class MappaDetailSlim(
+    val level: Int? = null,
+    val category: Int?,
+    val lastUpdated: LocalDate,
+)

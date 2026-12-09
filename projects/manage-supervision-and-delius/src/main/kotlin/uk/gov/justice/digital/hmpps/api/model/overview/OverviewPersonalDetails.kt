@@ -15,3 +15,15 @@ data class OverviewPersonalDetails(
     val personalCircumstances: List<PersonalCircumstance>,
     val allowSms: Boolean?,
 )
+
+data class OverviewPersonalDetailsSlim(
+    val name: Name,
+    val preferredGender: String,
+    val dateOfBirth: LocalDate,
+    val preferredName: String?,
+    val telephoneNumber: String?,
+    val mobileNumber: String?,
+    val personalCircumstances: List<PersonalCircumstance>,
+    val disabilities: List<OverviewDisability>,
+    val provisions: List<OverviewProvision>,
+)
