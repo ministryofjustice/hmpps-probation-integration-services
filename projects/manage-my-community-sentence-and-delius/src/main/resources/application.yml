@@ -19,6 +19,16 @@ spring:
     base: ou=Users,dc=moj,dc=com
     base-environment:
       java.naming.ldap.derefAliases: never
+  security.oauth2.client:
+    registration:
+      default:
+        provider: hmpps-auth
+        authorization-grant-type: client_credentials
+        client-id: ${oauth2.client-id}
+        client-secret: ${oauth2.client-secret}
+    provider:
+      hmpps-auth:
+        token-uri: http://localhost:${dev.wiremock.port}/auth/oauth/token
 
 oauth2.roles:
   - PROBATION_API__MANAGE_MY_COMMUNITY_SENTENCE__PERSONAL_DETAILS
@@ -49,6 +59,14 @@ spring:
 dev:
   dataloader.enabled: true
   wiremock.enabled: true
+
+integrations:
+  alfresco.url: http://localhost:${dev.wiremock.port}/alfresco
+  document-management.url: http://localhost:${dev.wiremock.port}/document-management
+
+oauth2:
+  client-id: manage-my-community-sentence-and-delius
+  client-secret: manage-my-community-sentence-and-delius
 
 logging.level:
   uk.gov.justice.digital.hmpps: DEBUG

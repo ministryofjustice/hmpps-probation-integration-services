@@ -14,12 +14,18 @@ generic-service:
       SPRING_LDAP_URLS: LDAP_URL
       SPRING_LDAP_USERNAME: LDAP_USERNAME
       SPRING_LDAP_PASSWORD: LDAP_PASSWORD
+    manage-my-community-sentence-and-delius-client-credentials:
+      OAUTH2_CLIENT-ID: CLIENT_ID
+      OAUTH2_CLIENT-SECRET: CLIENT_SECRET
     manage-my-community-sentence-and-delius-database:
       SPRING_DATASOURCE_USERNAME: DB_USERNAME
       SPRING_DATASOURCE_PASSWORD: DB_PASSWORD
     manage-my-community-sentence-and-delius-sentry:
       SENTRY_DSN: SENTRY_DSN
+    hmpps-domain-events-topic:
+      MESSAGING_PRODUCER_TOPIC: topic_arn
+    manage-my-community-sentence-and-delius-queue:
+      MESSAGING_CONSUMER_QUEUE: QUEUE_NAME
 
 generic-prometheus-alerts:
   targetApplication: manage-my-community-sentence-and-delius
-

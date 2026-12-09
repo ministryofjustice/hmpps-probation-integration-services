@@ -564,6 +564,7 @@ object TestData {
             attended = attended,
             complied = complied,
             rarActivity = true,
+            notes = null,
             lastUpdatedDatetime = ZonedDateTime.now(),
         )
     }
@@ -658,6 +659,7 @@ object TestData {
             complied = complied,
             outcome = outcome,
             sensitive = sensitive,
+            notes = null,
             lastUpdatedDatetime = ZonedDateTime.of(2024, 1, 1, 0, 0, 0, 0, ZoneId.of("UTC"))
         )
     }

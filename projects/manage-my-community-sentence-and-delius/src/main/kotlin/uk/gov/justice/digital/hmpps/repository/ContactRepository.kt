@@ -29,6 +29,7 @@ interface ContactRepository : JpaRepository<Contact, Long> {
             "location",
             "licenceCondition",
             "licenceCondition.mainCategory",
+
             "licenceCondition.subCategory",
             "unpaidWorkAppointment",
             "unpaidWorkAppointment.pickUpLocation",
