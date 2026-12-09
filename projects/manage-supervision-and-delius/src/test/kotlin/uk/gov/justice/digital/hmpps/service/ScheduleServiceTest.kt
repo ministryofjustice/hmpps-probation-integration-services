@@ -159,15 +159,15 @@ internal class ScheduleServiceTest {
     @Test
     fun `appointment type supervisionPackage reflects contact type flag`() {
         assertThat(
-            contactType("ZZZZ", supervisionPackage = true).toAppointmentType().supervisionPackage,
+            contactType("ZZZZ", supervisionPackage = true).toAppointmentType().isSupervisionPackage,
             equalTo(true)
         )
         assertThat(
-            contactType("ZZZZ", supervisionPackage = false).toAppointmentType().supervisionPackage,
+            contactType("ZZZZ", supervisionPackage = false).toAppointmentType().isSupervisionPackage,
             equalTo(false)
         )
         assertThat(
-            contactType("ZZZZ", supervisionPackage = null).toAppointmentType().supervisionPackage,
+            contactType("ZZZZ", supervisionPackage = null).toAppointmentType().isSupervisionPackage,
             equalTo(null)
         )
     }

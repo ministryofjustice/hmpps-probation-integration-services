@@ -156,7 +156,7 @@ class AppointmentIntegrationTest : IntegrationTestBase() {
         val expected = AppointmentTypeResponse(types)
         assertEquals(expected, response)
         assertEquals(listOf("CODC"), response.appointmentTypes.filter { it.isSparksAllowed }.map { it.code })
-        assertEquals(true, response.appointmentTypes.single { it.code == "CODC" }.supervisionPackage)
+        assertEquals(true, response.appointmentTypes.single { it.code == "CODC" }.isSupervisionPackage)
     }
 
     @Test
