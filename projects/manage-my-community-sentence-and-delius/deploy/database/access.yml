@@ -3,6 +3,7 @@ database:
     username_key: /manage-my-community-sentence-and-delius/db-username
     password_key: /manage-my-community-sentence-and-delius/db-password
     tables:
+      - audited_interaction
       - contact
       - contact_alert
       - document
