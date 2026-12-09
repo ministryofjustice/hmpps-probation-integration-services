@@ -234,6 +234,7 @@ class CaseControllerIntegrationTest @Autowired constructor(
         assertThat(requirements.first().subType).isNotNull
         assertThat(requirements.first().subType?.code).isNotBlank
         assertThat(requirements.first().subType?.description).isNotBlank
+        assertThat(requirements.sumOf { it.requiredMinutes }).isEqualTo(firstDetail.requiredMinutes)
     }
 
     @Test
