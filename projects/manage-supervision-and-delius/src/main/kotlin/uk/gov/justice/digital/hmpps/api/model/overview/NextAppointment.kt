@@ -8,7 +8,7 @@ data class Appointment(
     val description: String?
 )
 
-data class AppointmentSlim (
+data class AppointmentSlim(
     val date: ZonedDateTime?,
     val description: String?
 )

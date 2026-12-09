@@ -199,7 +199,8 @@ fun toActivityCountsSlim(activities: List<Activity>) = ActivityCountSlim(
     outcomeNotRecordedCount = activities.count { it.isInPast && it.hasOutcome == false },
     compliedAppointmentsCount = activities.count { it.isInPast && it.didTheyComply == true },
     unacceptableAbsenceCount = activities.count { it.isPastAppointment && it.wasAbsent == true && it.acceptableAbsence == false },
-    rescheduledCount = activities.count { it.rescheduled },)
+    rescheduledCount = activities.count { it.rescheduled },
+)
 
 fun toSentenceCompliance(activities: List<Activity>, breaches: List<Nsi>, recalls: List<Nsi>) = Compliance(
     breachStarted = breaches.count { it.active } > 0,

@@ -132,65 +132,65 @@ class OverviewService(
             })
     }
 
-        fun Event.toSentenceSlim() = mainOffence?.offence?.let { offence ->
-            OverviewSentenceSlim(
-                mainOffence = offence.description,
-                eventNumber = eventNumber,
-                additionalOffences = additionalOffences.map { it.offence.toOffence() },
-                order = disposal?.toOrder()?.let { OrderSlim(it.description, it.length, it.endDate, it.startDate) },
-                rarDescription = disposal?.let {
-                    requirementService.getRarDescription(id, eventNumber, disposal.id)
-                })
-        }
+    fun Event.toSentenceSlim() = mainOffence?.offence?.let { offence ->
+        OverviewSentenceSlim(
+            mainOffence = offence.description,
+            eventNumber = eventNumber,
+            additionalOffences = additionalOffences.map { it.offence.toOffence() },
+            order = disposal?.toOrder()?.let { OrderSlim(it.description, it.length, it.endDate, it.startDate) },
+            rarDescription = disposal?.let {
+                requirementService.getRarDescription(id, eventNumber, disposal.id)
+            })
     }
+}
 
-    fun Person.toPersonalDetails(
-        personalCircumstances: List<PersonalCircumstance>,
-        disabilities: List<Disability>,
-        provisions: List<Provision>
-    ) = OverviewPersonalDetails(
-        name = name(),
-        mobileNumber = mobileNumber,
-        telephoneNumber = telephoneNumber,
-        preferredGender = gender.description,
-        preferredName = preferredName,
-        personalCircumstances = personalCircumstances.map { it.toPersonalCircumstance() },
-        disabilities = disabilities.map { it.toDisability() },
-        dateOfBirth = dateOfBirth,
-        provisions = provisions.map { it.toProvision() },
-        allowSms = smsAllowed
+fun Person.toPersonalDetails(
+    personalCircumstances: List<PersonalCircumstance>,
+    disabilities: List<Disability>,
+    provisions: List<Provision>
+) = OverviewPersonalDetails(
+    name = name(),
+    mobileNumber = mobileNumber,
+    telephoneNumber = telephoneNumber,
+    preferredGender = gender.description,
+    preferredName = preferredName,
+    personalCircumstances = personalCircumstances.map { it.toPersonalCircumstance() },
+    disabilities = disabilities.map { it.toDisability() },
+    dateOfBirth = dateOfBirth,
+    provisions = provisions.map { it.toProvision() },
+    allowSms = smsAllowed
+)
+
+fun Person.toPersonalDetailsSlim(
+    personalCircumstances: List<PersonalCircumstance>,
+    disabilities: List<Disability>,
+    provisions: List<Provision>
+) = OverviewPersonalDetailsSlim(
+    name = name(),
+    mobileNumber = mobileNumber,
+    telephoneNumber = telephoneNumber,
+    preferredGender = gender.description,
+    preferredName = preferredName,
+    personalCircumstances = personalCircumstances.map { it.toPersonalCircumstance() },
+    disabilities = disabilities.map { it.toDisability() },
+    dateOfBirth = dateOfBirth,
+    provisions = provisions.map { it.toProvision() }
+)
+
+fun uk.gov.justice.digital.hmpps.integrations.delius.overview.entity.Offence.toOffence() =
+    OverviewOffence(code = code, description = description)
+
+fun PersonalCircumstance.toPersonalCircumstance() =
+    uk.gov.justice.digital.hmpps.api.model.overview.PersonalCircumstance(
+        type = type.description,
+        subType = subType.description
     )
 
-    fun Person.toPersonalDetailsSlim(
-        personalCircumstances: List<PersonalCircumstance>,
-        disabilities: List<Disability>,
-        provisions: List<Provision>
-    ) = OverviewPersonalDetailsSlim(
-        name = name(),
-        mobileNumber = mobileNumber,
-        telephoneNumber = telephoneNumber,
-        preferredGender = gender.description,
-        preferredName = preferredName,
-        personalCircumstances = personalCircumstances.map { it.toPersonalCircumstance() },
-        disabilities = disabilities.map { it.toDisability() },
-        dateOfBirth = dateOfBirth,
-        provisions = provisions.map { it.toProvision() }
-    )
+fun Disability.toDisability() =
+    OverviewDisability(description = type.description)
 
-    fun uk.gov.justice.digital.hmpps.integrations.delius.overview.entity.Offence.toOffence() =
-        OverviewOffence(code = code, description = description)
+fun Provision.toProvision() =
+    OverviewProvision(description = type.description)
 
-    fun PersonalCircumstance.toPersonalCircumstance() =
-        uk.gov.justice.digital.hmpps.api.model.overview.PersonalCircumstance(
-            type = type.description,
-            subType = subType.description
-        )
-
-    fun Disability.toDisability() =
-        OverviewDisability(description = type.description)
-
-    fun Provision.toProvision() =
-        OverviewProvision(description = type.description)
-
-    fun Contact.toNextAppointment() =
-        OverviewNextAppointment(description = type.description, date = startDateTime())
+fun Contact.toNextAppointment() =
+    OverviewNextAppointment(description = type.description, date = startDateTime())
