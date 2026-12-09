@@ -88,7 +88,7 @@ class OverviewService(
         val schedule = OverviewSchedule(contactRepository.firstAppointment(person.id)?.toNextAppointment())
         val events = eventRepository.findByPersonId(person.id)
         val activeEvents = events.filter { !it.isInactiveEvent() }
-        val sentences = activeEvents.map { it.toSentenceSlim() }
+        val sentences = activeEvents.map { it.toSentence() }
         val allBreaches = nsiRepository.getAllBreaches(person.id)
         val allRecalls = nsiRepository.getAllRecalls(person.id)
         val previousOrders = events.filter { it.isInactiveEvent() }
@@ -109,7 +109,7 @@ class OverviewService(
             absencesWithoutEvidence = absentWithoutEvidence,
             personalDetails = personalDetails,
             schedule = AppointmentSlim(schedule.nextAppointment?.date, schedule.nextAppointment?.description),
-            sentences = sentences.mapNotNull { it },
+            sentences = sentences.mapNotNull { it!!.toSentenceSlim() },
             previousOrders = PreviousOrdersSlim(previousOrdersBreached, previousOrders.size),
             activity = toActivityCountsSlim(allContacts.map { it.toActivityOverview() }),
             compliance = compliance,
@@ -132,65 +132,64 @@ class OverviewService(
             })
     }
 
-    fun Event.toSentenceSlim() = mainOffence?.offence?.let { offence ->
-        OverviewSentenceSlim(
-            mainOffence = offence.description,
-            eventNumber = eventNumber,
-            additionalOffences = additionalOffences.map { it.offence.toOffence() },
-            order = disposal?.toOrder()?.let { OrderSlim(it.description, it.length, it.endDate, it.startDate) },
-            rarDescription = disposal?.let {
-                requirementService.getRarDescription(id, eventNumber, disposal.id)
-            })
-    }
-}
-
-fun Person.toPersonalDetails(
-    personalCircumstances: List<PersonalCircumstance>,
-    disabilities: List<Disability>,
-    provisions: List<Provision>
-) = OverviewPersonalDetails(
-    name = name(),
-    mobileNumber = mobileNumber,
-    telephoneNumber = telephoneNumber,
-    preferredGender = gender.description,
-    preferredName = preferredName,
-    personalCircumstances = personalCircumstances.map { it.toPersonalCircumstance() },
-    disabilities = disabilities.map { it.toDisability() },
-    dateOfBirth = dateOfBirth,
-    provisions = provisions.map { it.toProvision() },
-    allowSms = smsAllowed
-)
-
-fun Person.toPersonalDetailsSlim(
-    personalCircumstances: List<PersonalCircumstance>,
-    disabilities: List<Disability>,
-    provisions: List<Provision>
-) = OverviewPersonalDetailsSlim(
-    name = name(),
-    mobileNumber = mobileNumber,
-    telephoneNumber = telephoneNumber,
-    preferredGender = gender.description,
-    preferredName = preferredName,
-    personalCircumstances = personalCircumstances.map { it.toPersonalCircumstance() },
-    disabilities = disabilities.map { it.toDisability() },
-    dateOfBirth = dateOfBirth,
-    provisions = provisions.map { it.toProvision() }
-)
-
-fun uk.gov.justice.digital.hmpps.integrations.delius.overview.entity.Offence.toOffence() =
-    OverviewOffence(code = code, description = description)
-
-fun PersonalCircumstance.toPersonalCircumstance() =
-    uk.gov.justice.digital.hmpps.api.model.overview.PersonalCircumstance(
-        type = type.description,
-        subType = subType.description
+        fun OverviewSentence.toSentenceSlim() = (
+            OverviewSentenceSlim(
+                mainOffence = mainOffence.description,
+                eventNumber = eventNumber,
+                additionalOffences = additionalOffences,
+                order = order?.let { OrderSlim(it.description, it.length, it.endDate, it.startDate) },
+                rarDescription = rarDescription,
+                )
     )
 
-fun Disability.toDisability() =
-    OverviewDisability(description = type.description)
+    fun Person.toPersonalDetails(
+        personalCircumstances: List<PersonalCircumstance>,
+        disabilities: List<Disability>,
+        provisions: List<Provision>
+    ) = OverviewPersonalDetails(
+        name = name(),
+        mobileNumber = mobileNumber,
+        telephoneNumber = telephoneNumber,
+        preferredGender = gender.description,
+        preferredName = preferredName,
+        personalCircumstances = personalCircumstances.map { it.toPersonalCircumstance() },
+        disabilities = disabilities.map { it.toDisability() },
+        dateOfBirth = dateOfBirth,
+        provisions = provisions.map { it.toProvision() },
+        allowSms = smsAllowed
+    )
 
-fun Provision.toProvision() =
-    OverviewProvision(description = type.description)
+    fun Person.toPersonalDetailsSlim(
+        personalCircumstances: List<PersonalCircumstance>,
+        disabilities: List<Disability>,
+        provisions: List<Provision>
+    ) = OverviewPersonalDetailsSlim(
+        name = name(),
+        mobileNumber = mobileNumber,
+        telephoneNumber = telephoneNumber,
+        preferredGender = gender.description,
+        preferredName = preferredName,
+        personalCircumstances = personalCircumstances.map { it.toPersonalCircumstance() },
+        disabilities = disabilities.map { it.toDisability() },
+        dateOfBirth = dateOfBirth,
+        provisions = provisions.map { it.toProvision() }
+    )
 
-fun Contact.toNextAppointment() =
-    OverviewNextAppointment(description = type.description, date = startDateTime())
+    fun uk.gov.justice.digital.hmpps.integrations.delius.overview.entity.Offence.toOffence() =
+        OverviewOffence(code = code, description = description)
+
+    fun PersonalCircumstance.toPersonalCircumstance() =
+        uk.gov.justice.digital.hmpps.api.model.overview.PersonalCircumstance(
+            type = type.description,
+            subType = subType.description
+        )
+
+    fun Disability.toDisability() =
+        OverviewDisability(description = type.description)
+
+    fun Provision.toProvision() =
+        OverviewProvision(description = type.description)
+
+    fun Contact.toNextAppointment() =
+        OverviewNextAppointment(description = type.description, date = startDateTime())
+}

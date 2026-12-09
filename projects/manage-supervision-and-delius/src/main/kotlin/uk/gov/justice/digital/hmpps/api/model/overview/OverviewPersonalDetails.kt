@@ -1,6 +1,7 @@
 package uk.gov.justice.digital.hmpps.api.model.overview
 
 import uk.gov.justice.digital.hmpps.api.model.Name
+
 import java.time.LocalDate
 
 data class OverviewPersonalDetails(
