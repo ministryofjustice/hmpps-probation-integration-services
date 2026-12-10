@@ -7,5 +7,6 @@ data class RequirementProgress(
 )
 
 data class RequirementSubType(
-    val subType: CodeDescription?
+    val subType: CodeDescription?,
+    val requiredMinutes: Long = 0,
 )

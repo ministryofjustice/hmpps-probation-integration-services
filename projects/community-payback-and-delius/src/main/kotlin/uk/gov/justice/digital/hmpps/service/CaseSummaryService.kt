@@ -86,13 +86,14 @@ class CaseSummaryService(
                     code = mainOffence.offence.code,
                     description = mainOffence.offence.description
                 ),
-                unpaidWorkRequirements = disposal.upwRequirements.mapNotNull { requirement ->
+                unpaidWorkRequirements = disposal.upwRequirements.filter { !it.softDeleted }.mapNotNull { requirement ->
                     requirement.requirementSubCategory?.let {
                         RequirementSubType(
                             CodeDescription(
                                 it.codeValue,
                                 it.codeDescription
                             ),
+                            (requirement.length ?: 0) * 60,
                         )
                     }
                 }
