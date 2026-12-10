@@ -46,7 +46,6 @@ internal class SupervisionIntegrationTest : BaseIntegrationTest() {
         Assertions.assertTrue(response.dynamicRisks.any {
             it.code == "CSEP" && it.description.isNotEmpty()
         })
-
     }
 
     @Test
