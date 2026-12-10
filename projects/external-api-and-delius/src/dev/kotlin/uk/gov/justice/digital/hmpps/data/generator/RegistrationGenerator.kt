@@ -19,6 +19,7 @@ object RegistrationGenerator {
     val RISK_TO_PRISONER_TYPE = generateType(RegisterType.RISK_TO_PRISONER_CODE)
     val RISK_TO_PUBLIC_TYPE = generateType(RegisterType.RISK_TO_PUBLIC_CODE)
     val RISK_TO_STAFF_TYPE = generateType(RegisterType.RISK_TO_STAFF_CODE)
+    val CSEP_TYPE = generateType(RegisterType.CSEP_CODE)
 
     val CATEGORIES = Category.entries.map { generateReferenceData(it.name) }.associateBy { it.code }
     val LEVELS = Level.entries.map { generateReferenceData(it.name) }.associateBy { it.code }
