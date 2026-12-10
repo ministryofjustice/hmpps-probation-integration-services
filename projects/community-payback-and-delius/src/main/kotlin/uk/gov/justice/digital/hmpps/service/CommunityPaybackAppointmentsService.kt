@@ -11,6 +11,7 @@ import uk.gov.justice.digital.hmpps.appointments.service.AppointmentService
 import uk.gov.justice.digital.hmpps.datetime.EuropeLondon
 import uk.gov.justice.digital.hmpps.entity.*
 import uk.gov.justice.digital.hmpps.entity.contact.ContactOutcomeRepository
+import uk.gov.justice.digital.hmpps.entity.contact.ContactRepository
 import uk.gov.justice.digital.hmpps.entity.contact.ContactType
 import uk.gov.justice.digital.hmpps.entity.contact.toCodeDescription
 import uk.gov.justice.digital.hmpps.entity.sentence.EventRepository
@@ -22,6 +23,7 @@ import uk.gov.justice.digital.hmpps.entity.staff.toModel
 import uk.gov.justice.digital.hmpps.entity.staff.toSupervisor
 import uk.gov.justice.digital.hmpps.entity.unpaidwork.*
 import uk.gov.justice.digital.hmpps.entity.unpaidwork.UnpaidWorkDetails
+import uk.gov.justice.digital.hmpps.exception.ConflictException
 import uk.gov.justice.digital.hmpps.exception.NotFoundException
 import uk.gov.justice.digital.hmpps.exception.NotFoundException.Companion.orNotFoundBy
 import uk.gov.justice.digital.hmpps.model.*
@@ -46,6 +48,7 @@ class CommunityPaybackAppointmentsService(
     private val officeLocationRepository: OfficeLocationRepository,
     private val teamRepository: TeamRepository,
     private val requirementManagerRepository: RequirementManagerRepository,
+    private val contactRepository: ContactRepository,
 ) {
     fun getAppointment(projectCode: String, appointmentId: Long, username: String): AppointmentResponse {
         val project = unpaidWorkProjectRepository.getByCode(projectCode)
@@ -508,6 +511,23 @@ class CommunityPaybackAppointmentsService(
                 unpaidWorkAppointmentRepository.deleteById(appointment.id)
                 updateStatus(appointment.details, allowOverCompletion = true)
             } ?: throw NotFoundException("Appointment with reference $reference not found")
+    }
+
+    fun setAppointmentReference(id: Long, reference: UUID) {
+        val appointment = unpaidWorkAppointmentRepository.getAppointment(id)
+        val contact = appointment.contact
+
+        if (contact.externalReference != null) {
+            throw ConflictException("Appointment ${appointment.id} already has an external reference set")
+        }
+
+        val urn = "$REFERENCE_PREFIX$reference"
+        if (unpaidWorkAppointmentRepository.existsByContactExternalReference(urn)) {
+            throw ConflictException("Appointment reference $reference is already in use")
+        }
+
+        contact.externalReference = urn
+        contactRepository.save(contact)
     }
 
     companion object {
