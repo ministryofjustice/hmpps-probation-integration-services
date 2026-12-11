@@ -140,7 +140,7 @@ class PersonService(
                 address.streetName,
                 address.district
             ).any { it.length > 80 }
-        // 35 for addressNumber, town, county, postcode, telephoneNumber
+            // 35 for addressNumber, town, county, postcode, telephoneNumber
             || listOfNotNull(
                 address.addressNumber,
                 address.town, address.county,
