@@ -513,8 +513,11 @@ class CommunityPaybackAppointmentsService(
             } ?: throw NotFoundException("Appointment with reference $reference not found")
     }
 
-    fun setAppointmentReference(id: Long, reference: UUID) {
+    fun setAppointmentReference(projectCode: String, id: Long, reference: UUID) {
         val appointment = unpaidWorkAppointmentRepository.getAppointment(id)
+        require(projectCode == appointment.project.code) {
+            "Appointment is not for the provided project"
+        }
         val contact = appointment.contact
 
         if (contact.externalReference != null) {

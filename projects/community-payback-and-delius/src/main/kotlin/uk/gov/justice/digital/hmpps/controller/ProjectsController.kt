@@ -67,5 +67,5 @@ class ProjectsController(
         @PathVariable projectCode: String,
         @PathVariable appointmentId: Long,
         @RequestBody appointmentRequest: UpdateAppointmentExternalReferenceRequest
-    ) = communityPaybackAppointmentsService.setAppointmentReference(appointmentId, appointmentRequest.reference)
+    ) = communityPaybackAppointmentsService.setAppointmentReference(projectCode,appointmentId, appointmentRequest.reference)
 }
