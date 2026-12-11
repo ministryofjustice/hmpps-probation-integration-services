@@ -87,6 +87,12 @@ fun uk.gov.justice.digital.hmpps.integrations.delius.risk.RiskFlag.toMappa() = M
     lastUpdated = lastUpdated.toLocalDate()
 )
 
+fun uk.gov.justice.digital.hmpps.integrations.delius.risk.RiskFlag.toMappaSlim() = MappaDetailSlim(
+    level = level?.code?.let { code -> MappaLevel.toCommunityLevel(code) },
+    category = category?.code?.let { code -> MappaCategory.toCommunityCategory(code) },
+    lastUpdated = lastUpdated.toLocalDate()
+)
+
 fun uk.gov.justice.digital.hmpps.integrations.delius.risk.RiskFlag.toRiskFlag(
     noteId: Int? = null,
     riskRemovalNoteId: Int? = null

@@ -7,3 +7,11 @@ data class OverviewSentence(
     val order: Order? = null,
     val rarDescription: String? = null,
 )
+
+data class OverviewSentenceSlim(
+    val additionalOffences: List<OverviewOffence>,
+    val eventNumber: String,
+    val mainOffence: String,
+    val order: OrderSlim? = null,
+    val rarDescription: String? = null,
+)

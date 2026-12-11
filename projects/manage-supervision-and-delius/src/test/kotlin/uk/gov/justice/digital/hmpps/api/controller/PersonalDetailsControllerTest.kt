@@ -154,7 +154,7 @@ internal class PersonalDetailsControllerTest {
         val crn = "X000005"
         val expectedResponse = ProvisionOverview(
             personSummary = personSummary,
-            provisions = listOfNotNull(PersonDetailsGenerator.PROVISION_1.toProvision()),
+            provisions = listOfNotNull(PersonDetailsGenerator.PROVISION_1.toProvision(false, null)),
         )
         whenever(personalDetailsService.getPersonProvisions(crn)).thenReturn(expectedResponse)
         val res = controller.getPersonProvisions(crn)

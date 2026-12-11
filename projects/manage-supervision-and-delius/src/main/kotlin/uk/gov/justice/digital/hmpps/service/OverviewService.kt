@@ -73,6 +73,51 @@ class OverviewService(
         )
     }
 
+    @Transactional
+    fun returnOverviewSlim(crn: String): OverviewSlim {
+        val person = personRepository.getPerson(crn)
+        val provisions = provisionRepository.findByPersonId(person.id)
+        val personalCircumstances = personalCircumstanceRepository.findCurrentCircumstances(person.id)
+        val disabilities = disabilityRepository.findByPersonId(person.id)
+        val personalDetails = person.toPersonalDetailsSlim(personalCircumstances, disabilities, provisions)
+        val allContacts = contactRepository.findByPersonId(person.id)
+        val previousAppointments = contactRepository.getPreviousAppointments(person.id)
+        val previousAppointmentNoOutcome =
+            previousAppointments.filter { it.outcome == null && it.type.contactOutcomeFlag == true }.size
+        val absentWithoutEvidence = previousAppointments.filter { it.attended == false && it.outcome == null }.size
+        val schedule = OverviewSchedule(contactRepository.firstAppointment(person.id)?.toNextAppointment())
+        val events = eventRepository.findByPersonId(person.id)
+        val activeEvents = events.filter { !it.isInactiveEvent() }
+        val sentences = activeEvents.map { it.toSentence() }
+        val allBreaches = nsiRepository.getAllBreaches(person.id)
+        val allRecalls = nsiRepository.getAllRecalls(person.id)
+        val previousOrders = events.filter { it.isInactiveEvent() }
+        val previousOrdersBreached =
+            allBreaches.filter { breach -> breach.eventId in previousOrders.map { it.id } }.size
+        val compliance = toSentenceComplianceSlim(
+            activities = previousAppointments.map { it.toActivityOverview() },
+            breaches = allBreaches,
+            recalls = allRecalls
+        )
+        val registrations = registrationRepository.findByPersonId(person.id)
+        val mappa = riskFlagRepository.findActiveMappaRegistrationByOffenderId(person.id, PageRequest.of(0, 1))
+            .firstOrNull()
+
+
+        return OverviewSlim(
+            appointmentsWithoutOutcome = previousAppointmentNoOutcome,
+            absencesWithoutEvidence = absentWithoutEvidence,
+            personalDetails = personalDetails,
+            schedule = AppointmentSlim(schedule.nextAppointment?.date, schedule.nextAppointment?.description),
+            sentences = sentences.mapNotNull { it!!.toSentenceSlim() },
+            previousOrders = PreviousOrdersSlim(previousOrdersBreached, previousOrders.size),
+            activity = toActivityCountsSlim(allContacts.map { it.toActivityOverview() }),
+            compliance = compliance,
+            registrations = registrations.map { it.type.description },
+            mappa = mappa?.toMappaSlim()
+        )
+    }
+
     fun Disposal.toOrder() =
         Order(description = type.description, length = length, startDate = date, endDate = expectedEndDate())
 
@@ -85,8 +130,17 @@ class OverviewService(
             rarDescription = disposal?.let {
                 requirementService.getRarDescription(id, eventNumber, disposal.id)
             })
-
     }
+
+    fun OverviewSentence.toSentenceSlim() = (
+        OverviewSentenceSlim(
+            mainOffence = mainOffence.description,
+            eventNumber = eventNumber,
+            additionalOffences = additionalOffences,
+            order = order?.let { OrderSlim(it.description, it.length, it.endDate, it.startDate) },
+            rarDescription = rarDescription,
+        )
+        )
 
     fun Person.toPersonalDetails(
         personalCircumstances: List<PersonalCircumstance>,
@@ -103,6 +157,22 @@ class OverviewService(
         dateOfBirth = dateOfBirth,
         provisions = provisions.map { it.toProvision() },
         allowSms = smsAllowed
+    )
+
+    fun Person.toPersonalDetailsSlim(
+        personalCircumstances: List<PersonalCircumstance>,
+        disabilities: List<Disability>,
+        provisions: List<Provision>
+    ) = OverviewPersonalDetailsSlim(
+        name = name(),
+        mobileNumber = mobileNumber,
+        telephoneNumber = telephoneNumber,
+        preferredGender = gender.description,
+        preferredName = preferredName,
+        personalCircumstances = personalCircumstances.map { it.toPersonalCircumstance() },
+        disabilities = disabilities.map { it.toDisability() },
+        dateOfBirth = dateOfBirth,
+        provisions = provisions.map { it.toProvision() }
     )
 
     fun uk.gov.justice.digital.hmpps.integrations.delius.overview.entity.Offence.toOffence() =
