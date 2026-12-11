@@ -2,6 +2,13 @@ database:
   access:
     username_key: /calculate-release-dates-and-delius/db-username
     password_key: /calculate-release-dates-and-delius/db-password
+    tables:
+      - contact
+      - domain_event
+      - registration
+      - reg_category_level_history
+    sequences:
+      - reg_cat_level_history_id_seq
 
   audit:
     username: CalculateReleaseDatesAndDelius
