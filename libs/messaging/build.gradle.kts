@@ -16,7 +16,7 @@ dependencies {
     api(libs.asyncapi)
 
     constraints {
-        runtimeOnly("io.github.classgraph:classgraph:4.8.201") {
+        runtimeOnly("io.github.classgraph:classgraph:6.0.3") {
             because("SNYK-JAVA-IOGITHUBCLASSGRAPH-23787338")
         }
     }
