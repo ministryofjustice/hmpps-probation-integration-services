@@ -62,7 +62,7 @@ class ProjectsController(
         @Valid @RequestBody request: CreateAppointmentsRequest
     ) = communityPaybackAppointmentsService.createAppointments(projectCode, request)
 
-    @PutMapping("/{projectCode}/appointment/{appointmentId}")
+    @PutMapping("/{projectCode}/appointments/{appointmentId}/reference")
     fun setAppointmentReference(
         @PathVariable projectCode: String,
         @PathVariable appointmentId: Long,

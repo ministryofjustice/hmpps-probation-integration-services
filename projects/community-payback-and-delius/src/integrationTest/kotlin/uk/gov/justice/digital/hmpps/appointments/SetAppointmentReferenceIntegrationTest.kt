@@ -43,7 +43,7 @@ class SetAppointmentReferenceIntegrationTest @Autowired constructor(
         setExternalReference(appointmentId, null)
         val newReference = UUID.randomUUID()
 
-        mockMvc.put("/projects/$PROJECT/appointment/$appointmentId") {
+        mockMvc.put("/projects/$PROJECT/appointments/$appointmentId/reference") {
             withToken()
             json = mapOf("reference" to newReference)
         }.andExpect { status { isOk() } }
@@ -69,7 +69,7 @@ class SetAppointmentReferenceIntegrationTest @Autowired constructor(
         val appointmentId = UPWGenerator.UPW_APPOINTMENT_TO_UPDATE[0].id
         setExternalReference(appointmentId, "$REFERENCE_PREFIX${UUID.randomUUID()}")
 
-        mockMvc.put("/projects/$PROJECT/appointment/$appointmentId") {
+        mockMvc.put("/projects/$PROJECT/appointments/$appointmentId/reference") {
             withToken()
             json = mapOf("reference" to UUID.randomUUID())
         }.andExpect {
@@ -87,7 +87,7 @@ class SetAppointmentReferenceIntegrationTest @Autowired constructor(
         val appointmentId = UPWGenerator.UPW_APPOINTMENT_TO_UPDATE[0].id
         setExternalReference(appointmentId, null)
 
-        mockMvc.put("/projects/$PROJECT/appointment/$appointmentId") {
+        mockMvc.put("/projects/$PROJECT/appointments/$appointmentId/reference") {
             withToken()
             json = mapOf("reference" to inUseReference)
         }.andExpect {
