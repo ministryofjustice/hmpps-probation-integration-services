@@ -34,3 +34,7 @@ data class UpdateAppointmentItem(
 data class UpdateAppointmentsRequest(
     @field:Valid val appointments: List<UpdateAppointmentItem>
 )
+
+data class UpdateAppointmentExternalReferenceRequest(
+    val reference: UUID
+)
