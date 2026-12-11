@@ -15,7 +15,7 @@ plugins {
     kotlin("plugin.spring") version "2.5.0" apply false
     id("org.springframework.boot") version "4.2.0" apply false
     id("io.spring.dependency-management") version "1.1.7" apply false
-    id("com.gorylenko.gradle-git-properties") version "4.0.1" apply false
+    id("com.gorylenko.gradle-git-properties") version "4.0.2" apply false
     id("com.google.cloud.tools.jib") apply false
     id("base")
     id("org.sonarqube")
@@ -24,7 +24,7 @@ plugins {
 buildscript {
     repositories { gradlePluginPortal() }
     dependencies {
-        classpath("uk.gov.justice.hmpps.gradle:hmpps-gradle-spring-boot:11.1.3")
+        classpath("uk.gov.justice.hmpps.gradle:hmpps-gradle-spring-boot:11.1.4")
     }
 }
 
