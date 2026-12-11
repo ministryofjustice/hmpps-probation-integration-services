@@ -135,9 +135,11 @@ internal class PersonServiceTest {
     }
 
     @ParameterizedTest
-    @MethodSource("oversizedAddressFields")
+    @MethodSource("addressFieldsWith35CharacterLimit")
     fun `insert address does not save when any address field is too large`(field: String) {
-        val address = PersonAddressGenerator.MAIN_ADDRESS.apply { set(field, "a".repeat(36)) }
+        val address = PersonAddressGenerator.generate(person = PersonGenerator.DEFAULT).apply {
+            set(field, "a".repeat(36))
+        }
         val savedAddress = personService.insertAddress(address)
 
         assertThat(savedAddress, nullValue())
@@ -150,9 +152,42 @@ internal class PersonServiceTest {
     }
 
     @ParameterizedTest
-    @MethodSource("oversizedAddressFields")
+    @MethodSource("addressFieldsWith35CharacterLimit")
     fun `insert address saves when any address field is not too large`(field: String) {
-        val address = PersonAddressGenerator.MAIN_ADDRESS.apply { set(field, "a".repeat(35)) }
+        val address = PersonAddressGenerator.generate(person = PersonGenerator.DEFAULT).apply {
+            set(field, "a".repeat(35))
+        }
+        whenever(personAddressRepository.save(any<PersonAddress>())).thenReturn(address)
+        val savedAddress = personService.insertAddress(address)
+
+        assertThat(savedAddress, notNullValue())
+        verify(personAddressRepository).save(any<PersonAddress>())
+        verify(telemetryService, never()).trackEvent(eq("AddressDataTooLarge"), any(), any())
+    }
+
+    @ParameterizedTest
+    @MethodSource("addressFieldsWith80CharacterLimit")
+    fun `insert address does not save when any 80 character address field is too large`(field: String) {
+        val address = PersonAddressGenerator.generate(person = PersonGenerator.DEFAULT).apply {
+            set(field, "a".repeat(81))
+        }
+        val savedAddress = personService.insertAddress(address)
+
+        assertThat(savedAddress, nullValue())
+        verify(personAddressRepository, never()).save(any<PersonAddress>())
+        verify(telemetryService).trackEvent(
+            eq("AddressDataTooLarge"),
+            check { assertThat(it[field], equalTo("81")) },
+            any()
+        )
+    }
+
+    @ParameterizedTest
+    @MethodSource("addressFieldsWith80CharacterLimit")
+    fun `insert address saves when any 80 character address field is not too large`(field: String) {
+        val address = PersonAddressGenerator.generate(person = PersonGenerator.DEFAULT).apply {
+            set(field, "a".repeat(80))
+        }
         whenever(personAddressRepository.save(any<PersonAddress>())).thenReturn(address)
         val savedAddress = personService.insertAddress(address)
 
@@ -163,15 +198,19 @@ internal class PersonServiceTest {
 
     companion object {
         @JvmStatic
-        fun oversizedAddressFields() = listOf(
+        fun addressFieldsWith35CharacterLimit() = listOf(
             "addressNumber",
-            "buildingName",
-            "streetName",
             "town",
-            "district",
             "county",
             "postcode",
             "telephoneNumber"
+        )
+
+        @JvmStatic
+        fun addressFieldsWith80CharacterLimit() = listOf(
+            "buildingName",
+            "streetName",
+            "district"
         )
     }
 

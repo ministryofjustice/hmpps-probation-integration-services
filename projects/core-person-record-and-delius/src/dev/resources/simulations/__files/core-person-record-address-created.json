@@ -6,7 +6,7 @@
   "subBuildingName": "Flat 2",
   "buildingName": "Creation House",
   "buildingNumber": "14",
-  "thoroughfareName": "New street that is longer than 35 characters and should be truncated",
+  "thoroughfareName": "New street that is longer than 80 characters and should be truncated by Core Person Record",
   "dependentLocality": "Created District",
   "postTown": "Created Town",
   "uprn": "100010001",
