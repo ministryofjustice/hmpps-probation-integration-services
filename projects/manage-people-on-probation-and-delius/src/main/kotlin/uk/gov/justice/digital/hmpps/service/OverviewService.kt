@@ -16,9 +16,9 @@ import uk.gov.justice.digital.hmpps.model.response.OverviewOrder
 import uk.gov.justice.digital.hmpps.model.response.OverviewPreviousOrders
 import uk.gov.justice.digital.hmpps.model.response.OverviewSentence
 import uk.gov.justice.digital.hmpps.repository.overview.AdditionalOffenceRepository
-import uk.gov.justice.digital.hmpps.repository.overview.ContactRepository
 import uk.gov.justice.digital.hmpps.repository.overview.EventRepository
 import uk.gov.justice.digital.hmpps.repository.overview.NsiRepository
+import uk.gov.justice.digital.hmpps.repository.overview.OverviewContactRepository
 import uk.gov.justice.digital.hmpps.repository.overview.RegistrationRepository
 import uk.gov.justice.digital.hmpps.repository.overview.RequirementRepository
 import uk.gov.justice.digital.hmpps.repository.shared.PersonRepository
@@ -29,7 +29,7 @@ class OverviewService(
     private val eventRepository: EventRepository,
     private val additionalOffenceRepository: AdditionalOffenceRepository,
     private val requirementRepository: RequirementRepository,
-    private val contactRepository: ContactRepository,
+    private val contactRepository: OverviewContactRepository,
     private val nsiRepository: NsiRepository,
     private val registrationRepository: RegistrationRepository,
 ) {

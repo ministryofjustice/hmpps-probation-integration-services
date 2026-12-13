@@ -1,6 +1,8 @@
 package uk.gov.justice.digital.hmpps.data
 
 import org.springframework.stereotype.Component
+import uk.gov.justice.digital.hmpps.data.generator.OverviewGenerator
+import uk.gov.justice.digital.hmpps.data.generator.PersonGenerator
 import uk.gov.justice.digital.hmpps.data.generator.UserGenerator
 import uk.gov.justice.digital.hmpps.data.loader.BaseDataLoader
 import uk.gov.justice.digital.hmpps.data.manager.DataManager
@@ -34,6 +36,48 @@ class DataLoader(dataManager: DataManager) : BaseDataLoader(dataManager) {
             TestData.Contact.UPCOMING_2,
             *TestData.Contact.REQUIRING_OUTCOME.toTypedArray(),
             *TestData.Contact.WITH_OUTCOME.toTypedArray(),
+            PersonGenerator.OVERVIEW,
+            PersonGenerator.EMPTY_OVERVIEW,
+            OverviewGenerator.event,
+            OverviewGenerator.previousEvent,
+            OverviewGenerator.unsentencedEvent,
+            OverviewGenerator.deletedEvent,
+            OverviewGenerator.disposalType,
+            OverviewGenerator.disposal,
+            OverviewGenerator.previousDisposal,
+            OverviewGenerator.mainType,
+            OverviewGenerator.additionalType,
+            OverviewGenerator.mainOffence,
+            OverviewGenerator.previousMainOffence,
+            OverviewGenerator.additionalOffence,
+            OverviewGenerator.rarCategory,
+            OverviewGenerator.rar,
+            OverviewGenerator.breachType,
+            OverviewGenerator.otherNsiType,
+            OverviewGenerator.activeBreach,
+            OverviewGenerator.inactiveBreach,
+            OverviewGenerator.otherNsi,
+            OverviewGenerator.attendanceType,
+            OverviewGenerator.otherContactType,
+            OverviewGenerator.compliedOutcome,
+            OverviewGenerator.absenceOutcome,
+            OverviewGenerator.rescheduledOutcome,
+            OverviewGenerator.upcoming,
+            OverviewGenerator.laterUpcoming,
+            OverviewGenerator.notAttendance,
+            OverviewGenerator.alreadyOutcomed,
+            OverviewGenerator.deletedContact,
+            OverviewGenerator.previousWithoutOutcome,
+            OverviewGenerator.previousComplied,
+            OverviewGenerator.previousAbsence,
+            OverviewGenerator.previousRescheduled,
+            OverviewGenerator.mappaType,
+            OverviewGenerator.otherRegisterType,
+            OverviewGenerator.mappaOne,
+            OverviewGenerator.mappaTwo,
+            OverviewGenerator.olderMappa,
+            OverviewGenerator.currentMappa,
+            OverviewGenerator.otherRegistration,
         )
     }
 }

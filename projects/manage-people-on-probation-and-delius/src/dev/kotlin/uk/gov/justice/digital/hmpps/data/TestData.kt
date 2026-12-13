@@ -6,7 +6,7 @@ import uk.gov.justice.digital.hmpps.data.TestData.Person.PERSON_1
 import uk.gov.justice.digital.hmpps.data.TestData.Person.PERSON_2
 import uk.gov.justice.digital.hmpps.data.TestData.Users.STAFF
 import uk.gov.justice.digital.hmpps.data.generator.IdGenerator.id
-import uk.gov.justice.digital.hmpps.entity.shared.Person.Person
+import uk.gov.justice.digital.hmpps.data.generator.PersonGenerator
 import uk.gov.justice.digital.hmpps.entity.caseload.Caseload
 import uk.gov.justice.digital.hmpps.entity.shared.contact.Contact
 import uk.gov.justice.digital.hmpps.entity.shared.contact.ContactOutcome
@@ -21,8 +21,8 @@ import java.time.LocalTime
 
 object TestData {
     object Person {
-        val PERSON_1 = Person(id(), "X000001", "Test", "Test", "Test", "Test")
-        val PERSON_2 = Person(id(), "X000002", "Test", null, null, "Test")
+        val PERSON_1 = PersonGenerator.PERSON_1
+        val PERSON_2 = PersonGenerator.PERSON_2
     }
 
     object Users {

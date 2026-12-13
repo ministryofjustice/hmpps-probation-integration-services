@@ -27,7 +27,7 @@ class Event(
     val disposal: Disposal? = null,
 
     @OneToOne(mappedBy = "event")
-    val mainOffence: MainOffence,
+    val mainOffence: MainOffence? = null,
 
     @Column(columnDefinition = "number")
     @Convert(converter = NumericBooleanConverter::class)
@@ -37,5 +37,4 @@ class Event(
     @Convert(converter = NumericBooleanConverter::class)
     val softDeleted: Boolean = false,
 )
-
 

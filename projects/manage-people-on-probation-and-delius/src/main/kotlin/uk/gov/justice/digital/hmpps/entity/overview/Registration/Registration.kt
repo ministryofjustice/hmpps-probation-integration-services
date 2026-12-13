@@ -31,7 +31,7 @@ class Registration(
     @JoinColumn(name = "register_type_id")
     val type: RegisterType,
 
-    @Column(columnDefinition = "number")
+    @Column(name = "deregistered", columnDefinition = "number")
     @Convert(converter = NumericBooleanConverter::class)
     val deRegistered: Boolean,
 
@@ -43,6 +43,7 @@ class Registration(
     @Convert(converter = NumericBooleanConverter::class)
     val softDeleted: Boolean,
 
+    @Column(name = "last_updated_datetime")
     val lastUpdated: ZonedDateTime,
 )
 

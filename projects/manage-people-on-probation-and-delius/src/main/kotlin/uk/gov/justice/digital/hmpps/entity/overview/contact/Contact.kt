@@ -10,9 +10,8 @@ import jakarta.persistence.Table
 import org.hibernate.annotations.SQLRestriction
 import org.hibernate.type.NumericBooleanConverter
 import org.hibernate.type.YesNoConverter
-import uk.gov.justice.digital.hmpps.entity.shared.Person.Person
 import java.time.LocalDate
-import java.time.ZonedDateTime
+import java.time.LocalTime
 
 @Entity(name = "OverviewContact")
 @Table(name = "contact")
@@ -22,13 +21,15 @@ class Contact(
     @Column(name = "contact_id")
     val id: Long = 0,
 
-    @Column(columnDefinition = "number")
+    @Column(name = "soft_deleted", columnDefinition = "number")
     @Convert(converter = NumericBooleanConverter::class)
     val softDeleted: Boolean = false,
 
+    @Column(name = "contact_date")
     val contactDate: LocalDate,
 
-    val contactStartTime: ZonedDateTime,
+    @Column(name = "contact_start_time")
+    val contactStartTime: LocalTime?,
 
     @Column(columnDefinition = "char(1)")
     @Convert(converter = YesNoConverter::class)
@@ -59,7 +60,7 @@ class ContactType(
 
     val description: String,
 
-    @Column(columnDefinition = "char(1)")
+    @Column(name = "attendance_contact", columnDefinition = "char(1)")
     @Convert(converter = YesNoConverter::class)
     val attendanceContact: Boolean = false,
 )
@@ -71,14 +72,13 @@ class ContactOutcome(
     @Column(name = "contact_outcome_type_id")
     val id: Long = 0,
 
-    @Column(columnDefinition = "char(1)")
+    @Column(name = "outcome_compliant_acceptable", columnDefinition = "char(1)")
     @Convert(converter = YesNoConverter::class)
     val outcomeCompliantAcceptable: Boolean = false,
 
-    @Column(columnDefinition = "char(1)")
+    @Column(name = "outcome_attendance", columnDefinition = "char(1)")
     @Convert(converter = YesNoConverter::class)
     val outcomeAttendance: Boolean = false,
 
     val code: String,
 )
-
