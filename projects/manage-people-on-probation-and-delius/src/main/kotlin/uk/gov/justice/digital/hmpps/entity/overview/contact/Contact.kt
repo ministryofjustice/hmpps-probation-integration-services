@@ -48,7 +48,6 @@ class Contact(
     val personId: Long,
 )
 
-
 @Entity(name = "OverviewContactType")
 @Table(name = "r_contact_type")
 class ContactType(

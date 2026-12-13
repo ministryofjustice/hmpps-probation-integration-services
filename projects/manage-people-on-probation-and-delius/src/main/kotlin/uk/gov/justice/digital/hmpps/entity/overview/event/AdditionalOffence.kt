@@ -13,7 +13,7 @@ import org.hibernate.type.NumericBooleanConverter
 @Entity(name = "OverviewAdditionalOffence")
 @Table(name = "additional_offence")
 @SQLRestriction("soft_deleted = 0")
-class AdditionalOffence (
+class AdditionalOffence(
     @Id
     @Column(name = "additional_offence_id")
     val id: Long = 0,

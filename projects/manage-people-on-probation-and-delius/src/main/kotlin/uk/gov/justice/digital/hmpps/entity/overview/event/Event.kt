@@ -13,7 +13,7 @@ import org.hibernate.type.NumericBooleanConverter
 @Entity(name = "OverviewEvent")
 @Table(name = "event")
 @SQLRestriction("soft_deleted = 0")
-class Event (
+class Event(
     @Id
     @Column(name = "event_id")
     val id: Long = 0,
@@ -36,6 +36,6 @@ class Event (
     @Column(columnDefinition = "number")
     @Convert(converter = NumericBooleanConverter::class)
     val softDeleted: Boolean = false,
-    )
+)
 
 

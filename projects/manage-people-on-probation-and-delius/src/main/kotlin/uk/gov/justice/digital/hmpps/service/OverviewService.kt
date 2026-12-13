@@ -33,7 +33,7 @@ class OverviewService(
     private val nsiRepository: NsiRepository,
     private val registrationRepository: RegistrationRepository,
 ) {
-    fun getOverview(crn: String): Overview?  {
+    fun getOverview(crn: String): Overview? {
         val person = personRepository.findByCrn(crn).orNotFoundBy("CRN", crn)
         val events = eventRepository.findByPersonId(person.id)
         val eventIds = events.map { it.id }
@@ -41,18 +41,21 @@ class OverviewService(
         val offencesByEvent = if (eventIds.isEmpty()) emptyMap() else
             additionalOffenceRepository.findByEvent_IdIn(eventIds).groupBy { it.event.id }
         val rarRequirementsByDisposal = if (disposalIds.isEmpty()) emptyMap() else
-            requirementRepository.findByDisposal_IdInAndMainCategoryType_Code(disposalIds, "F").groupBy { it.disposal.id }
+            requirementRepository.findByDisposal_IdInAndMainCategoryType_Code(disposalIds, "F")
+                .groupBy { it.disposal.id }
         val nextUpcomingAppointment = contactRepository.findUpcomingAppointments(
             personId = person.id
         ).firstOrNull()
-        val previousOrdersCount =  events.filter { !it.activeFlag && it.disposal?.activeFlag == false }.size
-        val breachCounts =  nsiRepository.getBreachCountsByPersonId(person.id)
+        val previousOrdersCount = events.filter { !it.activeFlag && it.disposal?.activeFlag == false }.size
+        val breachCounts = nsiRepository.getBreachCountsByPersonId(person.id)
         val registrations = registrationRepository.findByPersonId(person.id)
 
         return Overview(
             sentences = events.map {
-                it.toOverviewSentence(offencesByEvent.get(it.id), rarRequirementsByDisposal.get(it.disposal?.id)
-                    ?.firstOrNull()?.mainCategoryType?.description)
+                it.toOverviewSentence(
+                    offencesByEvent.get(it.id), rarRequirementsByDisposal.get(it.disposal?.id)
+                        ?.firstOrNull()?.mainCategoryType?.description
+                )
             },
             nextAppointment = nextUpcomingAppointment?.toOverviewNextAppointment(),
             previousOrders = OverviewPreviousOrders(
@@ -60,7 +63,7 @@ class OverviewService(
                 breaches = breachCounts.total.toInt()
             ),
             compliance = OverviewCompliance(
-                breachStarted = (breachCounts.active.toInt() > 0).toString() ,
+                breachStarted = (breachCounts.active.toInt() > 0).toString(),
                 breachesOnCurrentOrderCount = breachCounts.active.toInt(),
                 priorBreachesOnCurrentOrderCount = breachCounts.inactive.toInt(),
             ),
@@ -69,13 +72,15 @@ class OverviewService(
             mappa = getMappa(registrations)
         )
     }
-    fun Event.toOverviewSentence(additionalOffences: List<AdditionalOffence>?, rarDescription: String?) = OverviewSentence(
-        eventNumber = this.eventNumber,
-        order = this.disposal?.toOverViewOrder(),
-        mainOffenceDescription = this.mainOffence?.offence?.description,
-        additionalOffences = additionalOffences?.map { it.offence.description },
-        rarDescription = rarDescription
-    )
+
+    fun Event.toOverviewSentence(additionalOffences: List<AdditionalOffence>?, rarDescription: String?) =
+        OverviewSentence(
+            eventNumber = this.eventNumber,
+            order = this.disposal?.toOverViewOrder(),
+            mainOffenceDescription = this.mainOffence?.offence?.description,
+            additionalOffences = additionalOffences?.map { it.offence.description },
+            rarDescription = rarDescription
+        )
 
     fun Contact.toOverviewNextAppointment() = OverviewNextAppointment(
         date = contactDate,
@@ -89,24 +94,24 @@ class OverviewService(
         length = this.length.toString()
     )
 
-        fun getActivity(personId: Long): OverviewActivity {
-            val previousAppointments = contactRepository.findPreviousAppointments(personId)
+    fun getActivity(personId: Long): OverviewActivity {
+        val previousAppointments = contactRepository.findPreviousAppointments(personId)
 
-            return OverviewActivity(
-                nationalStandardAppointmentCount = previousAppointments.size,
-                outcomeNotRecordedCount = previousAppointments.count { it.contactOutcome == null },
-                compliedAppointmentsCount = previousAppointments.count { it.complied == true },
-                acceptableAbsenceCount = previousAppointments.count { it.contactOutcome?.outcomeAttendance == false && it.contactOutcome.outcomeCompliantAcceptable == true },
-                rescheduledCount = previousAppointments.count { it.contactOutcome?.code == "RSSR" }
-            )
-        }
+        return OverviewActivity(
+            nationalStandardAppointmentCount = previousAppointments.size,
+            outcomeNotRecordedCount = previousAppointments.count { it.contactOutcome == null },
+            compliedAppointmentsCount = previousAppointments.count { it.complied == true },
+            acceptableAbsenceCount = previousAppointments.count { it.contactOutcome?.outcomeAttendance == false && it.contactOutcome.outcomeCompliantAcceptable == true },
+            rescheduledCount = previousAppointments.count { it.contactOutcome?.code == "RSSR" }
+        )
+    }
 
     fun getMappa(registrations: List<Registration>): OverviewMappa {
         //get the most recent MAPPA registration and return the level, category and last updated date
         val currentMappa = registrations
             .filter { it.type.code == "MAPP" }
             .maxByOrNull() { it.lastUpdated }
-        if(currentMappa != null) {
+        if (currentMappa != null) {
             val level = when (currentMappa.category?.code) {
                 "M1" -> "1"
                 "M2" -> "2"

@@ -16,7 +16,7 @@ import java.time.LocalDate
 @Entity(name = "OverviewDisposal")
 @Table(name = "disposal")
 @SQLRestriction("soft_deleted = 0")
-class Disposal (
+class Disposal(
     @Id
     @Column(name = "disposal_id")
     val id: Long = 0,
@@ -51,7 +51,7 @@ class Disposal (
 
 @Entity(name = "OverviewDisposalType")
 @Table(name = "r_disposal_type")
-class DisposalType (
+class DisposalType(
     @Id
     @Column(name = "disposal_type_id")
     val id: Long = 0,

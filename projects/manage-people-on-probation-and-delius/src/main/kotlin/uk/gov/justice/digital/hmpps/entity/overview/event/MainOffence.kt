@@ -32,7 +32,6 @@ class MainOffence(
     val softDeleted: Boolean = false,
 )
 
-
 @Entity(name = "OverviewOffence")
 @Table(name = "r_offence")
 class Offence(

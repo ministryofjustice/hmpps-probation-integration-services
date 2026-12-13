@@ -54,13 +54,14 @@ object TestData {
         val CASELOAD_FOR_PERSON_1 = generate(Person.PERSON_1, STAFF, Teams.DEFAULT)
         val CASELOAD_FOR_PERSON_2 = generate(Person.PERSON_2, STAFF, Teams.DEFAULT)
 
-        fun generate(person: uk.gov.justice.digital.hmpps.entity.shared.Person.Person, staff: Staff, team: Team) = Caseload(
-            id = id(),
-            person = person,
-            staff = staff,
-            team = team,
-            roleCode = "OM"
-        )
+        fun generate(person: uk.gov.justice.digital.hmpps.entity.shared.Person.Person, staff: Staff, team: Team) =
+            Caseload(
+                id = id(),
+                person = person,
+                staff = staff,
+                team = team,
+                roleCode = "OM"
+            )
     }
 
     object Contact {

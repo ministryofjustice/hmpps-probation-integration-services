@@ -2,7 +2,7 @@ package uk.gov.justice.digital.hmpps.model.response
 
 import java.time.LocalDate
 
-data class Overview (
+data class Overview(
     val sentences: List<OverviewSentence>,
     val nextAppointment: OverviewNextAppointment?,
     val previousOrders: OverviewPreviousOrders,
