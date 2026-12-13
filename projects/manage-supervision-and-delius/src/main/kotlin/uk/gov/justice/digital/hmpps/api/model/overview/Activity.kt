@@ -14,12 +14,3 @@ data class ActivityCount(
     val nationalStandardAppointmentsCount: Int,
     val compliedAppointmentsCount: Int,
 )
-
-data class ActivityCountSlim(
-    val nationalStandardAppointmentsCount: Int,
-    val outcomeNotRecordedCount: Int,
-    val compliedAppointmentsCount: Int,
-    val unacceptableAbsenceCount: Int,
-    val rescheduledCount: Int
-
-)

@@ -8,8 +8,3 @@ data class PreviousOrders(
     val lastEndedDate: LocalDate? = null,
     val orders: List<Order> = emptyList()
 )
-
-data class PreviousOrdersSlim(
-    val breaches: Int,
-    val count: Int,
-)
