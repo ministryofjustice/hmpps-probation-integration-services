@@ -6,14 +6,16 @@ import uk.gov.justice.digital.hmpps.data.TestData.Person.PERSON_1
 import uk.gov.justice.digital.hmpps.data.TestData.Person.PERSON_2
 import uk.gov.justice.digital.hmpps.data.TestData.Users.STAFF
 import uk.gov.justice.digital.hmpps.data.generator.IdGenerator.id
-import uk.gov.justice.digital.hmpps.entity.Person
+import uk.gov.justice.digital.hmpps.entity.shared.Person.Person
 import uk.gov.justice.digital.hmpps.entity.caseload.Caseload
-import uk.gov.justice.digital.hmpps.entity.contact.Contact
-import uk.gov.justice.digital.hmpps.entity.contact.ContactOutcome
-import uk.gov.justice.digital.hmpps.entity.contact.ContactType
-import uk.gov.justice.digital.hmpps.entity.event.requirement.Requirement
-import uk.gov.justice.digital.hmpps.entity.event.requirement.RequirementMainCategory
-import uk.gov.justice.digital.hmpps.entity.user.*
+import uk.gov.justice.digital.hmpps.entity.shared.contact.Contact
+import uk.gov.justice.digital.hmpps.entity.shared.contact.ContactOutcome
+import uk.gov.justice.digital.hmpps.entity.shared.contact.ContactType
+import uk.gov.justice.digital.hmpps.entity.shared.requirement.Requirement
+import uk.gov.justice.digital.hmpps.entity.shared.requirement.RequirementMainCategory
+import uk.gov.justice.digital.hmpps.entity.shared.user.Staff
+import uk.gov.justice.digital.hmpps.entity.shared.user.Team
+import uk.gov.justice.digital.hmpps.entity.shared.user.User
 import java.time.LocalDate
 import java.time.LocalTime
 
@@ -41,18 +43,18 @@ object TestData {
     }
 
     object Provider {
-        val DEFAULT = Provider(id(), "N01", "Test Provider")
+        val DEFAULT = uk.gov.justice.digital.hmpps.entity.shared.user.Provider(id(), "N01", "Test Provider")
     }
 
     object OfficeLocation {
-        val DEFAULT = OfficeLocation(id(), "Test Office")
+        val DEFAULT = uk.gov.justice.digital.hmpps.entity.shared.user.OfficeLocation(id(), "Test Office")
     }
 
     object Caseload {
         val CASELOAD_FOR_PERSON_1 = generate(Person.PERSON_1, STAFF, Teams.DEFAULT)
         val CASELOAD_FOR_PERSON_2 = generate(Person.PERSON_2, STAFF, Teams.DEFAULT)
 
-        fun generate(person: uk.gov.justice.digital.hmpps.entity.Person, staff: Staff, team: Team) = Caseload(
+        fun generate(person: uk.gov.justice.digital.hmpps.entity.shared.Person.Person, staff: Staff, team: Team) = Caseload(
             id = id(),
             person = person,
             staff = staff,

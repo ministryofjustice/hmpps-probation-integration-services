@@ -1,14 +1,14 @@
-package uk.gov.justice.digital.hmpps.entity.contact
+package uk.gov.justice.digital.hmpps.entity.shared.contact
 
 import jakarta.persistence.*
 import org.hibernate.annotations.Immutable
 import org.hibernate.annotations.SQLRestriction
 import org.hibernate.type.NumericBooleanConverter
 import uk.gov.justice.digital.hmpps.datetime.EuropeLondon
-import uk.gov.justice.digital.hmpps.entity.Person
-import uk.gov.justice.digital.hmpps.entity.event.requirement.Requirement
-import uk.gov.justice.digital.hmpps.entity.user.OfficeLocation
-import uk.gov.justice.digital.hmpps.entity.user.Staff
+import uk.gov.justice.digital.hmpps.entity.shared.Person.Person
+import uk.gov.justice.digital.hmpps.entity.shared.requirement.Requirement
+import uk.gov.justice.digital.hmpps.entity.shared.user.OfficeLocation
+import uk.gov.justice.digital.hmpps.entity.shared.user.Staff
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZonedDateTime

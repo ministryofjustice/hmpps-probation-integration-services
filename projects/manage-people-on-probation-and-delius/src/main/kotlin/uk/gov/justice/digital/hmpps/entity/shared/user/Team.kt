@@ -1,4 +1,4 @@
-package uk.gov.justice.digital.hmpps.entity.user
+package uk.gov.justice.digital.hmpps.entity.shared.user
 
 import jakarta.persistence.*
 import org.hibernate.annotations.Immutable
