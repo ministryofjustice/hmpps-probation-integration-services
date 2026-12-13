@@ -49,14 +49,18 @@ object OverviewGenerator {
     val breachType = NsiType(id(), "BRE", "Breach")
     val otherNsiType = NsiType(id(), "OTHER", "Other intervention")
     val activeBreach = Nsi(id(), activeFlag = true, type = breachType, personId = personId, eventId = event.id)
-    val inactiveBreach = Nsi(id(), activeFlag = false, type = breachType, personId = personId, eventId = previousEvent.id)
+    val inactiveBreach =
+        Nsi(id(), activeFlag = false, type = breachType, personId = personId, eventId = previousEvent.id)
     val otherNsi = Nsi(id(), activeFlag = true, type = otherNsiType, personId = personId, eventId = event.id)
 
     val attendanceType = ContactType(id(), "OV", "Overview appointment", true)
     val otherContactType = ContactType(id(), "OVOTHER", "Other contact", false)
-    val compliedOutcome = ContactOutcome(id(), outcomeCompliantAcceptable = true, outcomeAttendance = true, code = "ATTC")
-    val absenceOutcome = ContactOutcome(id(), outcomeCompliantAcceptable = true, outcomeAttendance = false, code = "ABS")
-    val rescheduledOutcome = ContactOutcome(id(), outcomeCompliantAcceptable = false, outcomeAttendance = false, code = "RSSR")
+    val compliedOutcome =
+        ContactOutcome(id(), outcomeCompliantAcceptable = true, outcomeAttendance = true, code = "ATTC")
+    val absenceOutcome =
+        ContactOutcome(id(), outcomeCompliantAcceptable = true, outcomeAttendance = false, code = "ABS")
+    val rescheduledOutcome =
+        ContactOutcome(id(), outcomeCompliantAcceptable = false, outcomeAttendance = false, code = "RSSR")
     val upcoming = contact(today.plusDays(2), "Next appointment")
     val laterUpcoming = contact(today.plusDays(3), "Later appointment")
     val notAttendance = contact(today.plusDays(1), "Not an appointment", type = otherContactType)
@@ -87,7 +91,8 @@ object OverviewGenerator {
     val mappaTwo = ReferenceData(id(), "M2", "Level 2")
     val olderMappa = registration(mappaType, mappaOne, ZonedDateTime.of(2024, 1, 1, 12, 0, 0, 0, ZoneOffset.UTC))
     val currentMappa = registration(mappaType, mappaTwo, ZonedDateTime.of(2025, 1, 1, 12, 0, 0, 0, ZoneOffset.UTC))
-    val otherRegistration = registration(otherRegisterType, null, ZonedDateTime.of(2026, 1, 1, 12, 0, 0, 0, ZoneOffset.UTC))
+    val otherRegistration =
+        registration(otherRegisterType, null, ZonedDateTime.of(2026, 1, 1, 12, 0, 0, 0, ZoneOffset.UTC))
 
     private fun registration(type: RegisterType, category: ReferenceData?, updated: ZonedDateTime) =
         Registration(id(), personId, type, false, category, false, updated)
