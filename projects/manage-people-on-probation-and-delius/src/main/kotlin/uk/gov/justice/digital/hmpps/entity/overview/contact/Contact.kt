@@ -66,7 +66,7 @@ class ContactType(
 
     @Column(name = "contact_outcome_flag", columnDefinition = "char(1)")
     @Convert(converter = YesNoConverter::class)
-    val contactOutcomeFlag: Boolean = false,
+    val contactOutcomeFlag: Boolean? = null,
 
     @Column(name = "attendance_contact", columnDefinition = "char(1)")
     @Convert(converter = YesNoConverter::class)

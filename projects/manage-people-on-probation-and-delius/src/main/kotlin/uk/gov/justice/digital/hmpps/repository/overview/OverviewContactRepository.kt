@@ -16,7 +16,7 @@ interface OverviewContactRepository : JpaRepository<Contact, Long> {
           and (
               trunc(c.contactDate, day) > trunc(current_date, day)
               or (
-                  c.contactDate = current_date 
+                  trunc(c.contactDate, day) = trunc(current_date, day) 
                   and function('to_char', c.contactStartTime, 'HH24:MI:SS') > function('to_char', current_time, 'HH24:MI:SS')
               )
           )
@@ -37,7 +37,7 @@ interface OverviewContactRepository : JpaRepository<Contact, Long> {
         and (
               trunc(c.contactDate, day) < trunc(current_date, day)
               or (
-                  c.contactDate = current_date 
+                  trunc(c.contactDate, day) = trunc(current_date, day) 
                   and function('to_char', c.contactStartTime, 'HH24:MI:SS') < function('to_char', current_time, 'HH24:MI:SS')
               )
           )

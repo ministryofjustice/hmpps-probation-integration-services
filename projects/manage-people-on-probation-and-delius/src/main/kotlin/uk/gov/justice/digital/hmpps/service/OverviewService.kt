@@ -103,7 +103,7 @@ class OverviewService(
 
         return OverviewActivity(
             nationalStandardAppointmentCount = previousAppointments.count { it.contactType.nationalStandardsContact },
-            outcomeNotRecordedCount = previousAppointments.count { it.contactType.contactOutcomeFlag && it.contactOutcome == null },
+            outcomeNotRecordedCount = previousAppointments.count { it.contactType.contactOutcomeFlag == true && it.contactOutcome == null },
             compliedAppointmentsCount = previousAppointments.count { it.complied == true },
             acceptableAbsenceCount = previousAppointments.count { it.contactOutcome?.outcomeAttendance == false && it.contactOutcome.outcomeCompliantAcceptable == true },
             rescheduledCount = previousAppointments.count { it.contactOutcome?.code in setOf("RSSR", "RSSL", "RSOF") }
