@@ -28,7 +28,8 @@ object OverviewGenerator {
     val event = Event(id = id(), eventNumber = "1", personId = personId, activeFlag = true)
     val previousEvent = Event(id = id(), eventNumber = "2", personId = personId, activeFlag = false)
     val endedDisposalEvent = Event(id = id(), eventNumber = "5", personId = personId, activeFlag = true)
-    val currentOnlyEvent = Event(id = id(), eventNumber = "1", personId = PersonGenerator.CURRENT_ORDER_ONLY.id, activeFlag = true)
+    val currentOnlyEvent =
+        Event(id = id(), eventNumber = "1", personId = PersonGenerator.CURRENT_ORDER_ONLY.id, activeFlag = true)
     val unsentencedEvent = Event(id = id(), eventNumber = "3", personId = personId, activeFlag = true)
     val deletedEvent = Event(id = id(), eventNumber = "4", personId = personId, activeFlag = false, softDeleted = true)
     val disposalType = DisposalType(id(), "TEST", "Community order")
@@ -68,10 +69,24 @@ object OverviewGenerator {
     val inactiveCurrentBreach =
         Nsi(id(), activeFlag = false, type = breachType, personId = personId, eventId = event.id)
     val deletedPreviousBreach =
-        Nsi(id(), softDeleted = true, activeFlag = true, type = breachType, personId = personId, eventId = previousEvent.id)
-    val otherPreviousNsi = Nsi(id(), activeFlag = true, type = otherNsiType, personId = personId, eventId = previousEvent.id)
+        Nsi(
+            id(),
+            softDeleted = true,
+            activeFlag = true,
+            type = breachType,
+            personId = personId,
+            eventId = previousEvent.id
+        )
+    val otherPreviousNsi =
+        Nsi(id(), activeFlag = true, type = otherNsiType, personId = personId, eventId = previousEvent.id)
     val currentOnlyBreach =
-        Nsi(id(), activeFlag = true, type = breachType, personId = PersonGenerator.CURRENT_ORDER_ONLY.id, eventId = currentOnlyEvent.id)
+        Nsi(
+            id(),
+            activeFlag = true,
+            type = breachType,
+            personId = PersonGenerator.CURRENT_ORDER_ONLY.id,
+            eventId = currentOnlyEvent.id
+        )
     val otherNsi = Nsi(id(), activeFlag = true, type = otherNsiType, personId = personId, eventId = event.id)
 
     val attendanceType = ContactType(

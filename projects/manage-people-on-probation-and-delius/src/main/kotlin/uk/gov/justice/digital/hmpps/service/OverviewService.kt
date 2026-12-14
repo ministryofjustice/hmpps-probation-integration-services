@@ -122,31 +122,32 @@ class OverviewService(
         )
     }
 
-        enum class MappaLevel(val communityValue: String, val deliusValue: String) {
-            NOMINAL("0", "M0"),
-            ONE("1", "M1"),
-            TWO("2", "M2"),
-            THREE("3", "M3");
+    enum class MappaLevel(val communityValue: String, val deliusValue: String) {
+        NOMINAL("0", "M0"),
+        ONE("1", "M1"),
+        TWO("2", "M2"),
+        THREE("3", "M3");
 
-            companion object {
-                fun toCommunityLevel(deliusLevel: String): String {
-                    return entries.firstOrNull { level: MappaLevel -> level.deliusValue == deliusLevel }?.communityValue
-                        ?: NOMINAL.communityValue
-                }
+        companion object {
+            fun toCommunityLevel(deliusLevel: String): String {
+                return entries.firstOrNull { level: MappaLevel -> level.deliusValue == deliusLevel }?.communityValue
+                    ?: NOMINAL.communityValue
             }
         }
-        enum class MappaCategory(val communityValue: String, val deliusValue: String) {
-            NOMINAL("0", "X9"),
-            ONE("1", "M1"),
-            TWO("2", "M2"),
-            THREE("3", "M3"),
-            FOUR("4", "M4");
+    }
 
-            companion object {
-                fun toCommunityCategory(deliusCategory: String): String {
-                    return entries.firstOrNull { category: MappaCategory -> category.deliusValue == deliusCategory }?.communityValue
-                        ?: NOMINAL.communityValue
-                }
+    enum class MappaCategory(val communityValue: String, val deliusValue: String) {
+        NOMINAL("0", "X9"),
+        ONE("1", "M1"),
+        TWO("2", "M2"),
+        THREE("3", "M3"),
+        FOUR("4", "M4");
+
+        companion object {
+            fun toCommunityCategory(deliusCategory: String): String {
+                return entries.firstOrNull { category: MappaCategory -> category.deliusValue == deliusCategory }?.communityValue
+                    ?: NOMINAL.communityValue
             }
         }
+    }
 }
