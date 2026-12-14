@@ -52,6 +52,7 @@ data class CvRequirement(
 data class CvLicenceCondition(
     val mainCategory: String,
     val subCategory: String?,
+    val imposedReleaseDate: LocalDate,
 )
 
 data class CvDocument(

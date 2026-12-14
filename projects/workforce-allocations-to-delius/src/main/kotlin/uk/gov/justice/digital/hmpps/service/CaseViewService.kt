@@ -109,7 +109,8 @@ class CaseViewService(
 
     private fun CaseViewLicenceCondition.toCvLicenceCondition() = CvLicenceCondition(
         mainCategory.description,
-        subCategory?.description
+        subCategory?.description,
+        startDate
     )
 
     private fun Document.toCvDocument() = CvDocument(
