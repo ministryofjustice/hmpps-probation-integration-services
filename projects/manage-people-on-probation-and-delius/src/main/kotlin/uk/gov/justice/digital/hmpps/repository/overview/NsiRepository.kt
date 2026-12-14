@@ -15,8 +15,8 @@ interface NsiRepository : JpaRepository<Nsi, Long> {
     @Query(
         """
         select count(n) as total,
-               count(case when n.activeFlag = true then 1L else 0L end) as active,
-               count(case when n.activeFlag = false then 1L else 0L end) as inactive
+               count(case when n.activeFlag = true then 1L else null end) as active,
+               count(case when n.activeFlag = false then 1L else null end) as inactive
         from OverviewNsi n
         where n.personId = :personId
           and n.type.code = :typeCode

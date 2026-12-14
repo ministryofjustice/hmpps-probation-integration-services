@@ -36,8 +36,8 @@ internal class OverviewIntegrationTest @Autowired constructor(private val mockMv
                 jsonPath("$.previousOrders.count") { value(2) }
                 jsonPath("$.previousOrders.breaches") { value(3) }
                 jsonPath("$.compliance.breachStarted") { value("true") }
-                jsonPath("$.compliance.breachesOnCurrentOrderCount") { value(5) }
-                jsonPath("$.compliance.priorBreachesOnCurrentOrderCount") { value(5) }
+                jsonPath("$.compliance.breachesOnCurrentOrderCount") { value(3) }
+                jsonPath("$.compliance.priorBreachesOnCurrentOrderCount") { value(2) }
                 jsonPath("$.activity.nationalStandardAppointmentCount") { value(4) }
                 jsonPath("$.activity.outcomeNotRecordedCount") { value(1) }
                 jsonPath("$.activity.compliedAppointmentsCount") { value(1) }
