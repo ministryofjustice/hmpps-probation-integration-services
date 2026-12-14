@@ -64,7 +64,11 @@ class LicenceConditionIntegrationTest @Autowired constructor(
         assertThat(
             response.licenceConditions,
             hasItems(
-                CvLicenceCondition(LicenceConditionMainCategoryGenerator.CASE_VIEW.description, null, LocalDate.now().minusDays(30))
+                CvLicenceCondition(
+                    LicenceConditionMainCategoryGenerator.CASE_VIEW.description,
+                    null,
+                    LocalDate.now().minusDays(30)
+                )
             )
         )
     }
@@ -81,7 +85,11 @@ class LicenceConditionIntegrationTest @Autowired constructor(
         assertThat(
             conditions,
             hasItems(
-                CvLicenceCondition(LicenceConditionMainCategoryGenerator.CASE_VIEW.description, null, LocalDate.now().minusDays(30))
+                CvLicenceCondition(
+                    LicenceConditionMainCategoryGenerator.CASE_VIEW.description,
+                    null,
+                    LocalDate.now().minusDays(30)
+                )
             )
         )
     }
