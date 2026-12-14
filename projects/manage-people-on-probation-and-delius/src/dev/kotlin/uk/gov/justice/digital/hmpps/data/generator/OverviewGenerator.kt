@@ -31,7 +31,8 @@ object OverviewGenerator {
     val currentOnlyEvent =
         Event(id = id(), eventNumber = "1", person = PersonGenerator.CURRENT_ORDER_ONLY, activeFlag = true)
     val unsentencedEvent = Event(id = id(), eventNumber = "3", person = PersonGenerator.OVERVIEW, activeFlag = true)
-    val deletedEvent = Event(id = id(), eventNumber = "4", person = PersonGenerator.OVERVIEW, activeFlag = false, softDeleted = true)
+    val deletedEvent =
+        Event(id = id(), eventNumber = "4", person = PersonGenerator.OVERVIEW, activeFlag = false, softDeleted = true)
     val disposalType = DisposalType(id(), "TEST", "Community order")
     val disposal = Disposal(
         id(), event, 12, LocalDate.of(2024, 1, 1), LocalDate.of(2025, 1, 1),
