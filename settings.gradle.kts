@@ -102,7 +102,7 @@ dependencyResolutionManagement {
                 "opentelemetry-annotations",
                 "io.opentelemetry.instrumentation:opentelemetry-instrumentation-annotations:2.34.0"
             )
-            library("sentry", "io.sentry:sentry-spring-boot-4:8.67.0")
+            library("sentry", "io.sentry:sentry-spring-boot-4:8.68.0")
             library("springdoc", "org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.1")
             library("wiremock", "org.wiremock:wiremock-standalone:3.13.2")
 
@@ -114,7 +114,7 @@ dependencyResolutionManagement {
 }
 
 plugins {
-    id("com.gradle.develocity") version "4.6.1"
+    id("com.gradle.develocity") version "4.6.2"
     id("com.github.burrunan.s3-build-cache") version "1.9.12"
 }
 
