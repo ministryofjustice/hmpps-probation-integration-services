@@ -4,11 +4,14 @@ import jakarta.persistence.Column
 import jakarta.persistence.Convert
 import jakarta.persistence.Entity
 import jakarta.persistence.Id
+import jakarta.persistence.JoinColumn
+import jakarta.persistence.ManyToOne
 import jakarta.persistence.OneToMany
 import jakarta.persistence.OneToOne
 import jakarta.persistence.Table
 import org.hibernate.annotations.SQLRestriction
 import org.hibernate.type.NumericBooleanConverter
+import uk.gov.justice.digital.hmpps.entity.shared.Person.Person
 
 @Entity(name = "OverviewEvent")
 @Table(name = "event")
@@ -20,14 +23,18 @@ class Event(
 
     val eventNumber: String,
 
-    @Column(name = "offender_id")
-    val personId: Long,
+    @ManyToOne
+    @JoinColumn(name = "offender_id")
+    val person: Person,
 
     @OneToOne(mappedBy = "event")
     val disposal: Disposal? = null,
 
     @OneToOne(mappedBy = "event")
     val mainOffence: MainOffence? = null,
+
+    @OneToMany(mappedBy = "event")
+    val additionalOffences: List<AdditionalOffence> = emptyList(),
 
     @Column(columnDefinition = "number")
     @Convert(converter = NumericBooleanConverter::class)

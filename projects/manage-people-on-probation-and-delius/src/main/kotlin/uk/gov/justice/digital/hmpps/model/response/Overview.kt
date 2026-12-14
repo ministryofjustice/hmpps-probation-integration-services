@@ -56,3 +56,9 @@ data class OverviewMappa(
     val category: String?,
     val lastUpdated: LocalDate?,
 )
+
+data class BreachCounts(
+    val total: Long,
+    val active: Long,
+    val inactive: Long,
+)

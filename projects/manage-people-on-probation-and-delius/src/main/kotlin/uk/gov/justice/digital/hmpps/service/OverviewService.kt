@@ -15,7 +15,6 @@ import uk.gov.justice.digital.hmpps.model.response.OverviewNextAppointment
 import uk.gov.justice.digital.hmpps.model.response.OverviewOrder
 import uk.gov.justice.digital.hmpps.model.response.OverviewPreviousOrders
 import uk.gov.justice.digital.hmpps.model.response.OverviewSentence
-import uk.gov.justice.digital.hmpps.repository.overview.AdditionalOffenceRepository
 import uk.gov.justice.digital.hmpps.repository.overview.EventRepository
 import uk.gov.justice.digital.hmpps.repository.overview.NsiRepository
 import uk.gov.justice.digital.hmpps.repository.overview.OverviewContactRepository
@@ -27,7 +26,6 @@ import uk.gov.justice.digital.hmpps.repository.shared.PersonRepository
 class OverviewService(
     private val personRepository: PersonRepository,
     private val eventRepository: EventRepository,
-    private val additionalOffenceRepository: AdditionalOffenceRepository,
     private val requirementRepository: RequirementRepository,
     private val contactRepository: OverviewContactRepository,
     private val nsiRepository: NsiRepository,
@@ -39,7 +37,7 @@ class OverviewService(
         val eventIds = events.map { it.id }
         val disposalIds = events.mapNotNull { it.disposal?.id }
         val offencesByEvent = if (eventIds.isEmpty()) emptyMap() else
-            additionalOffenceRepository.findByEvent_IdIn(eventIds).groupBy { it.event.id }
+            events.flatMap { it.additionalOffences }.groupBy { it.event.id }
         val rarRequirementsByDisposal = if (disposalIds.isEmpty()) emptyMap() else
             requirementRepository.findByDisposal_IdInAndMainCategoryType_Code(disposalIds, "F")
                 .groupBy { it.disposal.id }
@@ -49,7 +47,7 @@ class OverviewService(
         val previousOrderIds = events.filter { !it.activeFlag || it.disposal?.activeFlag == false }.map { it.id }
         val breachCounts = nsiRepository.getBreachCountsByPersonId(person.id)
         val previousOrderBreaches = if (previousOrderIds.isEmpty()) 0L else
-            nsiRepository.countByPersonIdAndTypeCodeAndEventIdInAndSoftDeletedFalse(
+            nsiRepository.countByPersonIdAndTypeCodeAndEventIdIn(
                 person.id, "BRE", previousOrderIds
             )
         val registrations = registrationRepository.findByPersonId(person.id)
@@ -77,7 +75,7 @@ class OverviewService(
         )
     }
 
-    fun Event.toOverviewSentence(additionalOffences: List<AdditionalOffence>?, rarDescription: String?) =
+    private fun Event.toOverviewSentence(additionalOffences: List<AdditionalOffence>?, rarDescription: String?) =
         OverviewSentence(
             eventNumber = this.eventNumber,
             order = this.disposal?.toOverViewOrder(),
@@ -86,19 +84,19 @@ class OverviewService(
             rarDescription = rarDescription
         )
 
-    fun Contact.toOverviewNextAppointment() = OverviewNextAppointment(
+    private fun Contact.toOverviewNextAppointment() = OverviewNextAppointment(
         date = contactDate,
         description = description ?: contactType.description,
     )
 
-    fun Disposal.toOverViewOrder() = OverviewOrder(
+    private fun Disposal.toOverViewOrder() = OverviewOrder(
         description = this.disposalType.description,
         startDate = this.disposalDate,
         endDate = this.enteredNotionalEndDate ?: this.notionalEndDate,
         length = this.length?.toString()
     )
 
-    fun getActivity(personId: Long): OverviewActivity {
+    private fun getActivity(personId: Long): OverviewActivity {
         val previousAppointments = contactRepository.findPreviousAppointments(personId)
 
         return OverviewActivity(
@@ -110,7 +108,7 @@ class OverviewService(
         )
     }
 
-    fun getMappa(registrations: List<Registration>): OverviewMappa {
+    private fun getMappa(registrations: List<Registration>): OverviewMappa {
         //get the most recent MAPPA registration and return the level, category and last updated date
         val currentMappa = registrations
             .filter { it.type.code == "MAPP" }

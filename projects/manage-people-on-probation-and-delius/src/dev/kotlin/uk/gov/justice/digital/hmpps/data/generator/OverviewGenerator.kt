@@ -25,13 +25,13 @@ import java.time.ZonedDateTime
 object OverviewGenerator {
     private val personId = PersonGenerator.OVERVIEW.id
     val today: LocalDate = LocalDate.now()
-    val event = Event(id = id(), eventNumber = "1", personId = personId, activeFlag = true)
-    val previousEvent = Event(id = id(), eventNumber = "2", personId = personId, activeFlag = false)
-    val endedDisposalEvent = Event(id = id(), eventNumber = "5", personId = personId, activeFlag = true)
+    val event = Event(id = id(), eventNumber = "1", person = PersonGenerator.OVERVIEW, activeFlag = true)
+    val previousEvent = Event(id = id(), eventNumber = "2", person = PersonGenerator.OVERVIEW, activeFlag = false)
+    val endedDisposalEvent = Event(id = id(), eventNumber = "5", person = PersonGenerator.OVERVIEW, activeFlag = true)
     val currentOnlyEvent =
-        Event(id = id(), eventNumber = "1", personId = PersonGenerator.CURRENT_ORDER_ONLY.id, activeFlag = true)
-    val unsentencedEvent = Event(id = id(), eventNumber = "3", personId = personId, activeFlag = true)
-    val deletedEvent = Event(id = id(), eventNumber = "4", personId = personId, activeFlag = false, softDeleted = true)
+        Event(id = id(), eventNumber = "1", person = PersonGenerator.CURRENT_ORDER_ONLY, activeFlag = true)
+    val unsentencedEvent = Event(id = id(), eventNumber = "3", person = PersonGenerator.OVERVIEW, activeFlag = true)
+    val deletedEvent = Event(id = id(), eventNumber = "4", person = PersonGenerator.OVERVIEW, activeFlag = false, softDeleted = true)
     val disposalType = DisposalType(id(), "TEST", "Community order")
     val disposal = Disposal(
         id(), event, 12, LocalDate.of(2024, 1, 1), LocalDate.of(2025, 1, 1),

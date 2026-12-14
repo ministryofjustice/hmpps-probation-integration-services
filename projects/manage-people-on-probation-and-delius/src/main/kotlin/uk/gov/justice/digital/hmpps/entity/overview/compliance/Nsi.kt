@@ -8,10 +8,12 @@ import jakarta.persistence.JoinColumn
 import jakarta.persistence.ManyToOne
 import jakarta.persistence.Table
 import org.hibernate.annotations.Immutable
+import org.hibernate.annotations.SQLRestriction
 import org.hibernate.type.NumericBooleanConverter
 
 @Entity(name = "OverviewNsi")
 @Table(name = "nsi")
+@SQLRestriction("soft_deleted = 0")
 class Nsi(
     @Id
     @Column(name = "nsi_id")

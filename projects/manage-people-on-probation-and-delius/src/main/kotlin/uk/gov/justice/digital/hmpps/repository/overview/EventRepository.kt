@@ -8,8 +8,11 @@ interface EventRepository : JpaRepository<Event, Long> {
     @EntityGraph(
         attributePaths = ["disposal",
             "disposal.disposalType",
+            "person",
             "mainOffence",
-            "mainOffence.offence"]
+            "mainOffence.offence",
+            "additionalOffences",
+            "additionalOffences.offence"],
     )
     fun findByPersonId(personId: Long): List<Event>
 }
