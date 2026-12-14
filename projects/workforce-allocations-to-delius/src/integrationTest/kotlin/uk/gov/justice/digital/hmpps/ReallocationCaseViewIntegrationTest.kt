@@ -6,15 +6,11 @@ import org.hamcrest.Matchers.hasItems
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
 import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.get
-import uk.gov.justice.digital.hmpps.api.model.CvOffence
-import uk.gov.justice.digital.hmpps.api.model.CvRequirement
-import uk.gov.justice.digital.hmpps.api.model.CvSentence
-import uk.gov.justice.digital.hmpps.api.model.CvLicenceCondition
-import uk.gov.justice.digital.hmpps.api.model.ReallocationCaseView
+import uk.gov.justice.digital.hmpps.api.model.*
 import uk.gov.justice.digital.hmpps.data.generator.AddressGenerator
 import uk.gov.justice.digital.hmpps.data.generator.LicenceConditionMainCategoryGenerator
 import uk.gov.justice.digital.hmpps.data.generator.PersonGenerator
@@ -90,7 +86,8 @@ class ReallocationCaseViewIntegrationTest @Autowired constructor(
                 hasItems(
                     CvLicenceCondition(
                         LicenceConditionMainCategoryGenerator.CASE_VIEW.description,
-                        ReferenceDataGenerator.LICENCE_CONDITION_SUB_CATEGORY.description
+                        ReferenceDataGenerator.LICENCE_CONDITION_SUB_CATEGORY.description,
+                        LocalDate.now().minusDays(30)
                     )
                 )
             )

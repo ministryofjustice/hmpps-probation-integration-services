@@ -6,26 +6,21 @@ import org.hamcrest.Matchers.hasItems
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
 import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.get
 import uk.gov.justice.digital.hmpps.api.model.CaseView
 import uk.gov.justice.digital.hmpps.api.model.CvLicenceCondition
 import uk.gov.justice.digital.hmpps.api.model.ReallocationCaseView
-import uk.gov.justice.digital.hmpps.data.generator.LicenceConditionGenerator
-import uk.gov.justice.digital.hmpps.data.generator.LicenceConditionManagerGenerator
-import uk.gov.justice.digital.hmpps.data.generator.LicenceConditionMainCategoryGenerator
-import uk.gov.justice.digital.hmpps.data.generator.LicenceConditionTransferGenerator
-import uk.gov.justice.digital.hmpps.data.generator.ManagerGenerator
-import uk.gov.justice.digital.hmpps.data.generator.PersonGenerator
-import uk.gov.justice.digital.hmpps.data.generator.ReferenceDataGenerator
+import uk.gov.justice.digital.hmpps.data.generator.*
 import uk.gov.justice.digital.hmpps.integrations.delius.event.licencecondition.LicenceConditionManagerRepository
 import uk.gov.justice.digital.hmpps.integrations.delius.event.licencecondition.LicenceConditionRepository
 import uk.gov.justice.digital.hmpps.integrations.delius.event.licencecondition.LicenceConditionTransferRepository
 import uk.gov.justice.digital.hmpps.test.MockMvcExtensions.contentAsJson
 import uk.gov.justice.digital.hmpps.test.MockMvcExtensions.withToken
+import java.time.LocalDate
 import java.time.ZonedDateTime
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -50,7 +45,8 @@ class LicenceConditionIntegrationTest @Autowired constructor(
             hasItems(
                 CvLicenceCondition(
                     LicenceConditionMainCategoryGenerator.CASE_VIEW.description,
-                    ReferenceDataGenerator.LICENCE_CONDITION_SUB_CATEGORY.description
+                    ReferenceDataGenerator.LICENCE_CONDITION_SUB_CATEGORY.description,
+                    LocalDate.now().minusDays(30)
                 )
             )
         )
@@ -68,7 +64,11 @@ class LicenceConditionIntegrationTest @Autowired constructor(
         assertThat(
             response.licenceConditions,
             hasItems(
-                CvLicenceCondition(LicenceConditionMainCategoryGenerator.CASE_VIEW.description, null)
+                CvLicenceCondition(
+                    LicenceConditionMainCategoryGenerator.CASE_VIEW.description,
+                    null,
+                    LocalDate.now().minusDays(30)
+                )
             )
         )
     }
@@ -85,7 +85,11 @@ class LicenceConditionIntegrationTest @Autowired constructor(
         assertThat(
             conditions,
             hasItems(
-                CvLicenceCondition(LicenceConditionMainCategoryGenerator.CASE_VIEW.description, null)
+                CvLicenceCondition(
+                    LicenceConditionMainCategoryGenerator.CASE_VIEW.description,
+                    null,
+                    LocalDate.now().minusDays(30)
+                )
             )
         )
     }

@@ -60,6 +60,7 @@ object LicenceConditionGenerator {
         disposal,
         LicenceConditionMainCategoryGenerator.CASE_VIEW,
         subCategory,
+        LocalDate.now().minusDays(30),
         null,
         listOf(),
         active
