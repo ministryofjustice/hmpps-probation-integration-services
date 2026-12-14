@@ -14,7 +14,7 @@ interface OverviewContactRepository : JpaRepository<Contact, Long> {
           and c.contactType.attendanceContact = true
           and c.contactOutcome is null
           and (
-              c.contactDate > current_date 
+              trunc(c.contactDate, day) > trunc(current_date, day)
               or (
                   c.contactDate = current_date 
                   and function('to_char', c.contactStartTime, 'HH24:MI:SS') > function('to_char', current_time, 'HH24:MI:SS')
@@ -35,7 +35,7 @@ interface OverviewContactRepository : JpaRepository<Contact, Long> {
         where c.personId = :personId
         and c.contactType.attendanceContact = true
         and (
-              c.contactDate < current_date 
+              trunc(c.contactDate, day) < trunc(current_date, day)
               or (
                   c.contactDate = current_date 
                   and function('to_char', c.contactStartTime, 'HH24:MI:SS') < function('to_char', current_time, 'HH24:MI:SS')

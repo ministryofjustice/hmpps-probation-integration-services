@@ -46,8 +46,12 @@ class OverviewService(
         val nextUpcomingAppointment = contactRepository.findUpcomingAppointments(
             personId = person.id
         ).firstOrNull()
-        val previousOrdersCount = events.filter { !it.activeFlag && it.disposal?.activeFlag == false }.size
+        val previousOrderIds = events.filter { !it.activeFlag || it.disposal?.activeFlag == false }.map { it.id }
         val breachCounts = nsiRepository.getBreachCountsByPersonId(person.id)
+        val previousOrderBreaches = if (previousOrderIds.isEmpty()) 0L else
+            nsiRepository.countByPersonIdAndTypeCodeAndEventIdInAndSoftDeletedFalse(
+                person.id, "BRE", previousOrderIds
+            )
         val registrations = registrationRepository.findByPersonId(person.id)
 
         return Overview(
@@ -59,8 +63,8 @@ class OverviewService(
             },
             nextAppointment = nextUpcomingAppointment?.toOverviewNextAppointment(),
             previousOrders = OverviewPreviousOrders(
-                count = previousOrdersCount,
-                breaches = breachCounts.total.toInt()
+                count = previousOrderIds.size,
+                breaches = previousOrderBreaches.toInt()
             ),
             compliance = OverviewCompliance(
                 breachStarted = (breachCounts.active.toInt() > 0).toString(),
@@ -84,25 +88,25 @@ class OverviewService(
 
     fun Contact.toOverviewNextAppointment() = OverviewNextAppointment(
         date = contactDate,
-        description = description,
+        description = description ?: contactType.description,
     )
 
     fun Disposal.toOverViewOrder() = OverviewOrder(
         description = this.disposalType.description,
         startDate = this.disposalDate,
         endDate = this.enteredNotionalEndDate ?: this.notionalEndDate,
-        length = this.length.toString()
+        length = this.length?.toString()
     )
 
     fun getActivity(personId: Long): OverviewActivity {
         val previousAppointments = contactRepository.findPreviousAppointments(personId)
 
         return OverviewActivity(
-            nationalStandardAppointmentCount = previousAppointments.size,
-            outcomeNotRecordedCount = previousAppointments.count { it.contactOutcome == null },
+            nationalStandardAppointmentCount = previousAppointments.count { it.contactType.nationalStandardsContact },
+            outcomeNotRecordedCount = previousAppointments.count { it.contactType.contactOutcomeFlag && it.contactOutcome == null },
             compliedAppointmentsCount = previousAppointments.count { it.complied == true },
             acceptableAbsenceCount = previousAppointments.count { it.contactOutcome?.outcomeAttendance == false && it.contactOutcome.outcomeCompliantAcceptable == true },
-            rescheduledCount = previousAppointments.count { it.contactOutcome?.code == "RSSR" }
+            rescheduledCount = previousAppointments.count { it.contactOutcome?.code in setOf("RSSR", "RSSL", "RSOF") }
         )
     }
 
@@ -110,26 +114,39 @@ class OverviewService(
         //get the most recent MAPPA registration and return the level, category and last updated date
         val currentMappa = registrations
             .filter { it.type.code == "MAPP" }
-            .maxByOrNull() { it.lastUpdated }
-        if (currentMappa != null) {
-            val level = when (currentMappa.category?.code) {
-                "M1" -> "1"
-                "M2" -> "2"
-                "M3" -> "3"
-                "M4" -> "4"
-                else -> null
-            }
-            return OverviewMappa(
-                level = level,
-                category = currentMappa.category?.code,
-                lastUpdated = currentMappa.lastUpdated.toLocalDate()
-            )
-        } else {
-            return OverviewMappa(
-                level = null,
-                category = null,
-                lastUpdated = null
-            )
-        }
+            .maxByOrNull { it.lastUpdated }
+        return OverviewMappa(
+            level = MappaLevel.toCommunityLevel(currentMappa?.level?.code ?: "M0"),
+            category = MappaCategory.toCommunityCategory(currentMappa?.category?.code ?: "X9"),
+            lastUpdated = currentMappa?.lastUpdated?.toLocalDate()
+        )
     }
+
+        enum class MappaLevel(val communityValue: String, val deliusValue: String) {
+            NOMINAL("0", "M0"),
+            ONE("1", "M1"),
+            TWO("2", "M2"),
+            THREE("3", "M3");
+
+            companion object {
+                fun toCommunityLevel(deliusLevel: String): String {
+                    return entries.firstOrNull { level: MappaLevel -> level.deliusValue == deliusLevel }?.communityValue
+                        ?: NOMINAL.communityValue
+                }
+            }
+        }
+        enum class MappaCategory(val communityValue: String, val deliusValue: String) {
+            NOMINAL("0", "X9"),
+            ONE("1", "M1"),
+            TWO("2", "M2"),
+            THREE("3", "M3"),
+            FOUR("4", "M4");
+
+            companion object {
+                fun toCommunityCategory(deliusCategory: String): String {
+                    return entries.firstOrNull { category: MappaCategory -> category.deliusValue == deliusCategory }?.communityValue
+                        ?: NOMINAL.communityValue
+                }
+            }
+        }
 }

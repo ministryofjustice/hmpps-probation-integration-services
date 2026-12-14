@@ -42,10 +42,5 @@ class Offence(
     @Column(name = "main_category_code")
     val code: String,
 
-    @Column(name = "main_category_description")
     val description: String,
-
-    val subCategoryCode: String,
-
-    val subCategoryDescription: String,
 )

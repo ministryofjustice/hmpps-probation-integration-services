@@ -8,4 +8,5 @@ object PersonGenerator {
     val PERSON_2 = Person(id(), "X000002", "Test", null, null, "Test")
     val OVERVIEW = Person(id(), "X000003", "Overview", null, null, "Example")
     val EMPTY_OVERVIEW = Person(id(), "X000004", "Empty", null, null, "Example")
+    val CURRENT_ORDER_ONLY = Person(id(), "X000005", "Current", null, null, "Example")
 }

@@ -17,7 +17,7 @@ import java.time.ZonedDateTime
 
 @Entity(name = "OverviewRegistration")
 @Table(name = "registration")
-@SQLRestriction("soft_deleted = 0")
+@SQLRestriction("soft_deleted = 0 and deregistered = 0")
 class Registration(
     @Id
     @Column(name = "registration_id")
@@ -34,6 +34,10 @@ class Registration(
     @Column(name = "deregistered", columnDefinition = "number")
     @Convert(converter = NumericBooleanConverter::class)
     val deRegistered: Boolean,
+
+    @ManyToOne
+    @JoinColumn(name = "register_level_id")
+    val level: ReferenceData,
 
     @ManyToOne
     @JoinColumn(name = "register_category_id")

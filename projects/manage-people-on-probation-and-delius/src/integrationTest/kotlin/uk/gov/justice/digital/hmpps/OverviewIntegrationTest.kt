@@ -24,7 +24,7 @@ internal class OverviewIntegrationTest @Autowired constructor(private val mockMv
         mockMvc.get("/overview/${PersonGenerator.OVERVIEW.crn}") { withToken() }
             .andExpect {
                 status { isOk() }
-                jsonPath("$.sentences.length()") { value(3) }
+                jsonPath("$.sentences.length()") { value(4) }
                 jsonPath("$.sentences[?(@.eventNumber == '1')].order.description") { value("Community order") }
                 jsonPath("$.sentences[?(@.eventNumber == '1')].mainOffenceDescription") { value("Main offence") }
                 jsonPath("$.sentences[?(@.eventNumber == '1')].additionalOffences[0]") { value("Additional offence") }
@@ -33,11 +33,11 @@ internal class OverviewIntegrationTest @Autowired constructor(private val mockMv
                 jsonPath("$.sentences[?(@.eventNumber == '3')].order") { isEmpty() }
                 jsonPath("$.nextAppointment.description") { value("Next appointment") }
                 jsonPath("$.nextAppointment.date") { value(OverviewGenerator.upcoming.contactDate.toString()) }
-                jsonPath("$.previousOrders.count") { value(1) }
-                jsonPath("$.previousOrders.breaches") { value(2) }
+                jsonPath("$.previousOrders.count") { value(2) }
+                jsonPath("$.previousOrders.breaches") { value(3) }
                 jsonPath("$.compliance.breachStarted") { value("true") }
-                jsonPath("$.compliance.breachesOnCurrentOrderCount") { value(1) }
-                jsonPath("$.compliance.priorBreachesOnCurrentOrderCount") { value(1) }
+                jsonPath("$.compliance.breachesOnCurrentOrderCount") { value(3) }
+                jsonPath("$.compliance.priorBreachesOnCurrentOrderCount") { value(2) }
                 jsonPath("$.activity.nationalStandardAppointmentCount") { value(4) }
                 jsonPath("$.activity.outcomeNotRecordedCount") { value(1) }
                 jsonPath("$.activity.compliedAppointmentsCount") { value(1) }
@@ -45,8 +45,19 @@ internal class OverviewIntegrationTest @Autowired constructor(private val mockMv
                 jsonPath("$.activity.rescheduledCount") { value(1) }
                 jsonPath("$.registrations.length()") { value(3) }
                 jsonPath("$.mappa.level") { value("2") }
-                jsonPath("$.mappa.category") { value("M2") }
+                jsonPath("$.mappa.category") { value("2") }
                 jsonPath("$.mappa.lastUpdated") { value("2025-01-01") }
+            }
+    }
+
+    @Test
+    fun `breaches on a current order are not counted against previous orders`() {
+        mockMvc.get("/overview/${PersonGenerator.CURRENT_ORDER_ONLY.crn}") { withToken() }
+            .andExpect {
+                status { isOk() }
+                jsonPath("$.previousOrders.count") { value(0) }
+                jsonPath("$.previousOrders.breaches") { value(0) }
+                jsonPath("$.compliance.breachesOnCurrentOrderCount") { value(1) }
             }
     }
 
@@ -64,7 +75,9 @@ internal class OverviewIntegrationTest @Autowired constructor(private val mockMv
                 jsonPath("$.compliance.priorBreachesOnCurrentOrderCount") { value(0) }
                 jsonPath("$.activity.nationalStandardAppointmentCount") { value(0) }
                 jsonPath("$.registrations.length()") { value(0) }
-                jsonPath("$.mappa.level") { doesNotExist() }
+                jsonPath("$.mappa.level") { value("0") }
+                jsonPath("$.mappa.category") { value("0") }
+                jsonPath("$.mappa.lastUpdated") { doesNotExist() }
             }
     }
 

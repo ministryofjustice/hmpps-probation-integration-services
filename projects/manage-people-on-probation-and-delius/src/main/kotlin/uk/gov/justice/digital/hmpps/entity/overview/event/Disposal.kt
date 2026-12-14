@@ -25,7 +25,7 @@ class Disposal(
     @JoinColumn(name = "event_id")
     val event: Event,
 
-    val length: Int,
+    val length: Long?,
 
     val disposalDate: LocalDate,
 

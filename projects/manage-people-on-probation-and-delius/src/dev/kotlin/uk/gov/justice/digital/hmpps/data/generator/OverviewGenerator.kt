@@ -27,6 +27,8 @@ object OverviewGenerator {
     val today: LocalDate = LocalDate.now()
     val event = Event(id = id(), eventNumber = "1", personId = personId, activeFlag = true)
     val previousEvent = Event(id = id(), eventNumber = "2", personId = personId, activeFlag = false)
+    val endedDisposalEvent = Event(id = id(), eventNumber = "5", personId = personId, activeFlag = true)
+    val currentOnlyEvent = Event(id = id(), eventNumber = "1", personId = PersonGenerator.CURRENT_ORDER_ONLY.id, activeFlag = true)
     val unsentencedEvent = Event(id = id(), eventNumber = "3", personId = personId, activeFlag = true)
     val deletedEvent = Event(id = id(), eventNumber = "4", personId = personId, activeFlag = false, softDeleted = true)
     val disposalType = DisposalType(id(), "TEST", "Community order")
@@ -38,8 +40,16 @@ object OverviewGenerator {
         id(), previousEvent, 6, LocalDate.of(2022, 1, 1), LocalDate.of(2023, 1, 1),
         null, false, disposalType
     )
-    val mainType = Offence(id(), "M", "Main offence", "M1", "Main offence subtype")
-    val additionalType = Offence(id(), "A", "Additional offence", "A1", "Additional offence subtype")
+    val endedDisposal = Disposal(
+        id(), endedDisposalEvent, 6, LocalDate.of(2022, 1, 1), LocalDate.of(2023, 1, 1),
+        null, false, disposalType
+    )
+    val currentOnlyDisposal = Disposal(
+        id(), currentOnlyEvent, 12, LocalDate.of(2024, 1, 1), LocalDate.of(2025, 1, 1),
+        null, true, disposalType
+    )
+    val mainType = Offence(id(), "M", "Main offence")
+    val additionalType = Offence(id(), "A", "Additional offence")
     val mainOffence = MainOffence(id(), event, mainType)
     val previousMainOffence = MainOffence(id(), previousEvent, mainType)
     val additionalOffence = AdditionalOffence(id(), event, offence = additionalType)
@@ -51,10 +61,33 @@ object OverviewGenerator {
     val activeBreach = Nsi(id(), activeFlag = true, type = breachType, personId = personId, eventId = event.id)
     val inactiveBreach =
         Nsi(id(), activeFlag = false, type = breachType, personId = personId, eventId = previousEvent.id)
+    val activePreviousBreach =
+        Nsi(id(), activeFlag = true, type = breachType, personId = personId, eventId = endedDisposalEvent.id)
+    val anotherPreviousBreach =
+        Nsi(id(), activeFlag = true, type = breachType, personId = personId, eventId = previousEvent.id)
+    val inactiveCurrentBreach =
+        Nsi(id(), activeFlag = false, type = breachType, personId = personId, eventId = event.id)
+    val deletedPreviousBreach =
+        Nsi(id(), softDeleted = true, activeFlag = true, type = breachType, personId = personId, eventId = previousEvent.id)
+    val otherPreviousNsi = Nsi(id(), activeFlag = true, type = otherNsiType, personId = personId, eventId = previousEvent.id)
+    val currentOnlyBreach =
+        Nsi(id(), activeFlag = true, type = breachType, personId = PersonGenerator.CURRENT_ORDER_ONLY.id, eventId = currentOnlyEvent.id)
     val otherNsi = Nsi(id(), activeFlag = true, type = otherNsiType, personId = personId, eventId = event.id)
 
-    val attendanceType = ContactType(id(), "OV", "Overview appointment", true)
-    val otherContactType = ContactType(id(), "OVOTHER", "Other contact", false)
+    val attendanceType = ContactType(
+        id = id(),
+        code = "OV",
+        description = "Overview appointment",
+        nationalStandardsContact = true,
+        contactOutcomeFlag = true,
+        attendanceContact = true,
+    )
+    val otherContactType = ContactType(
+        id = id(),
+        code = "OVOTHER",
+        description = "Other contact",
+        attendanceContact = false,
+    )
     val compliedOutcome =
         ContactOutcome(id(), outcomeCompliantAcceptable = true, outcomeAttendance = true, code = "ATTC")
     val absenceOutcome =
@@ -89,11 +122,30 @@ object OverviewGenerator {
     val otherRegisterType = RegisterType("OTHER", "Other registration", id())
     val mappaOne = ReferenceData(id(), "M1", "Level 1")
     val mappaTwo = ReferenceData(id(), "M2", "Level 2")
-    val olderMappa = registration(mappaType, mappaOne, ZonedDateTime.of(2024, 1, 1, 12, 0, 0, 0, ZoneOffset.UTC))
-    val currentMappa = registration(mappaType, mappaTwo, ZonedDateTime.of(2025, 1, 1, 12, 0, 0, 0, ZoneOffset.UTC))
+    val olderMappa = registration(
+        type = mappaType,
+        level = mappaOne,
+        category = mappaOne,
+        updated = ZonedDateTime.of(2024, 1, 1, 12, 0, 0, 0, ZoneOffset.UTC),
+    )
+    val currentMappa = registration(
+        type = mappaType,
+        level = mappaTwo,
+        category = mappaTwo,
+        updated = ZonedDateTime.of(2025, 1, 1, 12, 0, 0, 0, ZoneOffset.UTC),
+    )
     val otherRegistration =
-        registration(otherRegisterType, null, ZonedDateTime.of(2026, 1, 1, 12, 0, 0, 0, ZoneOffset.UTC))
+        registration(
+            type = otherRegisterType,
+            level = mappaOne,
+            category = null,
+            updated = ZonedDateTime.of(2026, 1, 1, 12, 0, 0, 0, ZoneOffset.UTC),
+        )
 
-    private fun registration(type: RegisterType, category: ReferenceData?, updated: ZonedDateTime) =
-        Registration(id(), personId, type, false, category, false, updated)
+    private fun registration(
+        type: RegisterType,
+        level: ReferenceData,
+        category: ReferenceData?,
+        updated: ZonedDateTime,
+    ) = Registration(id(), personId, type, false, level, category, false, updated)
 }

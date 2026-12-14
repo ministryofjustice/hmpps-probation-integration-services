@@ -35,7 +35,7 @@ class Contact(
     @Convert(converter = YesNoConverter::class)
     var complied: Boolean? = null,
 
-    val description: String,
+    val description: String?,
 
     @ManyToOne
     @JoinColumn(name = "contact_type_id")
@@ -60,6 +60,14 @@ class ContactType(
 
     val description: String,
 
+    @Column(name = "national_standards_contact", columnDefinition = "char(1)")
+    @Convert(converter = YesNoConverter::class)
+    val nationalStandardsContact: Boolean = false,
+
+    @Column(name = "contact_outcome_flag", columnDefinition = "char(1)")
+    @Convert(converter = YesNoConverter::class)
+    val contactOutcomeFlag: Boolean = false,
+
     @Column(name = "attendance_contact", columnDefinition = "char(1)")
     @Convert(converter = YesNoConverter::class)
     val attendanceContact: Boolean = false,
@@ -74,11 +82,11 @@ class ContactOutcome(
 
     @Column(name = "outcome_compliant_acceptable", columnDefinition = "char(1)")
     @Convert(converter = YesNoConverter::class)
-    val outcomeCompliantAcceptable: Boolean = false,
+    val outcomeCompliantAcceptable: Boolean? = null,
 
     @Column(name = "outcome_attendance", columnDefinition = "char(1)")
     @Convert(converter = YesNoConverter::class)
-    val outcomeAttendance: Boolean = false,
+    val outcomeAttendance: Boolean? = null,
 
     val code: String,
 )
