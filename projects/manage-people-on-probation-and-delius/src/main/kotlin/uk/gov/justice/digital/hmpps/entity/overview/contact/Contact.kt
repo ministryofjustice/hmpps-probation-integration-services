@@ -7,6 +7,7 @@ import jakarta.persistence.Id
 import jakarta.persistence.JoinColumn
 import jakarta.persistence.ManyToOne
 import jakarta.persistence.Table
+import org.hibernate.annotations.Immutable
 import org.hibernate.annotations.SQLRestriction
 import org.hibernate.type.NumericBooleanConverter
 import org.hibernate.type.YesNoConverter
@@ -16,6 +17,7 @@ import java.time.LocalTime
 @Entity(name = "OverviewContact")
 @Table(name = "contact")
 @SQLRestriction("soft_deleted = 0")
+@Immutable
 class Contact(
     @Id
     @Column(name = "contact_id")
@@ -51,6 +53,7 @@ class Contact(
 
 @Entity(name = "OverviewContactType")
 @Table(name = "r_contact_type")
+@Immutable
 class ContactType(
     @Id
     @Column(name = "contact_type_id")
@@ -75,6 +78,7 @@ class ContactType(
 
 @Entity(name = "OverviewContactOutcomeType")
 @Table(name = "r_contact_outcome_type")
+@Immutable
 class ContactOutcome(
     @Id
     @Column(name = "contact_outcome_type_id")

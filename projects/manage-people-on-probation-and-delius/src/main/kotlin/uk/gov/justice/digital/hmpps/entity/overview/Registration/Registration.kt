@@ -18,6 +18,7 @@ import java.time.ZonedDateTime
 @Entity(name = "OverviewRegistration")
 @Table(name = "registration")
 @SQLRestriction("soft_deleted = 0 and deregistered = 0")
+@Immutable
 class Registration(
     @Id
     @Column(name = "registration_id")
@@ -52,8 +53,8 @@ class Registration(
 )
 
 @Entity
-@Immutable
 @Table(name = "r_register_type")
+@Immutable
 class RegisterType(
     val code: String,
 

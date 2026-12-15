@@ -4,9 +4,11 @@ import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.Id
 import jakarta.persistence.Table
+import org.hibernate.annotations.Immutable
 
 @Entity(name = "OverviewReferenceData")
 @Table(name = "r_standard_reference_list")
+@Immutable
 class ReferenceData(
     @Id
     @Column(name = "standard_reference_list_id")

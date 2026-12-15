@@ -9,6 +9,7 @@ import jakarta.persistence.ManyToOne
 import jakarta.persistence.OneToMany
 import jakarta.persistence.OneToOne
 import jakarta.persistence.Table
+import org.hibernate.annotations.Immutable
 import org.hibernate.annotations.SQLRestriction
 import org.hibernate.type.NumericBooleanConverter
 import java.time.LocalDate
@@ -16,6 +17,7 @@ import java.time.LocalDate
 @Entity(name = "OverviewDisposal")
 @Table(name = "disposal")
 @SQLRestriction("soft_deleted = 0")
+@Immutable
 class Disposal(
     @Id
     @Column(name = "disposal_id")
@@ -51,6 +53,7 @@ class Disposal(
 
 @Entity(name = "OverviewDisposalType")
 @Table(name = "r_disposal_type")
+@Immutable
 class DisposalType(
     @Id
     @Column(name = "disposal_type_id")
@@ -61,4 +64,3 @@ class DisposalType(
 
     val description: String,
 )
-

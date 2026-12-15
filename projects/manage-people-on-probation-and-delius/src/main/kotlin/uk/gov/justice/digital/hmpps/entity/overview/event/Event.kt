@@ -9,6 +9,7 @@ import jakarta.persistence.ManyToOne
 import jakarta.persistence.OneToMany
 import jakarta.persistence.OneToOne
 import jakarta.persistence.Table
+import org.hibernate.annotations.Immutable
 import org.hibernate.annotations.SQLRestriction
 import org.hibernate.type.NumericBooleanConverter
 import uk.gov.justice.digital.hmpps.entity.shared.Person.Person
@@ -16,6 +17,7 @@ import uk.gov.justice.digital.hmpps.entity.shared.Person.Person
 @Entity(name = "OverviewEvent")
 @Table(name = "event")
 @SQLRestriction("soft_deleted = 0")
+@Immutable
 class Event(
     @Id
     @Column(name = "event_id")

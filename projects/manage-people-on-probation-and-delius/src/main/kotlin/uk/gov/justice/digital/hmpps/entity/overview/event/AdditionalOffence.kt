@@ -7,12 +7,14 @@ import jakarta.persistence.Id
 import jakarta.persistence.JoinColumn
 import jakarta.persistence.ManyToOne
 import jakarta.persistence.Table
+import org.hibernate.annotations.Immutable
 import org.hibernate.annotations.SQLRestriction
 import org.hibernate.type.NumericBooleanConverter
 
 @Entity(name = "OverviewAdditionalOffence")
 @Table(name = "additional_offence")
 @SQLRestriction("soft_deleted = 0")
+@Immutable
 class AdditionalOffence(
     @Id
     @Column(name = "additional_offence_id")

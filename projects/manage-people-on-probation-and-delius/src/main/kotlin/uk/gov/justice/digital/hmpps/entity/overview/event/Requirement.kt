@@ -8,6 +8,7 @@ import jakarta.persistence.Id
 import jakarta.persistence.JoinColumn
 import jakarta.persistence.ManyToOne
 import jakarta.persistence.Table
+import org.hibernate.annotations.Immutable
 import org.hibernate.annotations.SQLRestriction
 import org.hibernate.type.NumericBooleanConverter
 import uk.gov.justice.digital.hmpps.entity.overview.reference.ReferenceData
@@ -15,6 +16,7 @@ import uk.gov.justice.digital.hmpps.entity.overview.reference.ReferenceData
 @Entity(name = "OverviewRequirement")
 @Table(name = "rqmnt")
 @SQLRestriction("soft_deleted = 0")
+@Immutable
 class Requirement(
     @Id
     @Column(name = "rqmnt_id")
@@ -35,6 +37,7 @@ class Requirement(
 
 @Entity(name = "OverviewRequirementMainCategoryType")
 @Table(name = "r_rqmnt_type_main_category")
+@Immutable
 class RequirementMainCategoryType(
     @Id
     @Column(name = "rqmnt_type_main_category_id")

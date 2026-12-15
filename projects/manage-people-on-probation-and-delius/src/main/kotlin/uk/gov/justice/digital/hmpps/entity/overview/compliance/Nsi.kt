@@ -14,6 +14,7 @@ import org.hibernate.type.NumericBooleanConverter
 @Entity(name = "OverviewNsi")
 @Table(name = "nsi")
 @SQLRestriction("soft_deleted = 0")
+@Immutable
 class Nsi(
     @Id
     @Column(name = "nsi_id")
