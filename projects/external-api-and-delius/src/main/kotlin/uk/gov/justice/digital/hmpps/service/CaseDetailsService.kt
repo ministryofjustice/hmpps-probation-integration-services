@@ -148,6 +148,8 @@ class CaseDetailsService(
 
     private fun List<RegistrationEntity>.toDynamicRiskRegistrationResponse() = this.map {
         DynamicRiskRegistration(
+            level = it.level?.code,
+            levelDescription = it.level?.description,
             code = it.type.code,
             description = it.type.description,
             startDate = it.date,

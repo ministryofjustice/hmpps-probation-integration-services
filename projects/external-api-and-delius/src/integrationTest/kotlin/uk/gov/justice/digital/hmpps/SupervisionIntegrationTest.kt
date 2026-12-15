@@ -44,7 +44,7 @@ internal class SupervisionIntegrationTest : BaseIntegrationTest() {
             it.code == "AV2S" && it.description.isNotEmpty()
         })
         Assertions.assertTrue(response.dynamicRisks.any {
-            it.code == "CSEP" && it.description.isNotEmpty()
+            it.code == "CSEP" && it.description.isNotEmpty() && it.levelDescription == "Test Level"
         })
     }
 
