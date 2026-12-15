@@ -34,7 +34,6 @@ class OverviewService(
         val RESCHEDULED_CODES = setOf("RSSR", "RSSL", "RSOF")
     }
 
-
     fun getOverview(crn: String): Overview? {
         val person = personRepository.findByCrn(crn).orNotFoundBy("CRN", crn)
         val events = eventRepository.findByPerson_Id(person.id)
@@ -42,7 +41,8 @@ class OverviewService(
         val rarRequirementsByDisposal = if (disposalIds.isEmpty()) emptyMap() else
             requirementRepository.findByDisposal_Event_Person_IdAndMainCategoryType_Code(person.id, "F")
                 .groupBy { it.disposal.id }
-        val nextUpcomingAppointment = contactRepository.findUpcomingAppointments(person.id
+        val nextUpcomingAppointment = contactRepository.findUpcomingAppointments(
+            person.id
         ).firstOrNull()
         val previousOrderIds = events.filter { !it.activeFlag || it.disposal?.activeFlag == false }.map { it.id }
         val breachCounts = nsiRepository.getBreachCountsByPersonId(person.id)
