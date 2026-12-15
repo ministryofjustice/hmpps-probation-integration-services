@@ -1,4 +1,4 @@
-package uk.gov.justice.digital.hmpps.entity.overview.reference
+package uk.gov.justice.digital.hmpps.entity.shared.reference
 
 import jakarta.persistence.Column
 import jakarta.persistence.Entity

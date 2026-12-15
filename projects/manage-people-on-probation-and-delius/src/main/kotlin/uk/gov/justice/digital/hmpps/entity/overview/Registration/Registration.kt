@@ -12,7 +12,7 @@ import org.hibernate.annotations.FetchMode
 import org.hibernate.annotations.Immutable
 import org.hibernate.annotations.SQLRestriction
 import org.hibernate.type.NumericBooleanConverter
-import uk.gov.justice.digital.hmpps.entity.overview.reference.ReferenceData
+import uk.gov.justice.digital.hmpps.entity.shared.reference.ReferenceData
 import java.time.ZonedDateTime
 
 @Entity(name = "OverviewRegistration")
@@ -28,7 +28,6 @@ class Registration(
     val personId: Long,
 
     @ManyToOne
-    @Fetch(FetchMode.JOIN)
     @JoinColumn(name = "register_type_id")
     val type: RegisterType,
 
@@ -50,17 +49,4 @@ class Registration(
 
     @Column(name = "last_updated_datetime")
     val lastUpdated: ZonedDateTime,
-)
-
-@Entity
-@Table(name = "r_register_type")
-@Immutable
-class RegisterType(
-    val code: String,
-
-    val description: String,
-
-    @Id
-    @Column(name = "register_type_id")
-    val id: Long,
 )

@@ -10,6 +10,7 @@ import jakarta.persistence.Table
 import org.hibernate.annotations.Immutable
 import org.hibernate.annotations.SQLRestriction
 import org.hibernate.type.NumericBooleanConverter
+import uk.gov.justice.digital.hmpps.entity.overview.event.Event
 
 @Entity(name = "OverviewNsi")
 @Table(name = "nsi")
@@ -35,18 +36,7 @@ class Nsi(
     @Column(name = "offender_id")
     val personId: Long,
 
-    val eventId: Long,
-)
-
-@Immutable
-@Entity
-@Table(name = "r_nsi_type")
-class NsiType(
-    @Id
-    @Column(name = "nsi_type_id")
-    val id: Long = 0,
-
-    val code: String,
-
-    val description: String,
+    @ManyToOne
+    @JoinColumn(name = "event_id")
+    val event: Event,
 )

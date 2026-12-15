@@ -12,6 +12,7 @@ import jakarta.persistence.Table
 import org.hibernate.annotations.Immutable
 import org.hibernate.annotations.SQLRestriction
 import org.hibernate.type.NumericBooleanConverter
+import uk.gov.justice.digital.hmpps.entity.overview.requirement.Requirement
 import java.time.LocalDate
 
 @Entity(name = "OverviewDisposal")
@@ -29,7 +30,7 @@ class Disposal(
 
     val length: Long?,
 
-    val disposalDate: LocalDate,
+    val date: LocalDate,
 
     val notionalEndDate: LocalDate?,
 
@@ -41,7 +42,7 @@ class Disposal(
 
     @ManyToOne
     @JoinColumn(name = "disposal_type_id")
-    val disposalType: DisposalType,
+    val type: DisposalType,
 
     @OneToMany(mappedBy = "disposal")
     val requirements: List<Requirement> = emptyList(),
@@ -49,18 +50,4 @@ class Disposal(
     @Column(name = "soft_deleted", columnDefinition = "number")
     @Convert(converter = NumericBooleanConverter::class)
     val softDeleted: Boolean = false,
-)
-
-@Entity(name = "OverviewDisposalType")
-@Table(name = "r_disposal_type")
-@Immutable
-class DisposalType(
-    @Id
-    @Column(name = "disposal_type_id")
-    val id: Long = 0,
-
-    @Column(name = "disposal_type_code")
-    val code: String,
-
-    val description: String,
 )

@@ -32,7 +32,7 @@ internal class OverviewIntegrationTest @Autowired constructor(private val mockMv
                 jsonPath("$.sentences[?(@.eventNumber == '2')].rarDescription") { isEmpty() }
                 jsonPath("$.sentences[?(@.eventNumber == '3')].order") { isEmpty() }
                 jsonPath("$.nextAppointment.description") { value("Next appointment") }
-                jsonPath("$.nextAppointment.date") { value(OverviewGenerator.upcoming.contactDate.toString()) }
+                jsonPath("$.nextAppointment.date") { value(OverviewGenerator.upcoming.date.toString()) }
                 jsonPath("$.previousOrders.count") { value(2) }
                 jsonPath("$.previousOrders.breaches") { value(3) }
                 jsonPath("$.compliance.breachStarted") { value("true") }

@@ -12,6 +12,8 @@ import jakarta.persistence.Table
 import org.hibernate.annotations.Immutable
 import org.hibernate.annotations.SQLRestriction
 import org.hibernate.type.NumericBooleanConverter
+import uk.gov.justice.digital.hmpps.entity.overview.offence.AdditionalOffence
+import uk.gov.justice.digital.hmpps.entity.overview.offence.MainOffence
 import uk.gov.justice.digital.hmpps.entity.shared.Person.Person
 
 @Entity(name = "OverviewEvent")
@@ -23,7 +25,7 @@ class Event(
     @Column(name = "event_id")
     val id: Long = 0,
 
-    val eventNumber: String,
+    val number: String,
 
     @ManyToOne
     @JoinColumn(name = "offender_id")

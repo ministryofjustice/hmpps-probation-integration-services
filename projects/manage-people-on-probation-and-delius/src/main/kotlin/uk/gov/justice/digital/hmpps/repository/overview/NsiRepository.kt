@@ -6,11 +6,18 @@ import uk.gov.justice.digital.hmpps.entity.overview.compliance.Nsi
 import uk.gov.justice.digital.hmpps.model.response.BreachCounts
 
 interface NsiRepository : JpaRepository<Nsi, Long> {
-    fun countByPersonIdAndTypeCodeAndEventIdIn(
-        personId: Long,
-        typeCode: String,
-        eventIds: Collection<Long>,
-    ): Long
+    @Query("""
+        select count(n)
+        from OverviewNsi n
+        where n.personId = :personId
+          and n.type.code ='BRE'
+          and (
+              n.event.activeFlag = false
+              or n.event.disposal.activeFlag = false
+          )
+    """)
+    fun CountPreviousOrderBreaches(personId: Long): Int
+
 
     @Query(
         """

@@ -6,6 +6,7 @@ import uk.gov.justice.digital.hmpps.data.TestData.Person.PERSON_1
 import uk.gov.justice.digital.hmpps.data.TestData.Person.PERSON_2
 import uk.gov.justice.digital.hmpps.data.TestData.Users.STAFF
 import uk.gov.justice.digital.hmpps.data.generator.IdGenerator.id
+import uk.gov.justice.digital.hmpps.data.generator.OverviewGenerator
 import uk.gov.justice.digital.hmpps.data.generator.PersonGenerator
 import uk.gov.justice.digital.hmpps.entity.caseload.Caseload
 import uk.gov.justice.digital.hmpps.entity.shared.contact.Contact
@@ -159,7 +160,17 @@ object TestData {
             val UPW = RequirementMainCategory(id(), "W")
         }
 
-        val RAR = Requirement(id(), Category.RAR)
-        val UNPAID_WORK = Requirement(id(), Category.UPW)
+        val RAR = Requirement(
+            id = id(),
+            disposalId = OverviewGenerator.disposal.id,
+            personId = PERSON_1.id,
+            mainCategory = Category.RAR,
+        )
+        val UNPAID_WORK = Requirement(
+            id = id(),
+            disposalId = OverviewGenerator.disposal.id,
+            personId = PERSON_1.id,
+            mainCategory = Category.UPW,
+        )
     }
 }

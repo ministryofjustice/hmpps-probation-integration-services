@@ -28,10 +28,10 @@ class Contact(
     val softDeleted: Boolean = false,
 
     @Column(name = "contact_date")
-    val contactDate: LocalDate,
+    val date: LocalDate,
 
     @Column(name = "contact_start_time")
-    val contactStartTime: LocalTime?,
+    val startTime: LocalTime?,
 
     @Column(columnDefinition = "char(1)")
     @Convert(converter = YesNoConverter::class)
@@ -41,56 +41,12 @@ class Contact(
 
     @ManyToOne
     @JoinColumn(name = "contact_type_id")
-    val contactType: ContactType,
+    val type: ContactType,
 
     @ManyToOne
     @JoinColumn(name = "contact_outcome_type_id")
-    val contactOutcome: ContactOutcome? = null,
+    val outcome: ContactOutcome? = null,
 
     @Column(name = "offender_id")
     val personId: Long,
-)
-
-@Entity(name = "OverviewContactType")
-@Table(name = "r_contact_type")
-@Immutable
-class ContactType(
-    @Id
-    @Column(name = "contact_type_id")
-    val id: Long = 0,
-
-    val code: String,
-
-    val description: String,
-
-    @Column(name = "national_standards_contact", columnDefinition = "char(1)")
-    @Convert(converter = YesNoConverter::class)
-    val nationalStandardsContact: Boolean = false,
-
-    @Column(name = "contact_outcome_flag", columnDefinition = "char(1)")
-    @Convert(converter = YesNoConverter::class)
-    val contactOutcomeFlag: Boolean? = null,
-
-    @Column(name = "attendance_contact", columnDefinition = "char(1)")
-    @Convert(converter = YesNoConverter::class)
-    val attendanceContact: Boolean = false,
-)
-
-@Entity(name = "OverviewContactOutcomeType")
-@Table(name = "r_contact_outcome_type")
-@Immutable
-class ContactOutcome(
-    @Id
-    @Column(name = "contact_outcome_type_id")
-    val id: Long = 0,
-
-    @Column(name = "outcome_compliant_acceptable", columnDefinition = "char(1)")
-    @Convert(converter = YesNoConverter::class)
-    val outcomeCompliantAcceptable: Boolean? = null,
-
-    @Column(name = "outcome_attendance", columnDefinition = "char(1)")
-    @Convert(converter = YesNoConverter::class)
-    val outcomeAttendance: Boolean? = null,
-
-    val code: String,
 )

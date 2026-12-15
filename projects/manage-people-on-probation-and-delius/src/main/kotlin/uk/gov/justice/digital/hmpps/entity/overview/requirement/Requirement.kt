@@ -1,4 +1,4 @@
-package uk.gov.justice.digital.hmpps.entity.overview.event
+package uk.gov.justice.digital.hmpps.entity.overview.requirement
 
 import jakarta.persistence.Column
 import jakarta.persistence.Convert
@@ -10,26 +10,27 @@ import jakarta.persistence.Table
 import org.hibernate.annotations.Immutable
 import org.hibernate.annotations.SQLRestriction
 import org.hibernate.type.NumericBooleanConverter
+import uk.gov.justice.digital.hmpps.entity.overview.event.Disposal
 
-@Entity(name = "OverviewAdditionalOffence")
-@Table(name = "additional_offence")
+@Entity(name = "OverviewRequirement")
+@Table(name = "rqmnt")
 @SQLRestriction("soft_deleted = 0")
 @Immutable
-class AdditionalOffence(
+class Requirement(
     @Id
-    @Column(name = "additional_offence_id")
+    @Column(name = "rqmnt_id")
     val id: Long = 0,
-
-    @ManyToOne
-    @JoinColumn(name = "event_id")
-    val event: Event,
 
     @Column(columnDefinition = "number")
     @Convert(converter = NumericBooleanConverter::class)
     val softDeleted: Boolean = false,
 
     @ManyToOne
-    @JoinColumn(name = "offence_id")
-    val offence: Offence,
+    @JoinColumn(name = "disposal_id")
+    val disposal: Disposal,
 
+    @ManyToOne
+    @JoinColumn(name = "rqmnt_type_main_category_id")
+    val mainCategoryType: RequirementMainCategoryType,
 )
+

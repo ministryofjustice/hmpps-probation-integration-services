@@ -11,16 +11,16 @@ interface OverviewContactRepository : JpaRepository<Contact, Long> {
         """
         select c from OverviewContact c
         where c.personId = :personId
-          and c.contactType.attendanceContact = true
-          and c.contactOutcome is null
+          and c.type.attendanceContact = true
+          and c.outcome is null
           and (
-              trunc(c.contactDate, day) > trunc(current_date, day)
+              trunc(c.date, day) > trunc(current_date, day)
               or (
-                  trunc(c.contactDate, day) = trunc(current_date, day) 
-                  and function('to_char', c.contactStartTime, 'HH24:MI:SS') > function('to_char', current_time, 'HH24:MI:SS')
+                  trunc(c.date, day) = trunc(current_date, day) 
+                  and function('to_char', c.startTime, 'HH24:MI:SS') > function('to_char', current_time, 'HH24:MI:SS')
               )
           )
-        order by c.contactDate, c.contactStartTime,
+        order by c.date, c.startTime,
                  c.id
     """
     )
@@ -33,15 +33,15 @@ interface OverviewContactRepository : JpaRepository<Contact, Long> {
         """
         select c from OverviewContact c
         where c.personId = :personId
-        and c.contactType.attendanceContact = true
+        and c.type.attendanceContact = true
         and (
-              trunc(c.contactDate, day) < trunc(current_date, day)
+              trunc(c.date, day) < trunc(current_date, day)
               or (
-                  trunc(c.contactDate, day) = trunc(current_date, day) 
-                  and function('to_char', c.contactStartTime, 'HH24:MI:SS') < function('to_char', current_time, 'HH24:MI:SS')
+                  trunc(c.date, day) = trunc(current_date, day) 
+                  and function('to_char', c.startTime, 'HH24:MI:SS') < function('to_char', current_time, 'HH24:MI:SS')
               )
           )
-        order by c.contactDate, c.contactStartTime,
+        order by c.date, c.startTime,
                  c.id
     """
     )

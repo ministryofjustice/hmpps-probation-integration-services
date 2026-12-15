@@ -3,7 +3,6 @@ package uk.gov.justice.digital.hmpps.service
 import org.springframework.stereotype.Service
 import uk.gov.justice.digital.hmpps.entity.overview.Registration.Registration
 import uk.gov.justice.digital.hmpps.entity.overview.contact.Contact
-import uk.gov.justice.digital.hmpps.entity.overview.event.AdditionalOffence
 import uk.gov.justice.digital.hmpps.entity.overview.event.Disposal
 import uk.gov.justice.digital.hmpps.entity.overview.event.Event
 import uk.gov.justice.digital.hmpps.exception.NotFoundException.Companion.orNotFoundBy
@@ -31,38 +30,36 @@ class OverviewService(
     private val nsiRepository: NsiRepository,
     private val registrationRepository: RegistrationRepository,
 ) {
+    companion object {
+        val RESCHEDULED_CODES = setOf("RSSR", "RSSL", "RSOF")
+    }
+
+
     fun getOverview(crn: String): Overview? {
         val person = personRepository.findByCrn(crn).orNotFoundBy("CRN", crn)
-        val events = eventRepository.findByPersonId(person.id)
-        val eventIds = events.map { it.id }
+        val events = eventRepository.findByPerson_Id(person.id)
         val disposalIds = events.mapNotNull { it.disposal?.id }
-        val offencesByEvent = if (eventIds.isEmpty()) emptyMap() else
-            events.flatMap { it.additionalOffences }.groupBy { it.event.id }
         val rarRequirementsByDisposal = if (disposalIds.isEmpty()) emptyMap() else
-            requirementRepository.findByDisposal_IdInAndMainCategoryType_Code(disposalIds, "F")
+            requirementRepository.findByDisposal_Event_Person_IdAndMainCategoryType_Code(person.id, "F")
                 .groupBy { it.disposal.id }
-        val nextUpcomingAppointment = contactRepository.findUpcomingAppointments(
-            personId = person.id
+        val nextUpcomingAppointment = contactRepository.findUpcomingAppointments(person.id
         ).firstOrNull()
         val previousOrderIds = events.filter { !it.activeFlag || it.disposal?.activeFlag == false }.map { it.id }
         val breachCounts = nsiRepository.getBreachCountsByPersonId(person.id)
-        val previousOrderBreaches = if (previousOrderIds.isEmpty()) 0L else
-            nsiRepository.countByPersonIdAndTypeCodeAndEventIdIn(
-                person.id, "BRE", previousOrderIds
-            )
+        val previousOrderBreaches = nsiRepository.CountPreviousOrderBreaches(person.id)
         val registrations = registrationRepository.findByPersonId(person.id)
 
         return Overview(
             sentences = events.map {
                 it.toOverviewSentence(
-                    offencesByEvent.get(it.id), rarRequirementsByDisposal.get(it.disposal?.id)
+                    rarRequirementsByDisposal.get(it.disposal?.id)
                         ?.firstOrNull()?.mainCategoryType?.description
                 )
             },
             nextAppointment = nextUpcomingAppointment?.toOverviewNextAppointment(),
             previousOrders = OverviewPreviousOrders(
                 count = previousOrderIds.size,
-                breaches = previousOrderBreaches.toInt()
+                breaches = previousOrderBreaches
             ),
             compliance = OverviewCompliance(
                 breachStarted = (breachCounts.active.toInt() > 0).toString(),
@@ -75,36 +72,38 @@ class OverviewService(
         )
     }
 
-    private fun Event.toOverviewSentence(additionalOffences: List<AdditionalOffence>?, rarDescription: String?) =
+    private fun Event.toOverviewSentence(rarDescription: String?) =
         OverviewSentence(
-            eventNumber = this.eventNumber,
+            eventNumber = this.number,
             order = this.disposal?.toOverViewOrder(),
             mainOffenceDescription = this.mainOffence?.offence?.description,
-            additionalOffences = additionalOffences?.map { it.offence.description },
+            additionalOffences = this.additionalOffences.map { it.offence.description },
             rarDescription = rarDescription
         )
 
     private fun Contact.toOverviewNextAppointment() = OverviewNextAppointment(
-        date = contactDate,
-        description = description ?: contactType.description,
+        date = date,
+        description = description ?: type.description,
     )
 
     private fun Disposal.toOverViewOrder() = OverviewOrder(
-        description = this.disposalType.description,
-        startDate = this.disposalDate,
+        description = this.type.description,
+        startDate = this.date,
         endDate = this.enteredNotionalEndDate ?: this.notionalEndDate,
         length = this.length?.toString()
     )
+
+    private fun Contact.isReschedule() = this.outcome?.code in RESCHEDULED_CODES
 
     private fun getActivity(personId: Long): OverviewActivity {
         val previousAppointments = contactRepository.findPreviousAppointments(personId)
 
         return OverviewActivity(
-            nationalStandardAppointmentCount = previousAppointments.count { it.contactType.nationalStandardsContact },
-            outcomeNotRecordedCount = previousAppointments.count { it.contactType.contactOutcomeFlag == true && it.contactOutcome == null },
+            nationalStandardAppointmentCount = previousAppointments.count { it.type.nationalStandardsContact },
+            outcomeNotRecordedCount = previousAppointments.count { it.type.outcomeFlag == true && it.outcome == null },
             compliedAppointmentsCount = previousAppointments.count { it.complied == true },
-            acceptableAbsenceCount = previousAppointments.count { it.contactOutcome?.outcomeAttendance == false && it.contactOutcome.outcomeCompliantAcceptable == true },
-            rescheduledCount = previousAppointments.count { it.contactOutcome?.code in setOf("RSSR", "RSSL", "RSOF") }
+            acceptableAbsenceCount = previousAppointments.count { it.outcome?.attendance == false && it.outcome.compliantAcceptable == true },
+            rescheduledCount = previousAppointments.count { it.isReschedule() }
         )
     }
 

@@ -8,15 +8,15 @@ import uk.gov.justice.digital.hmpps.entity.overview.compliance.NsiType
 import uk.gov.justice.digital.hmpps.entity.overview.contact.Contact
 import uk.gov.justice.digital.hmpps.entity.overview.contact.ContactOutcome
 import uk.gov.justice.digital.hmpps.entity.overview.contact.ContactType
-import uk.gov.justice.digital.hmpps.entity.overview.event.AdditionalOffence
+import uk.gov.justice.digital.hmpps.entity.overview.offence.AdditionalOffence
 import uk.gov.justice.digital.hmpps.entity.overview.event.Disposal
 import uk.gov.justice.digital.hmpps.entity.overview.event.DisposalType
 import uk.gov.justice.digital.hmpps.entity.overview.event.Event
-import uk.gov.justice.digital.hmpps.entity.overview.event.MainOffence
-import uk.gov.justice.digital.hmpps.entity.overview.event.Offence
-import uk.gov.justice.digital.hmpps.entity.overview.event.Requirement
-import uk.gov.justice.digital.hmpps.entity.overview.event.RequirementMainCategoryType
-import uk.gov.justice.digital.hmpps.entity.overview.reference.ReferenceData
+import uk.gov.justice.digital.hmpps.entity.overview.offence.MainOffence
+import uk.gov.justice.digital.hmpps.entity.overview.offence.Offence
+import uk.gov.justice.digital.hmpps.entity.overview.requirement.Requirement
+import uk.gov.justice.digital.hmpps.entity.overview.requirement.RequirementMainCategoryType
+import uk.gov.justice.digital.hmpps.entity.shared.reference.ReferenceData
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneOffset
@@ -25,14 +25,14 @@ import java.time.ZonedDateTime
 object OverviewGenerator {
     private val personId = PersonGenerator.OVERVIEW.id
     val today: LocalDate = LocalDate.now()
-    val event = Event(id = id(), eventNumber = "1", person = PersonGenerator.OVERVIEW, activeFlag = true)
-    val previousEvent = Event(id = id(), eventNumber = "2", person = PersonGenerator.OVERVIEW, activeFlag = false)
-    val endedDisposalEvent = Event(id = id(), eventNumber = "5", person = PersonGenerator.OVERVIEW, activeFlag = true)
+    val event = Event(id = id(), number = "1", person = PersonGenerator.OVERVIEW, activeFlag = true)
+    val previousEvent = Event(id = id(), number = "2", person = PersonGenerator.OVERVIEW, activeFlag = false)
+    val endedDisposalEvent = Event(id = id(), number = "5", person = PersonGenerator.OVERVIEW, activeFlag = true)
     val currentOnlyEvent =
-        Event(id = id(), eventNumber = "1", person = PersonGenerator.CURRENT_ORDER_ONLY, activeFlag = true)
-    val unsentencedEvent = Event(id = id(), eventNumber = "3", person = PersonGenerator.OVERVIEW, activeFlag = true)
+        Event(id = id(), number = "1", person = PersonGenerator.CURRENT_ORDER_ONLY, activeFlag = true)
+    val unsentencedEvent = Event(id = id(), number = "3", person = PersonGenerator.OVERVIEW, activeFlag = true)
     val deletedEvent =
-        Event(id = id(), eventNumber = "4", person = PersonGenerator.OVERVIEW, activeFlag = false, softDeleted = true)
+        Event(id = id(), number = "4", person = PersonGenerator.OVERVIEW, activeFlag = false, softDeleted = true)
     val disposalType = DisposalType(id(), "TEST", "Community order")
     val disposal = Disposal(
         id(), event, 12, LocalDate.of(2024, 1, 1), LocalDate.of(2025, 1, 1),
@@ -60,15 +60,15 @@ object OverviewGenerator {
 
     val breachType = NsiType(id(), "BRE", "Breach")
     val otherNsiType = NsiType(id(), "OTHER", "Other intervention")
-    val activeBreach = Nsi(id(), activeFlag = true, type = breachType, personId = personId, eventId = event.id)
+    val activeBreach = Nsi(id(), activeFlag = true, type = breachType, personId = personId, event = event)
     val inactiveBreach =
-        Nsi(id(), activeFlag = false, type = breachType, personId = personId, eventId = previousEvent.id)
+        Nsi(id(), activeFlag = false, type = breachType, personId = personId, event = previousEvent)
     val activePreviousBreach =
-        Nsi(id(), activeFlag = true, type = breachType, personId = personId, eventId = endedDisposalEvent.id)
+        Nsi(id(), activeFlag = true, type = breachType, personId = personId, event = endedDisposalEvent)
     val anotherPreviousBreach =
-        Nsi(id(), activeFlag = true, type = breachType, personId = personId, eventId = previousEvent.id)
+        Nsi(id(), activeFlag = true, type = breachType, personId = personId, event = previousEvent)
     val inactiveCurrentBreach =
-        Nsi(id(), activeFlag = false, type = breachType, personId = personId, eventId = event.id)
+        Nsi(id(), activeFlag = false, type = breachType, personId = personId, event = event)
     val deletedPreviousBreach =
         Nsi(
             id(),
@@ -76,26 +76,26 @@ object OverviewGenerator {
             activeFlag = true,
             type = breachType,
             personId = personId,
-            eventId = previousEvent.id
+            event = previousEvent
         )
     val otherPreviousNsi =
-        Nsi(id(), activeFlag = true, type = otherNsiType, personId = personId, eventId = previousEvent.id)
+        Nsi(id(), activeFlag = true, type = otherNsiType, personId = personId, event = previousEvent)
     val currentOnlyBreach =
         Nsi(
             id(),
             activeFlag = true,
             type = breachType,
             personId = PersonGenerator.CURRENT_ORDER_ONLY.id,
-            eventId = currentOnlyEvent.id
+            event = currentOnlyEvent
         )
-    val otherNsi = Nsi(id(), activeFlag = true, type = otherNsiType, personId = personId, eventId = event.id)
+    val otherNsi = Nsi(id(), activeFlag = true, type = otherNsiType, personId = personId, event = event)
 
     val attendanceType = ContactType(
         id = id(),
         code = "OV",
         description = "Overview appointment",
         nationalStandardsContact = true,
-        contactOutcomeFlag = true,
+        outcomeFlag = true,
         attendanceContact = true,
     )
     val otherContactType = ContactType(
@@ -105,18 +105,18 @@ object OverviewGenerator {
         attendanceContact = false,
     )
     val compliedOutcome =
-        ContactOutcome(id(), outcomeCompliantAcceptable = true, outcomeAttendance = true, code = "ATTC")
+        ContactOutcome(id(), compliantAcceptable = true, attendance = true, code = "ATTC")
     val absenceOutcome =
-        ContactOutcome(id(), outcomeCompliantAcceptable = true, outcomeAttendance = false, code = "ABS")
+        ContactOutcome(id(), compliantAcceptable = true, attendance = false, code = "ABS")
     val rescheduledOutcome =
-        ContactOutcome(id(), outcomeCompliantAcceptable = false, outcomeAttendance = false, code = "RSSR")
+        ContactOutcome(id(), compliantAcceptable = false, attendance = false, code = "RSSR")
     val upcoming = contact(today.plusDays(2), "Next appointment")
     val laterUpcoming = contact(today.plusDays(3), "Later appointment")
     val notAttendance = contact(today.plusDays(1), "Not an appointment", type = otherContactType)
     val alreadyOutcomed = contact(today.plusDays(1), "Already has outcome", outcome = compliedOutcome)
     val deletedContact = Contact(
-        id = id(), softDeleted = true, contactDate = today.plusDays(1), contactStartTime = LocalTime.of(9, 0),
-        description = "Deleted contact", contactType = attendanceType, personId = personId
+        id = id(), softDeleted = true, date = today.plusDays(1), startTime = LocalTime.of(9, 0),
+        description = "Deleted contact", type = attendanceType, personId = personId
     )
     val previousWithoutOutcome = contact(today.minusDays(1), "Without outcome")
     val previousComplied = contact(today.minusDays(2), "Complied", outcome = compliedOutcome, complied = true)
@@ -130,8 +130,8 @@ object OverviewGenerator {
         outcome: ContactOutcome? = null,
         complied: Boolean? = null,
     ) = Contact(
-        id = id(), contactDate = date, contactStartTime = LocalTime.of(10, 0), complied = complied,
-        description = description, contactType = type, contactOutcome = outcome, personId = personId
+        id = id(), date = date, startTime = LocalTime.of(10, 0), complied = complied,
+        description = description, type = type, outcome = outcome, personId = personId
     )
 
     val mappaType = RegisterType("MAPP", "MAPPA", id())

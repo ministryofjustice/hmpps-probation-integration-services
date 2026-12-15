@@ -1,4 +1,4 @@
-package uk.gov.justice.digital.hmpps.entity.overview.event
+package uk.gov.justice.digital.hmpps.entity.overview.offence
 
 import jakarta.persistence.Column
 import jakarta.persistence.Convert
@@ -11,6 +11,7 @@ import jakarta.persistence.Table
 import org.hibernate.annotations.Immutable
 import org.hibernate.annotations.SQLRestriction
 import org.hibernate.type.NumericBooleanConverter
+import uk.gov.justice.digital.hmpps.entity.overview.event.Event
 
 @Entity(name = "OverviewMainOffence")
 @Table(name = "main_offence")
@@ -32,18 +33,4 @@ class MainOffence(
     @Column(name = "soft_deleted", columnDefinition = "number")
     @Convert(converter = NumericBooleanConverter::class)
     val softDeleted: Boolean = false,
-)
-
-@Entity(name = "OverviewOffence")
-@Table(name = "r_offence")
-@Immutable
-class Offence(
-    @Id
-    @Column(name = "offence_id")
-    val id: Long = 0,
-
-    @Column(name = "main_category_code")
-    val code: String,
-
-    val description: String,
 )
