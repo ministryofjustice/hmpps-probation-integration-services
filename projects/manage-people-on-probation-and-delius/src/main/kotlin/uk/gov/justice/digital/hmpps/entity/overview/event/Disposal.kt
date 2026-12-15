@@ -30,6 +30,7 @@ class Disposal(
 
     val length: Long?,
 
+    @Column(name = "disposal_date")
     val date: LocalDate,
 
     val notionalEndDate: LocalDate?,

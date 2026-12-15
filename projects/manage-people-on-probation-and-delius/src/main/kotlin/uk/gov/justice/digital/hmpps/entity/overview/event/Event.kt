@@ -25,6 +25,7 @@ class Event(
     @Column(name = "event_id")
     val id: Long = 0,
 
+    @Column(name = "event_number")
     val number: String,
 
     @ManyToOne
