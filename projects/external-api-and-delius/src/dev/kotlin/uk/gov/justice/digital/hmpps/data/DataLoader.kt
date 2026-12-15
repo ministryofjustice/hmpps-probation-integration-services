@@ -17,6 +17,7 @@ import uk.gov.justice.digital.hmpps.data.generator.ReferenceDataGenerator.RD_NAT
 import uk.gov.justice.digital.hmpps.data.generator.ReferenceDataGenerator.RD_PREVIOUS_ADDRESS_STATUS
 import uk.gov.justice.digital.hmpps.data.generator.ReferenceDataGenerator.RD_RELIGION
 import uk.gov.justice.digital.hmpps.data.generator.RegistrationGenerator.INVALID_MAPPA_LEVEL
+import uk.gov.justice.digital.hmpps.data.generator.RegistrationGenerator.TEST_REGISTER_LEVEL
 import uk.gov.justice.digital.hmpps.data.generator.SentenceGenerator.RELEASED_COURT_APPEARANCE
 import uk.gov.justice.digital.hmpps.data.generator.SentenceGenerator.RELEASED_CUSTODY
 import uk.gov.justice.digital.hmpps.data.generator.SentenceGenerator.RELEASED_EVENT
@@ -75,6 +76,7 @@ class DataLoader(dataManager: DataManager) : BaseDataLoader(dataManager) {
         save(RD_ADDRESS_STATUS)
         save(RD_ETHNICITY)
         save(INVALID_MAPPA_LEVEL)
+        save(TEST_REGISTER_LEVEL)
         save(DataGenerator.DEFAULT_PROVIDER)
         save(DataGenerator.DEFAULT_PDU)
         save(DataGenerator.DEFAULT_LAU)
