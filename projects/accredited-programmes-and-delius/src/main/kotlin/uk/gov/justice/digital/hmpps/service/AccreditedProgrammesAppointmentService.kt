@@ -39,7 +39,7 @@ class AccreditedProgrammesAppointmentService(
     }
 
     fun create(request: CreateAppointmentsRequest) {
-    val (threeWay, others) = request.appointments.partition { it.type.code == ContactType.THREE_WAY_MEETING }
+        val (threeWay, others) = request.appointments.partition { it.type.code == ContactType.THREE_WAY_MEETING }
         val requirements =
             requirementRepository.getAllByIdIn(others.mapNotNull { it.requirementId }) +
                 requirementRepository.getAllByIdInIncludingTerminated(threeWay.mapNotNull { it.requirementId })

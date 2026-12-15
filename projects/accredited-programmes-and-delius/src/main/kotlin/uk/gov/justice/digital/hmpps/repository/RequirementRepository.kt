@@ -29,10 +29,12 @@ interface RequirementRepository : JpaRepository<Requirement, Long> {
         requirementIds: Set<Long>,
         mainCategoryCodes: Set<String> = setOf(RAR_GAR_ACCREDITED_PROGRAMMES, COURT_ACCREDITED_PROGRAMMES)
     ): List<Requirement>
+
     fun findAllByIdInAndMainCategoryCodeIn(
         requirementIds: Set<Long>,
         mainCategoryCodes: Set<String> = setOf(RAR_GAR_ACCREDITED_PROGRAMMES, COURT_ACCREDITED_PROGRAMMES)
     ): List<Requirement>
+
     fun getAllByIdInIncludingTerminated(ids: List<Long>) = ids.toSet().let { ids ->
         findAllByIdInAndMainCategoryCodeIn(ids).associateBy { it.id }.reportMissingIds(ids)
     }
