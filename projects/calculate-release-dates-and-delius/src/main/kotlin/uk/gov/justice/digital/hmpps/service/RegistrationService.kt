@@ -28,9 +28,9 @@ class RegistrationService(
     }
 
     @Transactional
-    fun addRegistration(nomsId: String, typeCode: String, occurredAt: ZonedDateTime): Result {
+    fun addRegistration(nomisId: String, typeCode: String, occurredAt: ZonedDateTime): Result {
         // Lock the offender before checking the register so concurrent messages cannot add duplicates.
-        val person = personRepository.findByNomisId(nomsId) ?: return PersonNotFound
+        val person = personRepository.findByNomisId(nomisId) ?: return PersonNotFound
         if (registrationRepository.existsByPersonIdAndTypeCode(person.id, typeCode)) return AlreadyExists
 
         val registerType = registerTypeRepository.getByCode(typeCode)
@@ -56,4 +56,7 @@ class RegistrationService(
         domainEventService.publishRegistrationAdded(registration, occurredAt)
         return Result.Added
     }
+
+    fun hasRegistration(nomisId: String, typeCode: String) =
+        registrationRepository.existsByPersonNomisIdAndTypeCode(nomisId, typeCode)
 }

@@ -13,12 +13,17 @@ class ProgressionModelExclusionService(
     private val telemetryService: TelemetryService,
 ) {
     fun checkAndApplyExclusion(nomisId: String, occurredAt: ZonedDateTime) {
-        val excluded = calculateReleaseDatesClient.hasOffencesExcludedFromProgressionModel(nomisId)
-            .containsOffenceExcludedFromProgressionModel
-        if (excluded) {
+        val (containsOffenceExcludedFromProgressionModel) =
+            calculateReleaseDatesClient.hasOffencesExcludedFromProgressionModel(nomisId)
+        if (containsOffenceExcludedFromProgressionModel) {
             val result = registrationService.addRegistration(nomisId, PROGRESSION_MODEL_EXCLUDED, occurredAt)
             telemetryService.trackEvent(
                 "ProgressionModelExclusion" + result.name,
+                mapOf("nomisId" to nomisId, "occurredAt" to occurredAt.toString())
+            )
+        } else if (registrationService.hasRegistration(nomisId, PROGRESSION_MODEL_EXCLUDED)) {
+            telemetryService.trackEvent(
+                "ProgressionModelExclusionMismatch",
                 mapOf("nomisId" to nomisId, "occurredAt" to occurredAt.toString())
             )
         }
