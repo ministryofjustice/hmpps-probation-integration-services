@@ -46,6 +46,9 @@ class Contact(
     @JoinColumn(name = "contact_outcome_type_id")
     val outcome: ContactOutcome?,
 
+    @OneToOne(mappedBy = "contact")
+    val unpaidWorkAppointment: UpwAppointment? = null,
+
     val description: String?,
 
     @Lob
@@ -54,18 +57,15 @@ class Contact(
 
     @Column(columnDefinition = "char")
     @Convert(converter = YesNoConverter::class)
-    val documentLinked: Boolean?,
+    val documentLinked: Boolean? = null,
 
     @Column(nullable = false, columnDefinition = "number")
     @Convert(converter = NumericBooleanConverter::class)
-    val softDeleted: Boolean,
+    val softDeleted: Boolean = false,
 
     @Id
     @Column(name = "contact_id")
     val id: Long,
-
-    @OneToMany(mappedBy = "contact")
-    val unpaidWorkAppointments: List<UpwAppointment> = emptyList(),
 )
 
 @Immutable
@@ -100,8 +100,7 @@ class ContactOutcome(
 interface ContactRepository : JpaRepository<Contact, Long> {
     @Query(
         """
-        select c, ua from Contact c
-        left join c.unpaidWorkAppointments ua
+        select c from Contact c
         where c.event.id = :eventId and c.outcome.enforceable = true 
         order by c.date asc, c.startTime asc
         """

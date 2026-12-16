@@ -33,12 +33,13 @@ class AppointmentService(
 fun PersonManager.asResponsibleOfficer(): ResponsibleOfficer = ResponsibleOfficer(staff.name(), staff.user?.telephone)
 
 fun Contact.asAppointment() = Appointment(
-    id,
-    type.codedDescription(),
-    LocalDateTime.of(date, startTime?.withZoneSameInstant(EuropeLondon)?.toLocalTime() ?: LocalTime.MIN),
-    description,
-    location?.toAddress(),
-    Officer(staff.code, staff.name()),
+    id = id,
+    type = type.codedDescription(),
+    datetime = LocalDateTime.of(date, startTime?.withZoneSameInstant(EuropeLondon)?.toLocalTime() ?: LocalTime.MIN),
+    description = description,
+    location = location?.toAddress(),
+    officer = unpaidWorkAppointment?.let { Officer(it.staff.code, it.staff.name()) }
+        ?: Officer(staff.code, staff.name()),
 )
 
 fun Staff.name() = Name(forename, middleName, surname)

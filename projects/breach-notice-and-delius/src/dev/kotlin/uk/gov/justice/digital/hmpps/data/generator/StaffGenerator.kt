@@ -6,6 +6,7 @@ import uk.gov.justice.digital.hmpps.set
 
 object StaffGenerator {
     val DEFAULT_STAFF = generateStaff("D37TEMA", "John", "Smith")
+    val UPW_STAFF = generateStaff("N01UPWS", "Joe", "Bloggs")
     val DEFAULT_SU = generateStaffUser("J0nSm17h", DEFAULT_STAFF)
 
     fun generateStaff(
