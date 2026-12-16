@@ -11,10 +11,13 @@ class UpwAppointment(
     @Column(name = "upw_appointment_id")
     val id: Long,
 
-    @ManyToOne
-    @JoinColumn("contact_id")
+    @OneToOne
+    @JoinColumn(name = "contact_id")
     val contact: Contact,
+
+    @ManyToOne
+    @JoinColumn(name = "staff_id")
+    val staff: Staff,
 
     val upwDetailsId: Long
 )
-
