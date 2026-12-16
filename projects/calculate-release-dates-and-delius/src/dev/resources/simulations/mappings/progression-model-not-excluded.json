@@ -1,0 +1,25 @@
+{
+  "request": {
+    "method": "GET",
+    "urlPath": "/crds/operative-sentence-envelope/A0002AA",
+    "headers": {
+      "Authorization": {
+        "equalTo": "Bearer token"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "bookingId": 12345,
+      "sentenceEnvelopeLengthInDays": 365,
+      "earliestSentenceStartDate": "2024-01-01",
+      "isPostRecallSentenceEnvelope": false,
+      "containsAnSDSPlusSentence": false,
+      "containsOffenceExcludedFromProgressionModel": false
+    }
+  }
+}
