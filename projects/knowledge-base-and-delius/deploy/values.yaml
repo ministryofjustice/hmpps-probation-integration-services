@@ -1,0 +1,22 @@
+# Common values
+generic-service:
+  nameOverride: knowledge-base-and-delius
+
+  image:
+    repository: ghcr.io/ministryofjustice/hmpps-probation-integration-services/knowledge-base-and-delius
+
+  ingress:
+    tlsSecretName: knowledge-base-and-delius-cert
+
+  namespace_secrets:
+    common:
+      SPRING_DATASOURCE_URL: DB_URL
+    knowledge-base-and-delius-database:
+      SPRING_DATASOURCE_USERNAME: DB_USERNAME
+      SPRING_DATASOURCE_PASSWORD: DB_PASSWORD
+    knowledge-base-and-delius-sentry:
+      SENTRY_DSN: SENTRY_DSN
+
+generic-prometheus-alerts:
+  targetApplication: knowledge-base-and-delius
+

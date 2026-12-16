@@ -1,6 +1,7 @@
 rootProject.name = "probation-integration-services"
 include(
     // ⌄ add new projects here
+    "knowledge-base-and-delius",
     "calculate-release-dates-and-delius",
     "emdi-and-delius",
     "community-support-interventions-and-delius",
