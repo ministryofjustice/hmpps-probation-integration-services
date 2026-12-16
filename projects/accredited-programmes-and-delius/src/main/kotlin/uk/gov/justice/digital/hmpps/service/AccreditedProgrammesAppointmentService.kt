@@ -8,6 +8,7 @@ import uk.gov.justice.digital.hmpps.appointments.model.ReferencedEntities
 import uk.gov.justice.digital.hmpps.appointments.model.UpdateAppointment.*
 import uk.gov.justice.digital.hmpps.appointments.service.AppointmentService
 import uk.gov.justice.digital.hmpps.entity.contact.Contact
+import uk.gov.justice.digital.hmpps.entity.contact.ContactType
 import uk.gov.justice.digital.hmpps.model.*
 import uk.gov.justice.digital.hmpps.repository.ContactRepository
 import uk.gov.justice.digital.hmpps.repository.LicenceConditionRepository
@@ -38,9 +39,14 @@ class AccreditedProgrammesAppointmentService(
     }
 
     fun create(request: CreateAppointmentsRequest) {
+        val (threeWay, others) = request.appointments.partition { it.type.code == ContactType.THREE_WAY_MEETING }
+        val requirements =
+            requirementRepository.getAllByIdIn(others.mapNotNull { it.requirementId }) +
+                requirementRepository.getAllByIdInIncludingTerminated(threeWay.mapNotNull { it.requirementId })
+        val licenceConditions =
+            licenceConditionRepository.getAllByIdIn(others.mapNotNull { it.licenceConditionId }) +
+                licenceConditionRepository.getAllByIdInIncludingTerminated(threeWay.mapNotNull { it.licenceConditionId })
         with(request.appointments) {
-            val requirements = requirementRepository.getAllByIdIn(mapNotNull { it.requirementId })
-            val licenceConditions = licenceConditionRepository.getAllByIdIn(mapNotNull { it.licenceConditionId })
 
             appointmentService.bulkCreate(map { request ->
                 val component = requireNotNull(
