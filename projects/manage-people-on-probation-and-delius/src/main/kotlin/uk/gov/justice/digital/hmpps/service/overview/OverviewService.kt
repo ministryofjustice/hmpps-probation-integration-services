@@ -75,8 +75,12 @@ class OverviewService(
                 priorBreachesOnCurrentOrderCount = breachCounts.inactive.toInt(),
             ),
             activity = getActivity(person.id),
-            registrations = registrations.map { CodeDescription(it.type.code,
-                it.type.description) },
+            registrations = registrations.map {
+                CodeDescription(
+                    it.type.code,
+                    it.type.description
+                )
+            },
             mappa = getMappa(registrations)
         )
     }

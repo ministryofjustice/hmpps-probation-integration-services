@@ -52,7 +52,8 @@ internal class OverviewIntegrationTest @Autowired constructor(
                 )
             )
         }
-        val contactIds = listOf(HomepageGenerator.Contact.WITH_OUTCOME.first().id, OverviewGenerator.PREVIOUS_COMPLIED.id)
+        val contactIds =
+            listOf(HomepageGenerator.Contact.WITH_OUTCOME.first().id, OverviewGenerator.PREVIOUS_COMPLIED.id)
         for (contactId in contactIds) {
             assertEquals(
                 SharedGenerator.Contact.Outcome.COMPLIED.id,

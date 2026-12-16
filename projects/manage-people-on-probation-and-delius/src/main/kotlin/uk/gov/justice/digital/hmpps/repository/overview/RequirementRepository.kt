@@ -14,7 +14,6 @@ interface RequirementRepository : JpaRepository<Requirement, Long> {
     )
     fun hasRarRequirement(disposalId: Long): Boolean
 
-
     @Query(
         """
         select count(r) from Requirement r
@@ -42,5 +41,4 @@ interface RequirementRepository : JpaRepository<Requirement, Long> {
         """
     )
     fun countRarDaysScheduled(disposalId: Long, code: String): Long
-
 }
