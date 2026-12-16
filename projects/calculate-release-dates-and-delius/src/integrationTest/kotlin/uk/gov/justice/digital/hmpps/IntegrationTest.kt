@@ -2,9 +2,13 @@ package uk.gov.justice.digital.hmpps
 
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
+import org.mockito.kotlin.argumentCaptor
+import org.mockito.kotlin.times
+import org.mockito.kotlin.verify
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.test.context.bean.override.mockito.MockitoBean
 import tools.jackson.databind.ObjectMapper
 import tools.jackson.module.kotlin.readValue
 import uk.gov.justice.digital.hmpps.data.TestData.PersonData.NOT_EXCLUDED_PERSON
@@ -12,13 +16,17 @@ import uk.gov.justice.digital.hmpps.data.TestData.PersonData.PERSON
 import uk.gov.justice.digital.hmpps.data.TestData.ReferenceData.PMEX_TYPE
 import uk.gov.justice.digital.hmpps.data.TestData.ReferenceData.REGISTRATION_CONTACT_TYPE
 import uk.gov.justice.digital.hmpps.message.HmppsDomainEvent
+import uk.gov.justice.digital.hmpps.message.MessageAttributes
 import uk.gov.justice.digital.hmpps.message.Notification
 import uk.gov.justice.digital.hmpps.messaging.HmppsChannelManager
 import uk.gov.justice.digital.hmpps.messaging.NotificationExtensions.withNomisId
+import uk.gov.justice.digital.hmpps.messaging.Notifier
+import uk.gov.justice.digital.hmpps.publisher.NotificationPublisher
 import uk.gov.justice.digital.hmpps.repository.ContactRepository
 import uk.gov.justice.digital.hmpps.repository.DomainEventRepository
 import uk.gov.justice.digital.hmpps.repository.RegistrationHistoryRepository
 import uk.gov.justice.digital.hmpps.repository.RegistrationRepository
+import uk.gov.justice.digital.hmpps.telemetry.TelemetryService
 import java.time.LocalDate
 
 @SpringBootTest
@@ -30,10 +38,18 @@ internal class IntegrationTest @Autowired constructor(
     private val history: RegistrationHistoryRepository,
     private val domainEvents: DomainEventRepository,
     private val objectMapper: ObjectMapper,
+    private val notifier: Notifier,
 ) {
+    @MockitoBean
+    private lateinit var telemetryService: TelemetryService
+
+    @MockitoBean(name = "queuePublisher")
+    private lateinit var queuePublisher: NotificationPublisher
+
     @Test
     fun `excluded offences create PMEX registration`() {
-        publish(prepEvent("release-dates-changed"))
+        val notification = prepEvent("release-dates-changed")
+        publish(notification)
 
         val registration = registrations.findAll().single { it.person.id == PERSON.id }
         assertThat(registration.deregistered).isFalse()
@@ -48,15 +64,22 @@ internal class IntegrationTest @Autowired constructor(
         assertThat(registration.contact.description).isEqualTo("Registration of type Progression Model Exclusion added")
         val historyEntry = history.findAll().single { it.registration.id == registration.id }
         assertThat(historyEntry.startDate).isEqualTo(registration.date)
-
-        val event = domainEvents.forCrn(PERSON.crn).single()
-        assertThat(event.eventType).isEqualTo("probation-case.registration.added")
-        assertThat(event.additionalInformation["registerTypeCode"]).isEqualTo("PMEX")
+        val domainEvent = domainEvents.forCrn(PERSON.crn).single()
+        assertThat(domainEvent.eventType).isEqualTo("probation-case.registration.added")
+        assertThat(domainEvent.additionalInformation["registerTypeCode"]).isEqualTo("PMEX")
+        verify(telemetryService).trackEvent(
+            "ProgressionModelExclusionAdded",
+            mapOf("nomisId" to PERSON.nomisId, "occurredAt" to notification.message.occurredAt.toString())
+        )
 
         // Second event does not create a duplicate registration
         publish(prepEvent("release-dates-changed"))
         assertThat(registrations.findAll().filter { it.person.id == PERSON.id }).hasSize(1)
         assertThat(domainEvents.forCrn(PERSON.crn)).hasSize(1)
+        verify(telemetryService).trackEvent(
+            "ProgressionModelExclusionAlreadyExists",
+            mapOf("nomisId" to PERSON.nomisId, "occurredAt" to notification.message.occurredAt.toString())
+        )
     }
 
     @Test
@@ -65,6 +88,20 @@ internal class IntegrationTest @Autowired constructor(
         assertThat(registrations.findAll()).noneMatch { it.person.id == NOT_EXCLUDED_PERSON.id }
         assertThat(contacts.findAll()).noneMatch { it.person.id == NOT_EXCLUDED_PERSON.id }
         assertThat(domainEvents.forCrn(NOT_EXCLUDED_PERSON.crn)).isEmpty()
+    }
+
+    @Test
+    fun `bulk update queues one internal event per NOMS number with an active custody record`() {
+        notifier.requestBulkUpdate()
+
+        val notifications = argumentCaptor<Notification<HmppsDomainEvent>>()
+        verify(queuePublisher, times(2)).publish(notifications.capture())
+        assertThat(notifications.allValues.map { it.message.personReference.findNomsNumber() })
+            .containsExactlyInAnyOrder(PERSON.nomisId, NOT_EXCLUDED_PERSON.nomisId)
+        assertThat(notifications.allValues).allSatisfy {
+            assertThat(it.message.eventType).isEqualTo("calculate-release-dates.internal.bulk-update")
+            assertThat(it.attributes).isEqualTo(MessageAttributes(it.message.eventType))
+        }
     }
 
     private fun DomainEventRepository.forCrn(crn: String) = findAll()

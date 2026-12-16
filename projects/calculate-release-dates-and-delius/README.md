@@ -12,18 +12,19 @@ registration where applicable.
 
 The service consumes HMPPS Domain Events via the `calculate-release-dates-and-delius-queue` SQS queue.
 
-| Business Event                | Message Class      | Message Event Type / Filter                |
-|-------------------------------|--------------------|--------------------------------------------|
-| Prisoner release dates change | HMPPS Domain Event | `calculate-release-dates.prisoner.changed` |
+| Business Event                | Message Class      | Message Event Type / Filter                    |
+|-------------------------------|--------------------|------------------------------------------------|
+| Prisoner release dates change | HMPPS Domain Event | `calculate-release-dates.prisoner.changed`     |
+| Bulk exclusion check          | HMPPS Domain Event | `calculate-release-dates.internal.bulk-update` |
 
 Example [messages](./src/dev/resources/messages/) are in the development source tree.
 
 ### Calculate Release Dates API
 
-The service calls [
-`GET /has-offences-excluded-from-progression-model/{prisonerId}`](https://calculate-release-dates-api-dev.hmpps.service.justice.gov.uk/swagger-ui/index.html#/source-data-proxy-controller/hasOffencesExcludedFromProgressionModel)
-with the prisoner identifier stored in Delius.
-The check is based on the offences recorded against the latest prison booking.
+The service calls `GET /operative-sentence-envelope/{prisonerId}` on the
+[Calculate Release Dates API](https://calculate-release-dates-api-dev.hmpps.service.justice.gov.uk/swagger-ui/index.html)
+using the NOMS number from the inbound event. It reads `containsOffenceExcludedFromProgressionModel` from the response.
+A `null` value means CRDS does not know the exclusion status.
 
 ### Outbound Messages
 
@@ -35,12 +36,14 @@ The check is based on the offences recorded against the latest prison booking.
 
 ### Add a Progression Model Exclusion Registration
 
-1. Read the prisoner identifier from the event and check for excluded offences in CRDS.
-2. If CRDS returns a negative result, leave Delius unchanged.
-3. If CRDS returns a positive result, find the Delius case by prisoner identifier and check for an active `PMEX`
-   registration.
-4. If there is no active `PMEX`, create the registration and an `ERGN` contact using the current offender manager.
-5. Send a `probation-case.registration.added` outbound domain event.
+| CRDS exclusion status | Delius action and telemetry                                                                                 |
+|-----------------------|-------------------------------------------------------------------------------------------------------------|
+| `true`                | Add a `PMEX` registration if the Delius case exists and has no active `PMEX`.                               |
+| `false`               | Leave Delius unchanged. Track `ProgressionModelExclusionMismatch` if the case already has an active `PMEX`. |
+| `null`                | Leave Delius unchanged and track `ProgressionModelExclusionUnknown`.                                        |
+
+When adding `PMEX`, the service creates an `ERGN` contact using the current offender manager, records the registration
+history, and writes the `probation-case.registration.added` event to the Delius outbox in the same transaction.
 
 Note: `PMEX` registrations can also be added manually by users in Delius, so the integration does not remove existing
 registrations.

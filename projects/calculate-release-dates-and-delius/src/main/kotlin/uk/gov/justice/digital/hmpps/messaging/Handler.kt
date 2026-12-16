@@ -8,6 +8,7 @@ import org.springframework.stereotype.Component
 import uk.gov.justice.digital.hmpps.converter.NotificationConverter
 import uk.gov.justice.digital.hmpps.message.HmppsDomainEvent
 import uk.gov.justice.digital.hmpps.message.Notification
+import uk.gov.justice.digital.hmpps.messaging.Notifier.Companion.BULK_UPDATE_REQUESTED
 import uk.gov.justice.digital.hmpps.service.ProgressionModelExclusionService
 import uk.gov.justice.digital.hmpps.telemetry.TelemetryMessagingExtensions.notificationReceived
 import uk.gov.justice.digital.hmpps.telemetry.TelemetryService
@@ -19,13 +20,20 @@ class Handler(
     private val telemetryService: TelemetryService,
     private val progressionModelExclusionService: ProgressionModelExclusionService,
 ) : NotificationHandler<HmppsDomainEvent> {
-    @Publish(messages = [Message(title = RELEASE_DATES_CHANGED, payload = Schema(HmppsDomainEvent::class))])
+    @Publish(
+        messages = [
+            Message(title = RELEASE_DATES_CHANGED, payload = Schema(HmppsDomainEvent::class)),
+            Message(title = BULK_UPDATE_REQUESTED, payload = Schema(HmppsDomainEvent::class)),
+        ]
+    )
     override fun handle(notification: Notification<HmppsDomainEvent>) {
         telemetryService.notificationReceived(notification)
         val event = notification.message
 
         when (event.eventType) {
-            RELEASE_DATES_CHANGED -> progressionModelExclusionService.checkAndApplyExclusion(event)
+            RELEASE_DATES_CHANGED, BULK_UPDATE_REQUESTED -> progressionModelExclusionService.checkAndApplyExclusion(
+                event
+            )
 
             else -> error("Unexpected event type ${event.eventType}")
         }

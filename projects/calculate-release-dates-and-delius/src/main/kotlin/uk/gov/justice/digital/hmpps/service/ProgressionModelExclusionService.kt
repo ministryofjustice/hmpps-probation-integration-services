@@ -26,8 +26,7 @@ class ProgressionModelExclusionService(
         } ?: event.track("ProgressionModelExclusionUnknown")
     }
 
-    fun HmppsDomainEvent.track(outcome: String) = telemetryService.trackEvent(
-        "ProgressionModelExclusion$outcome",
-        mapOf("nomisId" to nomisId, "occurredAt" to occurredAt.toString())
+    fun HmppsDomainEvent.track(eventName: String) = telemetryService.trackEvent(
+        eventName, mapOf("nomisId" to nomisId, "occurredAt" to occurredAt.toString())
     )
 }

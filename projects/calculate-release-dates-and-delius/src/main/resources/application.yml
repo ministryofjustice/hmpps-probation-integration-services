@@ -49,8 +49,12 @@ dev:
   dataloader.enabled: true
   wiremock.enabled: true
 
-messaging.consumer.queue: message-queue
-messaging.consumer.detail.urls: http://localhost:${dev.wiremock.port}
+messaging:
+  consumer:
+    queue: message-queue
+    detail.urls: http://localhost:${dev.wiremock.port}
+  producer:
+    queue: message-queue
 
 calculate-release-dates-api:
   url: http://localhost:${dev.wiremock.port}/crds

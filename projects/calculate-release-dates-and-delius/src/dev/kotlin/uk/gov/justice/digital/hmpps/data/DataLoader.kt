@@ -18,6 +18,9 @@ class DataLoader(dataManager: DataManager) : BaseDataLoader(dataManager) {
             TestData.PersonData.PERSON,
             TestData.PersonData.NOT_EXCLUDED_PERSON,
             TestData.PersonData.HISTORICAL_PMEX_PERSON,
+            TestData.PersonData.NO_NOMIS_ID_PERSON,
+            *TestData.SentenceData.CUSTODIAL.toTypedArray(),
+            TestData.SentenceData.NON_CUSTODIAL,
         )
     }
 }
