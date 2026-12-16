@@ -21,24 +21,12 @@ object TestData {
     }
 
     object SentenceData {
-        val NON_CUSTODIAL = disposal(PersonData.HISTORICAL_PMEX_PERSON)
+        val NON_CUSTODIAL = Disposal(id(), Event(id(), PersonData.HISTORICAL_PMEX_PERSON))
         val CUSTODIAL = listOf(
-            Custody(id(), disposal(PersonData.PERSON)),
-            Custody(id(), disposal(PersonData.PERSON)),
-            Custody(id(), disposal(PersonData.NOT_EXCLUDED_PERSON)),
-            Custody(id(), disposal(PersonData.NO_NOMIS_ID_PERSON)),
-        )
-
-        private fun disposal(
-            person: Person,
-            active: Boolean = true,
-            eventActive: Boolean = true,
-            softDeleted: Boolean = false,
-        ) = Disposal(
-            id(),
-            Event(id(), person, activeFlag = eventActive),
-            activeFlag = active,
-            softDeleted = softDeleted
+            Custody(id(), Disposal(id(), Event(id(), PersonData.PERSON))),
+            Custody(id(), Disposal(id(), Event(id(), PersonData.PERSON))),
+            Custody(id(), Disposal(id(), Event(id(), PersonData.NOT_EXCLUDED_PERSON))),
+            Custody(id(), Disposal(id(), Event(id(), PersonData.NO_NOMIS_ID_PERSON))),
         )
     }
 

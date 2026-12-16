@@ -31,9 +31,8 @@ class Handler(
         val event = notification.message
 
         when (event.eventType) {
-            RELEASE_DATES_CHANGED, BULK_UPDATE_REQUESTED -> progressionModelExclusionService.checkAndApplyExclusion(
-                event
-            )
+            RELEASE_DATES_CHANGED, BULK_UPDATE_REQUESTED ->
+                progressionModelExclusionService.checkAndApplyExclusion(event)
 
             else -> error("Unexpected event type ${event.eventType}")
         }

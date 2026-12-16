@@ -30,9 +30,7 @@ class Notifier(
                     attributes = MessageAttributes(BULK_UPDATE_REQUESTED),
                 )
             )
-        }.also { nomisIds ->
-            log.info("Queued {} progression model exclusion checks", nomisIds.size)
-        }
+        }.also { nomisIds -> log.info("Queued {} progression model exclusion checks", nomisIds.size) }
     }
 
     companion object {
