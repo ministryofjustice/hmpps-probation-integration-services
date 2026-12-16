@@ -151,7 +151,7 @@ class LicenceConditionApplier(
                     cvlMapping.mainCategory,
                     cvlMapping.subCategory,
                     if (!cvlMapping.populateNotes) LIMITED_PREFIX else CONDITION_PREFIX,
-                    if (!cvlMapping.populateNotes) null else condition.description,
+                    if (!cvlMapping.populateNotes) null else condition.descriptionOrText,
                     sentencedCase.com
                 )
             } else {
