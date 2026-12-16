@@ -1,4 +1,4 @@
-package uk.gov.justice.digital.hmpps.repository
+package uk.gov.justice.digital.hmpps.repository.shared
 
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query

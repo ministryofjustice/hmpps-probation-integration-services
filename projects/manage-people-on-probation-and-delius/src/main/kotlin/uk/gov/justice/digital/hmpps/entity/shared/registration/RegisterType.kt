@@ -1,4 +1,4 @@
-package uk.gov.justice.digital.hmpps.entity.overview.compliance
+package uk.gov.justice.digital.hmpps.entity.shared.registration
 
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
@@ -6,13 +6,13 @@ import jakarta.persistence.Id
 import jakarta.persistence.Table
 import org.hibernate.annotations.Immutable
 
-@Immutable
 @Entity
-@Table(name = "r_nsi_type")
-class NsiType(
+@Table(name = "r_register_type")
+@Immutable
+class RegisterType(
     @Id
-    @Column(name = "nsi_type_id")
-    val id: Long = 0,
+    @Column(name = "register_type_id")
+    val id: Long,
 
     val code: String,
 

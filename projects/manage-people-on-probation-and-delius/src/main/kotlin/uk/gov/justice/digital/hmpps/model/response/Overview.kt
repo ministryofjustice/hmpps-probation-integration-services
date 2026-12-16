@@ -1,5 +1,6 @@
 package uk.gov.justice.digital.hmpps.model.response
 
+import uk.gov.justice.digital.hmpps.model.shared.CodeDescription
 import java.time.LocalDate
 
 data class Overview(
@@ -8,7 +9,7 @@ data class Overview(
     val previousOrders: OverviewPreviousOrders,
     val compliance: OverviewCompliance,
     val activity: OverviewActivity,
-    val registrations: List<String>,
+    val registrations: List<CodeDescription>,
     val mappa: OverviewMappa,
 )
 

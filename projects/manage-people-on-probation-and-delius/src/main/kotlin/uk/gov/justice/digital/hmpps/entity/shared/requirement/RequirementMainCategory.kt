@@ -15,4 +15,5 @@ class RequirementMainCategory(
     val id: Long,
 
     val code: String,
+    val description: String,
 )

@@ -1,4 +1,4 @@
-package uk.gov.justice.digital.hmpps.entity.overview.event
+package uk.gov.justice.digital.hmpps.entity.shared.event
 
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
@@ -6,7 +6,7 @@ import jakarta.persistence.Id
 import jakarta.persistence.Table
 import org.hibernate.annotations.Immutable
 
-@Entity(name = "OverviewDisposalType")
+@Entity
 @Table(name = "r_disposal_type")
 @Immutable
 class DisposalType(

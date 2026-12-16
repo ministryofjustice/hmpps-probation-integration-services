@@ -2,6 +2,7 @@ package uk.gov.justice.digital.hmpps.entity.shared.requirement
 
 import jakarta.persistence.*
 import org.hibernate.annotations.Immutable
+import org.hibernate.type.NumericBooleanConverter
 
 @Entity
 @Immutable
@@ -16,6 +17,10 @@ class Requirement(
 
     @Column(name = "offender_id")
     val personId: Long,
+
+    @Column(columnDefinition = "number")
+    @Convert(converter = NumericBooleanConverter::class)
+    val softDeleted: Boolean = false,
 
     @ManyToOne
     @JoinColumn(name = "rqmnt_type_main_category_id")

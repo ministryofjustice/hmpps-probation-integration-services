@@ -1,4 +1,4 @@
-package uk.gov.justice.digital.hmpps.service
+package uk.gov.justice.digital.hmpps.service.overview
 
 import org.springframework.stereotype.Service
 import uk.gov.justice.digital.hmpps.entity.overview.Registration.Registration
@@ -14,6 +14,8 @@ import uk.gov.justice.digital.hmpps.model.response.OverviewNextAppointment
 import uk.gov.justice.digital.hmpps.model.response.OverviewOrder
 import uk.gov.justice.digital.hmpps.model.response.OverviewPreviousOrders
 import uk.gov.justice.digital.hmpps.model.response.OverviewSentence
+import uk.gov.justice.digital.hmpps.model.shared.CodeDescription
+import uk.gov.justice.digital.hmpps.model.shared.RarDays
 import uk.gov.justice.digital.hmpps.repository.overview.EventRepository
 import uk.gov.justice.digital.hmpps.repository.overview.NsiRepository
 import uk.gov.justice.digital.hmpps.repository.overview.OverviewContactRepository
@@ -38,23 +40,29 @@ class OverviewService(
         val person = personRepository.findByCrn(crn).orNotFoundBy("CRN", crn)
         val events = eventRepository.findByPerson_Id(person.id)
         val disposalIds = events.mapNotNull { it.disposal?.id }
-        val rarRequirementsByDisposal = if (disposalIds.isEmpty()) emptyMap() else
-            requirementRepository.findByDisposal_Event_Person_IdAndMainCategoryType_Code(person.id, "F")
-                .groupBy { it.disposal.id }
+        val rarDays = disposalIds.mapNotNull { disposalId ->
+            if (requirementRepository.hasRarRequirement(disposalId)) {
+                RarDays(
+                    disposalId,
+                    requirementRepository.countRarDaysScheduled(disposalId, "F").toInt(),
+                    requirementRepository.countRarDaysCompleted(disposalId, "F").toInt()
+                )
+            } else {
+                null
+            }
+        }
         val nextUpcomingAppointment = contactRepository.findUpcomingAppointments(
             person.id
         ).firstOrNull()
         val previousOrderIds = events.filter { !it.activeFlag || it.disposal?.activeFlag == false }.map { it.id }
         val breachCounts = nsiRepository.getBreachCountsByPersonId(person.id)
-        val previousOrderBreaches = nsiRepository.CountPreviousOrderBreaches(person.id)
+        val previousOrderBreaches = nsiRepository.countPreviousOrderBreaches(person.id)
         val registrations = registrationRepository.findByPersonId(person.id)
 
         return Overview(
-            sentences = events.map {
-                it.toOverviewSentence(
-                    rarRequirementsByDisposal.get(it.disposal?.id)
-                        ?.firstOrNull()?.mainCategoryType?.description
-                )
+            sentences = events.map { event ->
+                val rar = rarDays.firstOrNull { it.id == event.disposal?.id }
+                event.toOverviewSentence(rar?.let { "${it.completed} of ${it.scheduled} RAR days completed" })
             },
             nextAppointment = nextUpcomingAppointment?.toOverviewNextAppointment(),
             previousOrders = OverviewPreviousOrders(
@@ -67,7 +75,8 @@ class OverviewService(
                 priorBreachesOnCurrentOrderCount = breachCounts.inactive.toInt(),
             ),
             activity = getActivity(person.id),
-            registrations = registrations.map { it.type.description },
+            registrations = registrations.map { CodeDescription(it.type.code,
+                it.type.description) },
             mappa = getMappa(registrations)
         )
     }

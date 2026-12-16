@@ -1,11 +1,11 @@
-package uk.gov.justice.digital.hmpps.entity.overview.offence
+package uk.gov.justice.digital.hmpps.entity.shared.offence
 
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.Id
 import jakarta.persistence.Table
 
-@Entity(name = "OverviewOffence")
+@Entity
 @Table(name = "r_offence")
 class Offence(
     @Id

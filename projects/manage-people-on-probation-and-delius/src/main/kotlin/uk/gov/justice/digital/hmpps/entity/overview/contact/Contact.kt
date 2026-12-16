@@ -11,6 +11,8 @@ import org.hibernate.annotations.Immutable
 import org.hibernate.annotations.SQLRestriction
 import org.hibernate.type.NumericBooleanConverter
 import org.hibernate.type.YesNoConverter
+import uk.gov.justice.digital.hmpps.entity.shared.contact.ContactOutcome
+import uk.gov.justice.digital.hmpps.entity.shared.contact.ContactType
 import java.time.LocalDate
 import java.time.LocalTime
 
@@ -35,13 +37,20 @@ class Contact(
 
     @Column(columnDefinition = "char(1)")
     @Convert(converter = YesNoConverter::class)
-    var complied: Boolean? = null,
+    val complied: Boolean? = null,
+
+    @Column(columnDefinition = "char(1)")
+    @Convert(converter = YesNoConverter::class)
+    val attended: Boolean? = null,
 
     val description: String?,
 
     @ManyToOne
     @JoinColumn(name = "contact_type_id")
     val type: ContactType,
+
+    @Column(name = "rqmnt_id")
+    val requirementId: Long? = null,
 
     @ManyToOne
     @JoinColumn(name = "contact_outcome_type_id")

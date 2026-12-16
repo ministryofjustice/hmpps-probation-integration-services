@@ -12,8 +12,8 @@ import jakarta.persistence.Table
 import org.hibernate.annotations.Immutable
 import org.hibernate.annotations.SQLRestriction
 import org.hibernate.type.NumericBooleanConverter
-import uk.gov.justice.digital.hmpps.entity.overview.offence.AdditionalOffence
-import uk.gov.justice.digital.hmpps.entity.overview.offence.MainOffence
+import uk.gov.justice.digital.hmpps.entity.shared.offence.AdditionalOffence
+import uk.gov.justice.digital.hmpps.entity.shared.offence.MainOffence
 import uk.gov.justice.digital.hmpps.entity.shared.Person.Person
 
 @Entity(name = "OverviewEvent")

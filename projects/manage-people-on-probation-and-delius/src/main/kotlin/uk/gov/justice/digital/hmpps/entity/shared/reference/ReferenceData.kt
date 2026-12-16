@@ -6,7 +6,7 @@ import jakarta.persistence.Id
 import jakarta.persistence.Table
 import org.hibernate.annotations.Immutable
 
-@Entity(name = "OverviewReferenceData")
+@Entity
 @Table(name = "r_standard_reference_list")
 @Immutable
 class ReferenceData(

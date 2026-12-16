@@ -7,12 +7,11 @@ import jakarta.persistence.Id
 import jakarta.persistence.JoinColumn
 import jakarta.persistence.ManyToOne
 import jakarta.persistence.Table
-import org.hibernate.annotations.Fetch
-import org.hibernate.annotations.FetchMode
 import org.hibernate.annotations.Immutable
 import org.hibernate.annotations.SQLRestriction
 import org.hibernate.type.NumericBooleanConverter
 import uk.gov.justice.digital.hmpps.entity.shared.reference.ReferenceData
+import uk.gov.justice.digital.hmpps.entity.shared.registration.RegisterType
 import java.time.ZonedDateTime
 
 @Entity(name = "OverviewRegistration")

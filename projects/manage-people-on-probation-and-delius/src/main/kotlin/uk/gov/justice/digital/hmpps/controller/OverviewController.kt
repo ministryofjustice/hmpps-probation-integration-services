@@ -1,12 +1,10 @@
 package uk.gov.justice.digital.hmpps.controller
 
-import io.swagger.v3.oas.annotations.Operation
 import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.RestController
-import uk.gov.justice.digital.hmpps.service.OverviewService
-import uk.gov.justice.digital.hmpps.service.UserService
+import uk.gov.justice.digital.hmpps.service.overview.OverviewService
 
 @RestController
 @PreAuthorize("hasAnyRole('PROBATION_API__MANAGE_A_SUPERVISION__CASE_DETAIL','PROBATION_API__MPOP__CASE_DETAIL')")

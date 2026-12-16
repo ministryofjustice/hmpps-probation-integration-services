@@ -1,4 +1,4 @@
-package uk.gov.justice.digital.hmpps.entity.overview.compliance
+package uk.gov.justice.digital.hmpps.entity.shared.compliance
 
 import jakarta.persistence.Column
 import jakarta.persistence.Convert
@@ -12,7 +12,7 @@ import org.hibernate.annotations.SQLRestriction
 import org.hibernate.type.NumericBooleanConverter
 import uk.gov.justice.digital.hmpps.entity.overview.event.Event
 
-@Entity(name = "OverviewNsi")
+@Entity
 @Table(name = "nsi")
 @SQLRestriction("soft_deleted = 0")
 @Immutable

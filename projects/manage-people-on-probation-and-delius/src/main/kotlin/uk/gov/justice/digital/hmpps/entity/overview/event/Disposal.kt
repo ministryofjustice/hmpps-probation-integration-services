@@ -6,13 +6,12 @@ import jakarta.persistence.Entity
 import jakarta.persistence.Id
 import jakarta.persistence.JoinColumn
 import jakarta.persistence.ManyToOne
-import jakarta.persistence.OneToMany
 import jakarta.persistence.OneToOne
 import jakarta.persistence.Table
 import org.hibernate.annotations.Immutable
 import org.hibernate.annotations.SQLRestriction
 import org.hibernate.type.NumericBooleanConverter
-import uk.gov.justice.digital.hmpps.entity.overview.requirement.Requirement
+import uk.gov.justice.digital.hmpps.entity.shared.event.DisposalType
 import java.time.LocalDate
 
 @Entity(name = "OverviewDisposal")
@@ -44,9 +43,6 @@ class Disposal(
     @ManyToOne
     @JoinColumn(name = "disposal_type_id")
     val type: DisposalType,
-
-    @OneToMany(mappedBy = "disposal")
-    val requirements: List<Requirement> = emptyList(),
 
     @Column(name = "soft_deleted", columnDefinition = "number")
     @Convert(converter = NumericBooleanConverter::class)
