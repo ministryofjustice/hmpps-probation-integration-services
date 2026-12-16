@@ -29,7 +29,7 @@ class RegistrationService(
 
     @Transactional
     fun addRegistration(nomisId: String, typeCode: String, occurredAt: ZonedDateTime): Result {
-        // Lock the offender before checking the register so concurrent messages cannot add duplicates.
+        // Lock the offender before checking the register so that concurrent messages cannot add duplicates.
         val person = personRepository.findByNomisId(nomisId) ?: return PersonNotFound
         if (registrationRepository.existsByPersonIdAndTypeCode(person.id, typeCode)) return AlreadyExists
 

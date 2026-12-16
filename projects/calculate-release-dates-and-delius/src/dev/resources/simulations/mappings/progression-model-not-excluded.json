@@ -1,7 +1,7 @@
 {
   "request": {
     "method": "GET",
-    "urlPath": "/crds/has-offences-excluded-from-progression-model/A0002AA",
+    "urlPath": "/crds/operative-sentence-envelope/A0002AA",
     "headers": {
       "Authorization": {
         "equalTo": "Bearer token"
@@ -14,6 +14,11 @@
       "Content-Type": "application/json"
     },
     "jsonBody": {
+      "bookingId": 12345,
+      "sentenceEnvelopeLengthInDays": 365,
+      "earliestSentenceStartDate": "2024-01-01",
+      "isPostRecallSentenceEnvelope": false,
+      "containsAnSDSPlusSentence": false,
       "containsOffenceExcludedFromProgressionModel": false
     }
   }

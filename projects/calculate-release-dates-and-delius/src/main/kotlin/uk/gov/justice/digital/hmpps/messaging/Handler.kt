@@ -19,18 +19,13 @@ class Handler(
     private val telemetryService: TelemetryService,
     private val progressionModelExclusionService: ProgressionModelExclusionService,
 ) : NotificationHandler<HmppsDomainEvent> {
-    @Publish(
-        messages = [Message(title = RELEASE_DATES_CHANGED, payload = Schema(HmppsDomainEvent::class))]
-    )
+    @Publish(messages = [Message(title = RELEASE_DATES_CHANGED, payload = Schema(HmppsDomainEvent::class))])
     override fun handle(notification: Notification<HmppsDomainEvent>) {
         telemetryService.notificationReceived(notification)
         val event = notification.message
 
         when (event.eventType) {
-            RELEASE_DATES_CHANGED -> progressionModelExclusionService.checkAndApplyExclusion(
-                event.nomisId,
-                event.occurredAt
-            )
+            RELEASE_DATES_CHANGED -> progressionModelExclusionService.checkAndApplyExclusion(event)
 
             else -> error("Unexpected event type ${event.eventType}")
         }
