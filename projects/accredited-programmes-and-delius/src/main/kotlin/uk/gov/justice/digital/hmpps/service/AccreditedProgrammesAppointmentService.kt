@@ -47,7 +47,6 @@ class AccreditedProgrammesAppointmentService(
             licenceConditionRepository.getAllByIdIn(others.mapNotNull { it.licenceConditionId }) +
                 licenceConditionRepository.getAllByIdInIncludingTerminated(threeWay.mapNotNull { it.licenceConditionId })
         with(request.appointments) {
-
             appointmentService.bulkCreate(map { request ->
                 val component = requireNotNull(
                     requirements[request.requirementId] ?: licenceConditions[request.licenceConditionId]

@@ -297,6 +297,51 @@ internal class AppointmentControllerIntegrationTest @Autowired constructor(
         }
     }
 
+    @Test
+    fun `can create a post programme review against a terminated requirement`() {
+        val request = createAppointment().copy(
+            requirementId = REQUIREMENTS[3].id,
+            type = CreateAppointmentRequest.Type.THREE_WAY_MEETING,
+        )
+
+        mockMvc.post("/appointments") {
+            withToken()
+            json = request.asList()
+        }.andExpect { status { isCreated() } }
+
+        val appointment = contactRepository.findByExternalReference("${Contact.REFERENCE_PREFIX}${request.reference}")
+        assertThat(appointment?.requirement?.id).isEqualTo(REQUIREMENTS[3].id)
+    }
+
+    @Test
+    fun `can create a post programme review against a terminated licence condition`() {
+        val request = createAppointment().copy(
+            requirementId = null,
+            licenceConditionId = LICENCE_CONDITIONS[2].id,
+            type = CreateAppointmentRequest.Type.THREE_WAY_MEETING,
+        )
+
+        mockMvc.post("/appointments") {
+            withToken()
+            json = request.asList()
+        }.andExpect { status { isCreated() } }
+
+        val appointment = contactRepository.findByExternalReference("${Contact.REFERENCE_PREFIX}${request.reference}")
+        assertThat(appointment?.licenceCondition?.id).isEqualTo(LICENCE_CONDITIONS[2].id)
+    }
+
+    @ParameterizedTest
+    @EnumSource(names = ["PROGRAMME_ATTENDANCE", "PRE_GROUP_ONE_TO_ONE_MEETING"])
+    fun `cannot create an appointment against a terminated requirement`(type: CreateAppointmentRequest.Type) {
+        mockMvc.post("/appointments") {
+            withToken()
+            json = createAppointment().copy(requirementId = REQUIREMENTS[3].id, type = type).asList()
+        }.andExpect { status { isBadRequest() } }
+            .andReturn().response.contentAsJson<ErrorResponse>().also {
+                assertThat(it.message).isEqualTo("Invalid Requirement IDs: [${REQUIREMENTS[3].id}]")
+            }
+    }
+
     @ParameterizedTest
     @EnumSource(CreateAppointmentRequest.Type::class)
     fun `can create an appointment`(type: CreateAppointmentRequest.Type) {
