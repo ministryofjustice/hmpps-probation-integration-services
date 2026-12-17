@@ -12,6 +12,7 @@ class Offence(
     @Column(name = "offence_id")
     val id: Long = 0,
 
+    @Column(columnDefinition = "char(5)")
     val code: String,
 
     val description: String,
