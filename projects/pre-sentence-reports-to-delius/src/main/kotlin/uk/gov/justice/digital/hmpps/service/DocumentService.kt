@@ -17,8 +17,8 @@ import uk.gov.justice.digital.hmpps.entity.Document.Companion.psrUrn
 import uk.gov.justice.digital.hmpps.entity.DocumentRepository
 import uk.gov.justice.digital.hmpps.exception.NotFoundException
 import uk.gov.justice.digital.hmpps.exception.NotFoundException.Companion.orNotFoundBy
-import uk.gov.justice.digital.hmpps.flags.FeatureFlags
 import uk.gov.justice.digital.hmpps.message.HmppsDomainEvent
+import uk.gov.justice.digital.hmpps.messaging.Handler
 import uk.gov.justice.digital.hmpps.messaging.psrId
 import uk.gov.justice.digital.hmpps.messaging.username
 import uk.gov.justice.digital.hmpps.user.AuditUserService
@@ -32,12 +32,7 @@ class DocumentService(
     private val alfrescoUploadClient: AlfrescoUploadClient,
     private val auditUserService: AuditUserService,
     private val courtReportRepository: CourtReportRepository,
-    private val featureFlags: FeatureFlags,
 ) : AuditableService(auditedInteractionService) {
-    companion object {
-        private const val EXTERNAL_STATUS_FEATURE_FLAG = "psr-external-status"
-    }
-
     fun uploadDocument(event: HmppsDomainEvent, file: ByteArray, status: String, wip: String, externalStatus: String?) =
         audit(BusinessInteractionCode.UPLOAD_DOCUMENT) {
             check(file.isPdf()) { "Invalid PDF file: ${event.detailUrl}" }
@@ -52,7 +47,7 @@ class DocumentService(
             nullIfNotFound { alfrescoUploadClient.delete(document.alfrescoId) }
             document.alfrescoId = alfrescoUploadClient.upload(document.toMultipart(file)).id
             documentRepository.save(document)
-            if (featureFlags.enabled(EXTERNAL_STATUS_FEATURE_FLAG) && externalStatus != null) {
+            if (externalStatus == Handler.EXTERNAL_STATUS_COMPLETED) {
                 documentRepository.updateExternalStatusByDocumentId(document.id, externalStatus)
             }
             updateCourtReport(document.courtReport.id, event.occurredAt)
