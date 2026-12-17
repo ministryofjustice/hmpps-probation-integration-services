@@ -21,6 +21,7 @@ import uk.gov.justice.digital.hmpps.entity.CourtReportRepository
 import uk.gov.justice.digital.hmpps.entity.DocumentRepository
 import uk.gov.justice.digital.hmpps.message.MessageAttributes
 import uk.gov.justice.digital.hmpps.messaging.Handler.Companion.PRE_SENTENCE_REPORT_COMPLETED
+import uk.gov.justice.digital.hmpps.messaging.Handler.Companion.PRE_SENTENCE_REPORT_REOPENED
 import uk.gov.justice.digital.hmpps.telemetry.TelemetryMessagingExtensions.notificationReceived
 import java.time.ZonedDateTime
 import java.time.temporal.ChronoUnit
@@ -158,6 +159,29 @@ internal class MessagingIntegrationTest @Autowired constructor(
     }
 
     @Test
+    fun `psr is reopened`() {
+        val notification = prepNotification(PRE_SENTENCE_REPORT_REOPENED)
+
+        channelManager.getChannel(queueName).publishAndWait(notification)
+
+        verify(telemetryService).notificationReceived(notification)
+        verify(telemetryService).trackEvent(
+            "DocumentReopened",
+            mapOf(
+                "crn" to "X012771",
+                "psrId" to "00000000-0000-0000-0000-000000000001",
+                "username" to "TestUser"
+            ),
+            mapOf()
+        )
+
+        val document = documentRepository.findById(FINAL_DOCUMENT.id).get()
+        assertThat(document.status).isEqualTo("N")
+        assertThat(document.workInProgress).isEqualTo("Y")
+        wireMockServer.verify(1, postRequestedFor(urlEqualTo("/alfresco/uploadnew")).withAlfrescoHeaders())
+    }
+
+    @Test
     fun `locked event is ignored`() {
         val notification = prepNotification("pre-sentence.report.locked")
         val originalDocument = documentRepository.findById(FINAL_DOCUMENT.id).get()
@@ -185,14 +209,17 @@ internal class MessagingIntegrationTest @Autowired constructor(
 
     @ParameterizedTest
     @CsvSource(
-        "pre-sentence.report.created, Y, true, EXISTING_STATUS",
-        "pre-sentence.report.created, Y, false, EXISTING_STATUS",
-        "pre-sentence.report.completed, N, true, COMPLETED",
-        "pre-sentence.report.completed, N, false, EXISTING_STATUS"
+        "pre-sentence.report.created, Y, N, true, EXISTING_STATUS",
+        "pre-sentence.report.created, Y, N, false, EXISTING_STATUS",
+        "pre-sentence.report.completed, N, N, true, COMPLETED",
+        "pre-sentence.report.completed, N, N, false, EXISTING_STATUS",
+        "pre-sentence.report.reopened, N, Y, true, IN_PROGRESS",
+        "pre-sentence.report.reopened, N, Y, false, EXISTING_STATUS"
     )
-    fun `external status is only updated for completed reports when feature flag is enabled`(
+    fun `external status is only updated when feature flag is enabled`(
         eventType: String,
         status: String,
+        workInProgress: String,
         featureFlagEnabled: Boolean,
         externalStatus: String
     ) {
@@ -210,7 +237,7 @@ internal class MessagingIntegrationTest @Autowired constructor(
 
             val document = documentRepository.findById(FINAL_DOCUMENT.id).get()
             assertThat(document.status).isEqualTo(status)
-            assertThat(document.workInProgress).isEqualTo("N")
+            assertThat(document.workInProgress).isEqualTo(workInProgress)
             assertThat(
                 jdbcTemplate.queryForObject(
                     "select external_status from document where document_id = ?",
