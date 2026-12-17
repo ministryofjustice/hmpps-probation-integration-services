@@ -82,8 +82,8 @@ interface ContactRepository : JpaRepository<Contact, Long> {
         where c.requirement.id = :id
         and c.date > :date
         and c.outcome is null
-        and c.type.code <> 'CAPZ'
         and exists (select 1 from User u where u.id = c.createdByUserId and u.systemUser = false)
+        and not exists (select 1 from ContactType t where t.id = c.type.id and t.code = 'CAPZ')
         """
     )]
     fun deleteFutureRequirementContacts(id: Long, date: LocalDate)
@@ -95,8 +95,8 @@ interface ContactRepository : JpaRepository<Contact, Long> {
         where c.licenceCondition.id = :id
         and c.date > :date
         and c.outcome is null
-        and c.type.code <> 'CAPZ'
         and exists (select 1 from User u where u.id = c.createdByUserId and u.systemUser = false)
+        and not exists (select 1 from ContactType t where t.id = c.type.id and t.code = 'CAPZ')
         """
     )]
     fun deleteFutureLicenceConditionContacts(id: Long, date: LocalDate)
