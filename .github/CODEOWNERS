@@ -1,7 +1,9 @@
 * @ministryofjustice/probation-integration
 buildSrc/build.gradle.kts
 build.gradle.kts
+/gradle.properties
 settings.gradle.kts
+/buildSrc/settings.gradle.kts
 .github/actions
 .github/workflows
 **/Dockerfile
