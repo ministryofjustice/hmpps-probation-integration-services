@@ -5,8 +5,10 @@ import com.asyncapi.kotlinasyncapi.annotation.channel.Channel
 import com.asyncapi.kotlinasyncapi.annotation.channel.Message
 import com.asyncapi.kotlinasyncapi.annotation.channel.Publish
 import io.sentry.Sentry
+import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.annotation.Primary
 import org.springframework.stereotype.Component
+import org.springframework.web.client.RestClientException
 import uk.gov.justice.digital.hmpps.converter.NotificationConverter
 import uk.gov.justice.digital.hmpps.dto.InsertPersonResult
 import uk.gov.justice.digital.hmpps.dto.InsertRemandDTO
@@ -38,6 +40,7 @@ class Handler(
     private val offenceService: OffenceService,
     private val corePersonClient: CorePersonClient,
     private val notifier: Notifier,
+    @Value($$"${integrations.core-person-record.retry-interval:1000}") private val retryInterval: Long,
 ) : NotificationHandler<CommonPlatformHearing> {
 
     @Publish(messages = [Message(title = "COMMON_PLATFORM_HEARING", payload = Schema(CommonPlatformHearing::class))])
@@ -134,17 +137,16 @@ class Handler(
         telemetryService.trackEvent("PersonCreated", telemetryProperties)
         telemetryService.trackEvent("EventCreated", telemetryProperties)
 
-        retry(3, delay = Duration.ofSeconds(1)) {
-            corePersonClient.createPersonRecord(insertRemandDTO.defendant.id, personResult.toCorePersonRequest())
-        }.apply {
-            if (statusCode.is2xxSuccessful) {
-                telemetryService.trackEvent("CPRRecordCreated", telemetryProperties)
-            } else {
-                Sentry.setExtra("defendantId", insertRemandDTO.defendant.id)
-                Sentry.setExtra("CRN", personResult.person.crn)
-                Sentry.captureException(RuntimeException("Failed to link core person record"))
-                telemetryService.trackEvent("CPRCreateEndpointFailed", telemetryProperties)
+        try {
+            retry(5, delay = Duration.ofMillis(retryInterval)) {
+                corePersonClient.createPersonRecord(insertRemandDTO.defendant.id, personResult.toCorePersonRequest())
             }
+            telemetryService.trackEvent("CPRRecordCreated", telemetryProperties)
+        } catch (e: RestClientException) {
+            Sentry.captureException(RuntimeException("Failed to link core person record", e)) { scope ->
+                telemetryProperties.forEach { scope.setExtra(it.key, it.value) }
+            }
+            telemetryService.trackEvent("CPRCreateEndpointFailed", telemetryProperties)
         }
 
         notifier.caseCreated(personResult.person)

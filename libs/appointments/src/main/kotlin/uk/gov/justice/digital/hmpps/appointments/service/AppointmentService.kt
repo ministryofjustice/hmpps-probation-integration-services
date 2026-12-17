@@ -106,7 +106,7 @@ class AppointmentService internal constructor(
         }
 
         chunks.forEach { appointmentRepository.softDeleteByExternalReferenceIn(it) }
-        appointments.onEach { it.audit(BusinessInteractionCode.DELETE_CONTACT) }
+        appointments.forEach { it.audit(BusinessInteractionCode.DELETE_CONTACT) }
         return appointments.map { Appointment(it) }
     }
 

@@ -22,7 +22,7 @@
         {
           "type": "STANDARD",
           "code": "AdditionalLcTwo",
-          "description": "Additional Licence Condition Two"
+          "text": "Additional Licence Condition Two"
         },
         {
           "type": "STANDARD",

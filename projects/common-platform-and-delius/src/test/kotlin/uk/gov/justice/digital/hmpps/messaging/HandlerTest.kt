@@ -1,13 +1,12 @@
 package uk.gov.justice.digital.hmpps.messaging
 
+import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
-import org.mockito.InjectMocks
 import org.mockito.Mock
 import org.mockito.Mockito.anyMap
 import org.mockito.junit.jupiter.MockitoExtension
 import org.mockito.kotlin.*
-import org.springframework.http.ResponseEntity
 import uk.gov.justice.digital.hmpps.converter.NotificationConverter
 import uk.gov.justice.digital.hmpps.data.generator.*
 import uk.gov.justice.digital.hmpps.dto.InsertEventResult
@@ -53,8 +52,22 @@ internal class HandlerTest {
     @Mock
     lateinit var corePersonClient: CorePersonClient
 
-    @InjectMocks
     lateinit var handler: Handler
+
+    @BeforeEach
+    fun beforeEach() {
+        handler = Handler(
+            converter,
+            telemetryService,
+            personService,
+            featureFlags,
+            remandService,
+            offenceService,
+            corePersonClient,
+            notifier,
+            0
+        )
+    }
 
     @Test
     fun `inserts records when probation search match is not found`() {
@@ -62,7 +75,6 @@ internal class HandlerTest {
 
         corePersonHasNoCrn()
         featureFlagIsEnabled(true)
-        whenever(corePersonClient.createPersonRecord(any(), any())).thenReturn(ResponseEntity.status(500).build())
 
         val notification = Notification(message = MessageGenerator.COMMON_PLATFORM_EVENT)
         handler.handle(notification)
@@ -193,7 +205,6 @@ internal class HandlerTest {
 
         corePersonHasNoCrn()
         featureFlagIsEnabled(true)
-        whenever(corePersonClient.createPersonRecord(any(), any())).thenReturn(ResponseEntity.status(500).build())
 
         val notification = Notification(message = MessageGenerator.COMMON_PLATFORM_EVENT)
         handler.handle(notification)

@@ -25,6 +25,7 @@ class Handler(
         messages = [
             Message(name = PRE_SENTENCE_REPORT_CREATED, payload = Schema(HmppsDomainEvent::class)),
             Message(name = PRE_SENTENCE_REPORT_COMPLETED, payload = Schema(HmppsDomainEvent::class)),
+            Message(name = PRE_SENTENCE_REPORT_REOPENED, payload = Schema(HmppsDomainEvent::class)),
         ]
     )
     override fun handle(notification: Notification<HmppsDomainEvent>) {
@@ -37,8 +38,13 @@ class Handler(
             }
 
             PRE_SENTENCE_REPORT_COMPLETED -> {
-                documentService.uploadDocument(notification.message, file, "N", "N", "COMPLETED")
+                documentService.uploadDocument(notification.message, file, "N", "N", EXTERNAL_STATUS_COMPLETED)
                 telemetryService.trackEvent("DocumentMarkedAsCompleted", notification.message.telemetry())
+            }
+
+            PRE_SENTENCE_REPORT_REOPENED -> {
+                documentService.uploadDocument(notification.message, file, "N", "Y", EXTERNAL_STATUS_IN_PROGRESS)
+                telemetryService.trackEvent("DocumentReopened", notification.message.telemetry())
             }
 
             else -> {
@@ -50,6 +56,9 @@ class Handler(
     companion object {
         const val PRE_SENTENCE_REPORT_CREATED = "pre-sentence.report.created"
         const val PRE_SENTENCE_REPORT_COMPLETED = "pre-sentence.report.completed"
+        const val PRE_SENTENCE_REPORT_REOPENED = "pre-sentence.report.reopened"
+        const val EXTERNAL_STATUS_COMPLETED = "COMPLETED"
+        const val EXTERNAL_STATUS_IN_PROGRESS = "IN_PROGRESS"
     }
 }
 

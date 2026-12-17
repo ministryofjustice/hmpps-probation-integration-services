@@ -6,6 +6,8 @@ import org.hibernate.annotations.SQLRestriction
 import org.hibernate.type.NumericBooleanConverter
 import org.springframework.data.jpa.repository.JpaRepository
 import uk.gov.justice.digital.hmpps.integrations.delius.overview.entity.Disposal
+import uk.gov.justice.digital.hmpps.integrations.delius.referencedata.entity.ReferenceData
+import java.time.LocalDate
 import java.time.ZonedDateTime
 
 @Entity
@@ -25,6 +27,10 @@ class Custody(
 
     @OneToMany(mappedBy = "custody")
     val releases: List<Release> = listOf(),
+
+    @OneToMany(mappedBy = "custody")
+    @SQLRestriction("key_date_type_id = (select sed.standard_reference_list_id from r_standard_reference_list sed where sed.code_value = 'SED')")
+    val sentenceExpiryDate: Set<KeyDate> = emptySet(),
 
     @Column(columnDefinition = "number")
     @Convert(converter = NumericBooleanConverter::class)
@@ -58,4 +64,29 @@ class Release(
     @Column(columnDefinition = "number")
     @Convert(converter = NumericBooleanConverter::class)
     val softDeleted: Boolean
+)
+
+@Immutable
+@Table(name = "key_date")
+@Entity
+@SQLRestriction("soft_deleted = 0")
+class KeyDate(
+    @Id
+    @Column(name = "key_date_id")
+    val id: Long,
+
+    @ManyToOne
+    @JoinColumn(name = "custody_id")
+    val custody: Custody,
+
+    @ManyToOne
+    @JoinColumn(name = "key_date_type_id")
+    val type: ReferenceData,
+
+    @Column(name = "key_date")
+    val date: LocalDate,
+
+    @Column(columnDefinition = "number")
+    @Convert(converter = NumericBooleanConverter::class)
+    val softDeleted: Boolean = false
 )

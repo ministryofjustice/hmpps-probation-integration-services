@@ -24,7 +24,8 @@ object DocumentGenerator {
         lastUpdatedUserId = IdGenerator.getAndIncrement(),
         createdDatetime = ZonedDateTime.now(),
         lastSaved = ZonedDateTime.now(),
-        id = IdGenerator.getAndIncrement()
+        id = IdGenerator.getAndIncrement(),
+        externalStatus = "EXISTING_STATUS"
     )
 
     val FINAL_DOCUMENT = Document(
@@ -41,6 +42,7 @@ object DocumentGenerator {
         lastUpdatedUserId = IdGenerator.getAndIncrement(),
         createdDatetime = ZonedDateTime.now(),
         lastSaved = ZonedDateTime.now(),
-        id = IdGenerator.getAndIncrement()
+        id = IdGenerator.getAndIncrement(),
+        externalStatus = "EXISTING_STATUS"
     )
 }

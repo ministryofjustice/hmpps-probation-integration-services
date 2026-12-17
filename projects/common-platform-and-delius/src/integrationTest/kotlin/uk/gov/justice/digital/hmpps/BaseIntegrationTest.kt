@@ -30,9 +30,10 @@ import java.io.ByteArrayInputStream
 @SpringBootTest(
     webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
     properties = [
+        "integrations.core-person-record.retry-interval=0",
         "spring.cloud.aws.credentials.access-key=test",
         "spring.cloud.aws.credentials.secret-key=test",
-        "spring.cloud.aws.sqs.endpoint=http://localhost:\${dev.wiremock.port}"
+        $$"spring.cloud.aws.sqs.endpoint=http://localhost:${dev.wiremock.port}",
     ]
 )
 internal abstract class BaseIntegrationTest {
