@@ -10,6 +10,7 @@ import uk.gov.justice.digital.hmpps.data.generator.LicenceConditionGenerator.LC_
 import uk.gov.justice.digital.hmpps.data.generator.LicenceConditionGenerator.LC_WITH_NOTES_WITHOUT_ADDED_BY
 import uk.gov.justice.digital.hmpps.data.generator.LicenceConditionGenerator.LIC_COND_MAIN_CAT
 import uk.gov.justice.digital.hmpps.data.generator.LicenceConditionGenerator.LIC_COND_SUB_CAT
+import uk.gov.justice.digital.hmpps.data.generator.CustodyGenerator.SENTENCE_EXPIRY_DATE
 import uk.gov.justice.digital.hmpps.data.generator.PersonGenerator
 import uk.gov.justice.digital.hmpps.data.generator.PersonGenerator.ACTIVE_ORDER
 import uk.gov.justice.digital.hmpps.data.generator.PersonGenerator.EVENT_1
@@ -131,6 +132,7 @@ class SentencesIntegrationTest : IntegrationTestBase() {
         assertEquals(PersonGenerator.CUSTODY_EVENT.eventNumber, custodySentence.eventNumber)
         assertEquals("Custody Sentence Type", custodySentence.order?.description)
         assertEquals(SentenceType.CUSTODY, custodySentence.order?.sentenceType)
+        assertEquals(SENTENCE_EXPIRY_DATE, custodySentence.order?.endDate)
         assertEquals(true, custodySentence.order?.earlyTermination)
     }
 

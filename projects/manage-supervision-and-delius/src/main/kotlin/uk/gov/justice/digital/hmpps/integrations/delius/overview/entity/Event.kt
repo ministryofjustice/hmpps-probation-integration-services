@@ -156,11 +156,14 @@ class Disposal(
     @Convert(converter = NumericBooleanConverter::class)
     val softDeleted: Boolean,
 
+    @OneToOne(mappedBy = "disposal")
+    val custody: Custody? = null,
+
     @Id
     @Column(name = "disposal_id")
     val id: Long
 ) {
-    fun expectedEndDate() = enteredEndDate ?: notionalEndDate
+    fun expectedEndDate() = custody?.sentenceExpiryDate?.firstOrNull()?.date ?: enteredEndDate ?: notionalEndDate
 }
 
 @Entity
@@ -267,4 +270,54 @@ class Offence(
     val category: String
 )
 
+@Immutable
+@Table(name = "custody")
+@Entity(name = "OverviewCustody")
+@SQLRestriction("soft_deleted = 0")
+class Custody(
+    @Id
+    @Column(name = "custody_id")
+    val id: Long,
+
+    @OneToOne
+    @JoinColumn(name = "disposal_id")
+    val disposal: Disposal,
+
+    @ManyToOne
+    @JoinColumn(name = "custodial_status_id")
+    val status: ReferenceData,
+
+    @OneToMany(mappedBy = "custody")
+    @SQLRestriction("key_date_type_id = (select sed.standard_reference_list_id from r_standard_reference_list sed where sed.code_value = 'SED')")
+    val sentenceExpiryDate: Set<KeyDate>,
+
+    @Column(columnDefinition = "number")
+    @Convert(converter = NumericBooleanConverter::class)
+    val softDeleted: Boolean = false
+)
+
+@Immutable
+@Table(name = "key_date")
+@Entity
+@SQLRestriction("soft_deleted = 0")
+class KeyDate(
+    @Id
+    @Column(name = "key_date_id")
+    val id: Long,
+
+    @ManyToOne
+    @JoinColumn(name = "custody_id")
+    val custody: Custody,
+
+    @ManyToOne
+    @JoinColumn(name = "key_date_type_id")
+    val type: ReferenceData,
+
+    @Column(name = "key_date")
+    var date: LocalDate,
+
+    @Column(columnDefinition = "number")
+    @Convert(converter = NumericBooleanConverter::class)
+    val softDeleted: Boolean = false
+)
 

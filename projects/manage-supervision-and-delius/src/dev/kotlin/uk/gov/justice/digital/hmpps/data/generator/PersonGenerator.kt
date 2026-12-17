@@ -59,7 +59,12 @@ object PersonGenerator {
         court = CourtGenerator.BHAM,
         convictionDate = LocalDate.now(),
     )
-    val CUSTODY_DISPOSAL = generateDisposal(CUSTODY_EVENT, type = CUSTODY_DISPOSAL_TYPE)
+    val CUSTODY_DISPOSAL = generateDisposal(
+        CUSTODY_EVENT,
+        type = CUSTODY_DISPOSAL_TYPE,
+        enteredEndDate = LocalDate.of(2028, 1, 1),
+        notionalEndDate = LocalDate.of(2029, 1, 1)
+    )
     val EVENT_1 = generateEvent(
         OVERVIEW,
         eventNumber = "7654321",
@@ -605,7 +610,7 @@ object PersonGenerator {
         terminationDate,
         active,
         softDeleted,
-        id
+        id = id
     )
 
     fun generateOffence(
