@@ -13,7 +13,6 @@ import jakarta.persistence.Convert
 import org.hibernate.type.NumericBooleanConverter
 import uk.gov.justice.digital.hmpps.entity.overview.event.Disposal
 
-
 @Immutable
 @Table(name = "custody")
 @Entity(name = "OverviewCustody")
