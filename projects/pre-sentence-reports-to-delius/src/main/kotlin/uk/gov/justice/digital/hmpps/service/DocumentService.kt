@@ -47,10 +47,12 @@ class DocumentService(
             nullIfNotFound { alfrescoUploadClient.delete(document.alfrescoId) }
             document.alfrescoId = alfrescoUploadClient.upload(document.toMultipart(file)).id
             documentRepository.save(document)
-            if (externalStatus == Handler.EXTERNAL_STATUS_COMPLETED) {
+            if (externalStatus != null) {
                 documentRepository.updateExternalStatusByDocumentId(document.id, externalStatus)
             }
-            updateCourtReport(document.courtReport.id, event.occurredAt)
+            if (externalStatus == Handler.EXTERNAL_STATUS_COMPLETED) {
+                updateCourtReport(document.courtReport.id, event.occurredAt)
+            }
         }
 
     fun updateCourtReport(id: Long, occurredAt: ZonedDateTime) {

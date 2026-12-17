@@ -53,6 +53,9 @@ class Document(
     @Id
     @Column(name = "document_id")
     val id: Long,
+
+    @Column(name = "external_status")
+    var externalStatus: String? = null,
 ) {
     companion object {
         const val PSR_DOCUMENT_PREFIX = "urn:uk:gov:hmpps:pre-sentence-service:report:"
