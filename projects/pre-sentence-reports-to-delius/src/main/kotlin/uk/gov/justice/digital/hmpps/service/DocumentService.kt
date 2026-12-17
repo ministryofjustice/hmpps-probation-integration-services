@@ -44,12 +44,12 @@ class DocumentService(
             document.createdDatetime = ZonedDateTime.now()
             document.lastUpdatedUserId = auditUserService.findUser(event.username)?.id
                 ?: throw NotFoundException("User", "username", event.username)
+            if (externalStatus != null) {
+                document.externalStatus = externalStatus
+            }
             nullIfNotFound { alfrescoUploadClient.delete(document.alfrescoId) }
             document.alfrescoId = alfrescoUploadClient.upload(document.toMultipart(file)).id
             documentRepository.save(document)
-            if (externalStatus != null) {
-                documentRepository.updateExternalStatusByDocumentId(document.id, externalStatus)
-            }
             if (externalStatus == Handler.EXTERNAL_STATUS_COMPLETED) {
                 updateCourtReport(document.courtReport.id, event.occurredAt)
             }
