@@ -92,6 +92,8 @@ interface EventRepository : JpaRepository<Event, Long> {
         "SELECT e FROM Event e " +
             "LEFT JOIN FETCH e.disposal d " +
             "LEFT JOIN FETCH d.type t  " +
+            "LEFT JOIN FETCH d.custody c " +
+            "LEFT JOIN FETCH c.sentenceExpiryDate " +
             "LEFT JOIN FETCH e.mainOffence m " +
             "LEFT JOIN FETCH e.additionalOffences ao " +
             "LEFT JOIN FETCH m.offence mo " +
@@ -320,4 +322,3 @@ class KeyDate(
     @Convert(converter = NumericBooleanConverter::class)
     val softDeleted: Boolean = false
 )
-
