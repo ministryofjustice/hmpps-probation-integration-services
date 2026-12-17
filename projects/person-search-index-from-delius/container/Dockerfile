@@ -18,13 +18,12 @@ RUN microdnf install -y jq gettext \
 USER 1000
 
 RUN LS_JAVA_OPTS='-Xmx2G' bin/logstash-plugin install logstash-input-opensearch && \
-    LS_JAVA_OPTS='-Xmx2G' bin/logstash-plugin install logstash-output-opensearch
-
-RUN LS_JAVA_OPTS='-Xmx2G' bin/logstash-plugin remove \
-    logstash-integration-kafka logstash-filter-elastic_integration \
-    logstash-input-azure_event_hubs logstash-input-beats \
-    logstash-input-elastic_serverless_forwarder logstash-integration-logstash \
-    logstash-input-http logstash-input-graphite logstash-input-tcp
+    LS_JAVA_OPTS='-Xmx2G' bin/logstash-plugin install logstash-output-opensearch && \
+    LS_JAVA_OPTS='-Xmx2G' bin/logstash-plugin remove \
+        logstash-integration-kafka logstash-filter-elastic_integration \
+        logstash-input-azure_event_hubs logstash-input-beats \
+        logstash-input-elastic_serverless_forwarder logstash-integration-logstash \
+        logstash-input-http logstash-input-graphite logstash-input-tcp
 
 COPY --chown=logstash ojdbc11.jar /etc/logstash/
 COPY --chown=logstash config /usr/share/logstash/config
