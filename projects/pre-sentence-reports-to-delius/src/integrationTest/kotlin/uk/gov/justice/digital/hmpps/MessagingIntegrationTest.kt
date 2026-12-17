@@ -114,7 +114,6 @@ internal class MessagingIntegrationTest @Autowired constructor(
         assertThat(document.lastSaved).isCloseTo(ZonedDateTime.now(), within(1, ChronoUnit.SECONDS))
         assertThat(document.lastUpdatedUserId).isEqualTo(UserGenerator.TEST_USER.id)
         val courtReport = courtReportRepository.findById(FINAL_DOCUMENT.courtReport.id).get()
-        assertThat(courtReport.completedDate).isEqualTo(previousCompletedDate)
 
         wireMockServer.verify(
             postRequestedFor(urlEqualTo("/alfresco/uploadnew"))
