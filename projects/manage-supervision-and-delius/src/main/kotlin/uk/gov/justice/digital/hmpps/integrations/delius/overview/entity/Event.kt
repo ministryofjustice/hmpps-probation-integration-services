@@ -13,6 +13,7 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import uk.gov.justice.digital.hmpps.integrations.delius.referencedata.entity.ReferenceData
 import uk.gov.justice.digital.hmpps.integrations.delius.sentence.entity.Court
+import uk.gov.justice.digital.hmpps.integrations.delius.sentence.entity.Custody
 import java.time.LocalDate
 import java.time.ZonedDateTime
 
@@ -89,19 +90,19 @@ class Event(
 interface EventRepository : JpaRepository<Event, Long> {
 
     @Query(
-        "SELECT e FROM Event e " +
-            "LEFT JOIN FETCH e.disposal d " +
-            "LEFT JOIN FETCH d.type t  " +
-            "LEFT JOIN FETCH d.custody c " +
-            "LEFT JOIN FETCH c.sentenceExpiryDate " +
-            "LEFT JOIN FETCH e.mainOffence m " +
-            "LEFT JOIN FETCH e.additionalOffences ao " +
-            "LEFT JOIN FETCH m.offence mo " +
-            "LEFT JOIN FETCH ao.offence aoo " +
-            "LEFT JOIN FETCH d.terminationReason tr " +
-            "LEFT JOIN FETCH d.lengthUnit lu " +
-            "WHERE e.personId = :personId " +
-            "ORDER BY e.dateCreated DESC"
+        """SELECT e FROM Event e
+            LEFT JOIN FETCH e.disposal d
+            LEFT JOIN FETCH d.type t
+            LEFT JOIN FETCH d.custody c
+            LEFT JOIN FETCH c.sentenceExpiryDate sed
+            LEFT JOIN FETCH e.mainOffence m
+            LEFT JOIN FETCH e.additionalOffences ao
+            LEFT JOIN FETCH m.offence mo
+            LEFT JOIN FETCH ao.offence aoo
+            LEFT JOIN FETCH d.terminationReason tr
+            LEFT JOIN FETCH d.lengthUnit lu
+            WHERE e.personId = :personId
+            ORDER BY e.dateCreated DESC"""
     )
     fun findByPersonId(personId: Long): List<Event>
 
@@ -270,55 +271,4 @@ class Offence(
 
     @Column(name = "main_category_description")
     val category: String
-)
-
-@Immutable
-@Table(name = "custody")
-@Entity(name = "OverviewCustody")
-@SQLRestriction("soft_deleted = 0")
-class Custody(
-    @Id
-    @Column(name = "custody_id")
-    val id: Long,
-
-    @OneToOne
-    @JoinColumn(name = "disposal_id")
-    val disposal: Disposal,
-
-    @ManyToOne
-    @JoinColumn(name = "custodial_status_id")
-    val status: ReferenceData,
-
-    @OneToMany(mappedBy = "custody")
-    @SQLRestriction("key_date_type_id = (select sed.standard_reference_list_id from r_standard_reference_list sed where sed.code_value = 'SED')")
-    val sentenceExpiryDate: Set<KeyDate>,
-
-    @Column(columnDefinition = "number")
-    @Convert(converter = NumericBooleanConverter::class)
-    val softDeleted: Boolean = false
-)
-
-@Immutable
-@Table(name = "key_date")
-@Entity
-@SQLRestriction("soft_deleted = 0")
-class KeyDate(
-    @Id
-    @Column(name = "key_date_id")
-    val id: Long,
-
-    @ManyToOne
-    @JoinColumn(name = "custody_id")
-    val custody: Custody,
-
-    @ManyToOne
-    @JoinColumn(name = "key_date_type_id")
-    val type: ReferenceData,
-
-    @Column(name = "key_date")
-    var date: LocalDate,
-
-    @Column(columnDefinition = "number")
-    @Convert(converter = NumericBooleanConverter::class)
-    val softDeleted: Boolean = false
 )

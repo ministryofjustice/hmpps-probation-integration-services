@@ -328,21 +328,11 @@ class DataLoader(dataManager: DataManager, private val jdbcTemplate: JdbcTemplat
             CustodyGenerator.SENTENCE_EXPIRY_DATE_TYPE,
             CustodyGenerator.CUSTODY_1,
             CustodyGenerator.CUSTODY_2,
+            CustodyGenerator.SENTENCE_EXPIRY_KEY_DATE,
             CustodyGenerator.RELEASE_1,
             CustodyGenerator.RELEASE_2,
             CustodyGenerator.RELEASE_3,
             ContactGenerator.RQMNT_CONTACT_TYPE,
-        )
-        jdbcTemplate.update(
-            """
-                INSERT INTO key_date (key_date_id, custody_id, key_date_type_id, key_date, soft_deleted)
-                VALUES (?, ?, ?, ?, ?)
-            """.trimIndent(),
-            CustodyGenerator.SENTENCE_EXPIRY_KEY_DATE_ID,
-            CustodyGenerator.CUSTODY_2.id,
-            CustodyGenerator.SENTENCE_EXPIRY_DATE_TYPE.id,
-            java.sql.Date.valueOf(CustodyGenerator.SENTENCE_EXPIRY_DATE),
-            0
         )
         // Save the old contact then backdate its created_datetime via JDBC to bypass @CreatedDate auditing
         save(NonComplianceGenerator.OLD_UNACCEPTABLE_ABSENCE_CONTACT)
