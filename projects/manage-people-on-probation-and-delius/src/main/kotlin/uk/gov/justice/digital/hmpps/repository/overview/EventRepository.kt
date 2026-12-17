@@ -10,7 +10,6 @@ interface EventRepository : JpaRepository<Event, Long> {
             "disposal",
             "disposal.type",
             "disposal.custody",
-            "disposal.custody.status",
             "disposal.custody.sentenceExpiryDate",
             "disposal.custody.sentenceExpiryDate.type",
             "person",

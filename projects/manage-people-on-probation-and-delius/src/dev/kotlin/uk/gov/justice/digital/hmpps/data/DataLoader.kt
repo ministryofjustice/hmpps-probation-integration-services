@@ -31,7 +31,6 @@ class DataLoader(dataManager: DataManager) : BaseDataLoader(dataManager) {
             OverviewGenerator.EVENT,
             OverviewGenerator.DISPOSAL_TYPE,
             OverviewGenerator.DISPOSAL,
-            OverviewGenerator.CUSTODY_STATUS,
             OverviewGenerator.SENTENCE_EXPIRY_TYPE,
             OverviewGenerator.OTHER_KEY_DATE_TYPE,
             OverviewGenerator.CUSTODY,

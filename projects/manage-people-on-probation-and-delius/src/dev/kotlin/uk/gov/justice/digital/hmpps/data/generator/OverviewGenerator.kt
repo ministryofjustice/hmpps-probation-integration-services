@@ -39,10 +39,9 @@ object OverviewGenerator {
         id(), EVENT, 12, LocalDate.of(2024, 1, 1), LocalDate.of(2025, 1, 1),
         LocalDate.of(2026, 1, 1), true, DISPOSAL_TYPE
     )
-    val CUSTODY_STATUS = ReferenceData(id(), "CUSTODY", "Custody")
     val SENTENCE_EXPIRY_TYPE = ReferenceData(id(), "SED", "Sentence expiry date")
     val OTHER_KEY_DATE_TYPE = ReferenceData(id(), "OTHER_DATE", "Other key date")
-    val CUSTODY = Custody(id(), DISPOSAL, CUSTODY_STATUS)
+    val CUSTODY = Custody(id(), DISPOSAL)
     val SENTENCE_EXPIRY_DATE = KeyDate(id(), CUSTODY, SENTENCE_EXPIRY_TYPE, LocalDate.of(2027, 1, 1))
     val OTHER_KEY_DATE = KeyDate(id(), CUSTODY, OTHER_KEY_DATE_TYPE, LocalDate.of(2028, 1, 1))
     val DELETED_SENTENCE_EXPIRY_DATE =
@@ -55,7 +54,7 @@ object OverviewGenerator {
         id(), ENDED_DISPOSAL_EVENT, 6, LocalDate.of(2022, 1, 1), LocalDate.of(2023, 1, 1),
         LocalDate.of(2024, 1, 1), false, DISPOSAL_TYPE
     )
-    val CUSTODY_WITHOUT_EXPIRY = Custody(id(), ENDED_DISPOSAL, CUSTODY_STATUS)
+    val CUSTODY_WITHOUT_EXPIRY = Custody(id(), ENDED_DISPOSAL)
     val NON_EXPIRY_KEY_DATE =
         KeyDate(id(), CUSTODY_WITHOUT_EXPIRY, OTHER_KEY_DATE_TYPE, LocalDate.of(2030, 1, 1))
     val CURRENT_ONLY_DISPOSAL = Disposal(
