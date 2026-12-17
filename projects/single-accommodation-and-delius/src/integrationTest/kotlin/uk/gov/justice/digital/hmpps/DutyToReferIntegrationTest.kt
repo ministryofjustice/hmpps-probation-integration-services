@@ -23,6 +23,7 @@ import uk.gov.justice.digital.hmpps.message.MessageAttributes
 import uk.gov.justice.digital.hmpps.messaging.Handler
 import uk.gov.justice.digital.hmpps.messaging.HmppsChannelManager
 import uk.gov.justice.digital.hmpps.model.DutyToRefer
+import uk.gov.justice.digital.hmpps.model.DutyToReferStatus
 import uk.gov.justice.digital.hmpps.repository.ContactRepository
 import uk.gov.justice.digital.hmpps.service.ContactService
 import uk.gov.justice.digital.hmpps.telemetry.TelemetryService
@@ -49,11 +50,18 @@ class DutyToReferIntegrationTest @Autowired constructor(
         channelManager.getChannel(queueName).publishAndWait(event)
 
         val contact = contactRepository.findAll().single { it.type.code == ContactType.DUTY_TO_REFER_CREATED }
-        assertContact(contact, ContactType.DUTY_TO_REFER_CREATED, event.message.occurredAt, messageId)
+        assertContact(
+            contact,
+            ContactType.DUTY_TO_REFER_CREATED,
+            event.message.occurredAt,
+            messageId,
+            createdDetails,
+            "CAS Duty to Refer - Created - Status: Submitted"
+        )
         verify(telemetryService).trackEvent(
             "DutyToReferContactCreated",
             mapOf(
-                "crn" to details.crn,
+                "crn" to createdDetails.crn,
                 "messageId" to messageId,
                 "contactId" to contact.id.toString(),
                 "contactType" to ContactType.DUTY_TO_REFER_CREATED,
@@ -68,11 +76,18 @@ class DutyToReferIntegrationTest @Autowired constructor(
         channelManager.getChannel(queueName).publishAndWait(event)
 
         val contact = contactRepository.findAll().single { it.type.code == ContactType.DUTY_TO_REFER_UPDATED }
-        assertContact(contact, ContactType.DUTY_TO_REFER_UPDATED, event.message.occurredAt, messageId)
+        assertContact(
+            contact,
+            ContactType.DUTY_TO_REFER_UPDATED,
+            event.message.occurredAt,
+            messageId,
+            updatedDetails,
+            "CAS Duty to Refer - Updated - Status: Accepted"
+        )
         verify(telemetryService).trackEvent(
             "DutyToReferContactCreated",
             mapOf(
-                "crn" to details.crn,
+                "crn" to updatedDetails.crn,
                 "messageId" to messageId,
                 "contactId" to contact.id.toString(),
                 "contactType" to ContactType.DUTY_TO_REFER_UPDATED,
@@ -124,7 +139,8 @@ class DutyToReferIntegrationTest @Autowired constructor(
                 crn = "X999999",
                 typeCode = ContactType.DUTY_TO_REFER_CREATED,
                 occurredAt = ZonedDateTime.now(),
-                notes = "For more details, click here: ${details.viewUrl}",
+                description = "Submitted",
+                notes = "Status: Submitted\nFor more details, click here: ${createdDetails.viewUrl}",
                 externalReference = "urn:uk:gov:hmpps:find-and-manage-accommodation:duty-to-refer:cd75e6b7-4ab8-4ed0-9c2f-24bdf2079293",
             )
         }.isInstanceOf(NotFoundException::class.java)
@@ -135,17 +151,25 @@ class DutyToReferIntegrationTest @Autowired constructor(
     fun `missing contact types throws not found`() {
         assertThatThrownBy {
             contactService.createContact(
-                crn = details.crn,
+                crn = createdDetails.crn,
                 typeCode = "UNKNOWN",
                 occurredAt = ZonedDateTime.now(),
-                notes = "For more details, click here: ${details.viewUrl}",
+                description = "Submitted",
+                notes = "Status: Submitted\nFor more details, click here: ${createdDetails.viewUrl}",
                 externalReference = "urn:uk:gov:hmpps:find-and-manage-accommodation:duty-to-refer:cd75e6b7-4ab8-4ed0-9c2f-24bdf2079293",
             )
         }.isInstanceOf(NotFoundException::class.java)
             .hasMessage("ContactType with code of UNKNOWN not found")
     }
 
-    private fun assertContact(contact: Contact, typeCode: String, occurredAt: ZonedDateTime, messageId: String) {
+    private fun assertContact(
+        contact: Contact,
+        typeCode: String,
+        occurredAt: ZonedDateTime,
+        messageId: String,
+        details: DutyToRefer,
+        expectedDescription: String,
+    ) {
         val person = PersonGenerator.DEFAULT
         assertThat(contact.id).isPositive()
         assertThat(contact.person.id).isEqualTo(person.id)
@@ -155,16 +179,26 @@ class DutyToReferIntegrationTest @Autowired constructor(
         assertThat(contact.staffId).isEqualTo(person.manager.staff.id)
         assertThat(contact.teamId).isEqualTo(person.manager.team.id)
         assertThat(contact.providerId).isEqualTo(person.manager.probationAreaId)
-        assertThat(contact.notes).isEqualTo("For more details, click here: ${details.viewUrl}")
+        assertThat(contact.description).isEqualTo(expectedDescription)
+        assertThat(contact.notes)
+            .isEqualTo("Status: ${details.status.description}\nFor more details, click here: ${details.viewUrl}")
         assertThat(contact.externalReference)
             .isEqualTo("urn:uk:gov:hmpps:find-and-manage-accommodation:duty-to-refer:$messageId")
         assertThat(contact.createdByUserId).isEqualTo(UserGenerator.AUDIT_USER.id)
         assertThat(contact.lastUpdatedUserId).isEqualTo(UserGenerator.AUDIT_USER.id)
     }
 
-    private val details = DutyToRefer(
+    private val createdDetails = DutyToRefer(
         id = UUID.fromString("bb201dac-a8af-4ee0-a39f-0c62839e28f0"),
         crn = PersonGenerator.DEFAULT.crn,
         viewUrl = "https://single-accommodation-service-dev.hmpps.service.justice.gov.uk/cases/A000001/dtr/bb201dac-a8af-4ee0-a39f-0c62839e28f0/details",
+        status = DutyToReferStatus.SUBMITTED,
+    )
+
+    private val updatedDetails = DutyToRefer(
+        id = UUID.fromString("0c8f1c2e-5a6b-4d7e-9f10-3a4b5c6d7e8f"),
+        crn = PersonGenerator.DEFAULT.crn,
+        viewUrl = "https://single-accommodation-service-dev.hmpps.service.justice.gov.uk/cases/A000001/dtr/0c8f1c2e-5a6b-4d7e-9f10-3a4b5c6d7e8f/details",
+        status = DutyToReferStatus.ACCEPTED,
     )
 }
