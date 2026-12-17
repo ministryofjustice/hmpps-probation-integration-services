@@ -24,7 +24,12 @@ Store the Court messages in a format optimised for searching. Filter on defendan
 
 
 ### Store person on remand
-Store the person and event in Delius then raise notifications for the creation of the case and person address.
+
+Store the person and event in Delius, link the record in Core Person Record, then raise domain events for the creation
+of the case and person address.
+If all five attempts to link the record fail, the handler records `CPRCreateEndpointFailed` in Application Insights,
+captures the final exception in Sentry, and still sends the domain events.
+Failures to link the record should be raised with the Core Person Record team for investigation and manual re-linking.
 
 ![](../../doc/tech-docs/source/images/store-person-on-remand-workflow.svg)
 
