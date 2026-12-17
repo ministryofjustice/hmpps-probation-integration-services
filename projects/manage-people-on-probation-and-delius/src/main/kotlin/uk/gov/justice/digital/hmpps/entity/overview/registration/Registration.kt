@@ -1,4 +1,4 @@
-package uk.gov.justice.digital.hmpps.entity.overview.Registration
+package uk.gov.justice.digital.hmpps.entity.overview.registration
 
 import jakarta.persistence.Column
 import jakarta.persistence.Convert

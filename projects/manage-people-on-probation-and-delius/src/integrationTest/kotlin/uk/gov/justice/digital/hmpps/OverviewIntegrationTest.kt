@@ -1,5 +1,8 @@
 package uk.gov.justice.digital.hmpps
 
+import jakarta.persistence.EntityManager
+import jakarta.persistence.EntityManagerFactory
+import org.hibernate.SessionFactory
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -10,10 +13,13 @@ import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.test.context.bean.override.mockito.MockitoBean
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.get
+import org.springframework.transaction.annotation.Transactional
 import uk.gov.justice.digital.hmpps.data.generator.HomepageGenerator
 import uk.gov.justice.digital.hmpps.data.generator.OverviewGenerator
 import uk.gov.justice.digital.hmpps.data.generator.PersonGenerator
 import uk.gov.justice.digital.hmpps.data.generator.SharedGenerator
+import uk.gov.justice.digital.hmpps.repository.overview.EventRepository
+import uk.gov.justice.digital.hmpps.repository.overview.RequirementRepository
 import uk.gov.justice.digital.hmpps.telemetry.TelemetryService
 import uk.gov.justice.digital.hmpps.test.MockMvcExtensions.withToken
 
@@ -22,6 +28,10 @@ import uk.gov.justice.digital.hmpps.test.MockMvcExtensions.withToken
 internal class OverviewIntegrationTest @Autowired constructor(
     private val mockMvc: MockMvc,
     private val jdbcTemplate: JdbcTemplate,
+    private val entityManager: EntityManager,
+    private val entityManagerFactory: EntityManagerFactory,
+    private val eventRepository: EventRepository,
+    private val requirementRepository: RequirementRepository,
 ) {
     @MockitoBean
     lateinit var telemetryService: TelemetryService
@@ -73,6 +83,11 @@ internal class OverviewIntegrationTest @Autowired constructor(
                 status { isOk() }
                 jsonPath("$.sentences.length()") { value(4) }
                 jsonPath("$.sentences[?(@.eventNumber == '1')].order.description") { value("Community order") }
+                jsonPath("$.sentences[?(@.eventNumber == '1')].order.endDate") {
+                    value(OverviewGenerator.SENTENCE_EXPIRY_DATE.date.toString())
+                }
+                jsonPath("$.sentences[?(@.eventNumber == '2')].order.endDate") { value("2023-01-01") }
+                jsonPath("$.sentences[?(@.eventNumber == '5')].order.endDate") { value("2024-01-01") }
                 jsonPath("$.sentences[?(@.eventNumber == '1')].mainOffenceDescription") { value("Main offence") }
                 jsonPath("$.sentences[?(@.eventNumber == '1')].additionalOffences[0]") { value("Additional offence") }
                 jsonPath("$.sentences[?(@.eventNumber == '1')].rarDescription") { value("1 of 1 RAR days completed") }
@@ -97,6 +112,35 @@ internal class OverviewIntegrationTest @Autowired constructor(
                 jsonPath("$.mappa.category") { value("2") }
                 jsonPath("$.mappa.lastUpdated") { value("2025-01-01") }
             }
+    }
+
+    @Test
+    @Transactional
+    fun `event dates and rar counts are loaded without per-event queries`() {
+        val statistics = entityManagerFactory.unwrap(SessionFactory::class.java).statistics
+        val wasEnabled = statistics.isStatisticsEnabled
+        statistics.isStatisticsEnabled = true
+        try {
+            entityManager.clear()
+            statistics.clear()
+            val events = eventRepository.findByPerson_Id(PersonGenerator.OVERVIEW.id)
+            val afterEvents = statistics.prepareStatementCount
+            val dates = events.associate { it.number to it.sentenceExpiryDate() }
+            assertEquals(OverviewGenerator.SENTENCE_EXPIRY_DATE.date, dates["1"])
+            assertEquals(OverviewGenerator.PREVIOUS_DISPOSAL.notionalEndDate, dates["2"])
+            assertEquals(afterEvents, statistics.prepareStatementCount)
+            assertEquals(1L, afterEvents)
+
+            val rarCounts = requirementRepository.getRarDayCounts(PersonGenerator.OVERVIEW.id)
+                .associateBy { it.disposalId }
+            assertEquals(2L, statistics.prepareStatementCount)
+            assertEquals(1L, rarCounts.getValue(OverviewGenerator.DISPOSAL.id).completed)
+            assertEquals(1L, rarCounts.getValue(OverviewGenerator.DISPOSAL.id).scheduled)
+            assertEquals(0L, rarCounts.getValue(OverviewGenerator.ENDED_DISPOSAL.id).scheduled)
+            assertEquals(null, rarCounts[OverviewGenerator.PREVIOUS_DISPOSAL.id])
+        } finally {
+            statistics.isStatisticsEnabled = wasEnabled
+        }
     }
 
     @Test

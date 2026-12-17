@@ -11,6 +11,7 @@ import jakarta.persistence.Table
 import org.hibernate.annotations.Immutable
 import org.hibernate.annotations.SQLRestriction
 import org.hibernate.type.NumericBooleanConverter
+import uk.gov.justice.digital.hmpps.entity.overview.custody.Custody
 import uk.gov.justice.digital.hmpps.entity.shared.event.DisposalType
 import java.time.LocalDate
 
@@ -47,4 +48,7 @@ class Disposal(
     @Column(name = "soft_deleted", columnDefinition = "number")
     @Convert(converter = NumericBooleanConverter::class)
     val softDeleted: Boolean = false,
+
+    @OneToOne(mappedBy = "disposal")
+    val custody: Custody? = null,
 )

@@ -14,7 +14,7 @@ import org.hibernate.annotations.SQLRestriction
 import org.hibernate.type.NumericBooleanConverter
 import uk.gov.justice.digital.hmpps.entity.shared.offence.AdditionalOffence
 import uk.gov.justice.digital.hmpps.entity.shared.offence.MainOffence
-import uk.gov.justice.digital.hmpps.entity.shared.Person.Person
+import uk.gov.justice.digital.hmpps.entity.shared.person.Person
 
 @Entity(name = "OverviewEvent")
 @Table(name = "event")
@@ -48,5 +48,7 @@ class Event(
     @Column(columnDefinition = "number")
     @Convert(converter = NumericBooleanConverter::class)
     val softDeleted: Boolean = false,
-)
-
+) {
+    fun sentenceExpiryDate() = disposal?.custody?.sentenceExpiryDate?.firstOrNull()?.date
+        ?: disposal?.enteredNotionalEndDate ?: disposal?.notionalEndDate
+}

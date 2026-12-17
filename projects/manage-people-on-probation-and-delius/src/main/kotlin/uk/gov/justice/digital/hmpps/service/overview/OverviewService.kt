@@ -1,7 +1,7 @@
 package uk.gov.justice.digital.hmpps.service.overview
 
 import org.springframework.stereotype.Service
-import uk.gov.justice.digital.hmpps.entity.overview.Registration.Registration
+import uk.gov.justice.digital.hmpps.entity.overview.registration.Registration
 import uk.gov.justice.digital.hmpps.entity.overview.contact.Contact
 import uk.gov.justice.digital.hmpps.entity.overview.event.Disposal
 import uk.gov.justice.digital.hmpps.entity.overview.event.Event
@@ -15,12 +15,12 @@ import uk.gov.justice.digital.hmpps.model.response.OverviewOrder
 import uk.gov.justice.digital.hmpps.model.response.OverviewPreviousOrders
 import uk.gov.justice.digital.hmpps.model.response.OverviewSentence
 import uk.gov.justice.digital.hmpps.model.shared.CodeDescription
-import uk.gov.justice.digital.hmpps.model.shared.RarDays
 import uk.gov.justice.digital.hmpps.repository.overview.EventRepository
 import uk.gov.justice.digital.hmpps.repository.overview.NsiRepository
 import uk.gov.justice.digital.hmpps.repository.overview.OverviewContactRepository
 import uk.gov.justice.digital.hmpps.repository.overview.RegistrationRepository
 import uk.gov.justice.digital.hmpps.repository.overview.RequirementRepository
+import uk.gov.justice.digital.hmpps.repository.overview.RarDayCounts
 import uk.gov.justice.digital.hmpps.repository.shared.PersonRepository
 
 @Service
@@ -39,18 +39,7 @@ class OverviewService(
     fun getOverview(crn: String): Overview? {
         val person = personRepository.findByCrn(crn).orNotFoundBy("CRN", crn)
         val events = eventRepository.findByPerson_Id(person.id)
-        val disposalIds = events.mapNotNull { it.disposal?.id }
-        val rarDays = disposalIds.mapNotNull { disposalId ->
-            if (requirementRepository.hasRarRequirement(disposalId)) {
-                RarDays(
-                    disposalId,
-                    requirementRepository.countRarDaysScheduled(disposalId, "F").toInt(),
-                    requirementRepository.countRarDaysCompleted(disposalId, "F").toInt()
-                )
-            } else {
-                null
-            }
-        }
+        val rarDayCounts = requirementRepository.getRarDayCounts(person.id).associateBy { it.disposalId }
         val nextUpcomingAppointment = contactRepository.findUpcomingAppointments(
             person.id
         ).firstOrNull()
@@ -61,8 +50,7 @@ class OverviewService(
 
         return Overview(
             sentences = events.map { event ->
-                val rar = rarDays.firstOrNull { it.id == event.disposal?.id }
-                event.toOverviewSentence(rar?.let { "${it.completed} of ${it.scheduled} RAR days completed" })
+                event.toOverviewSentence(rarDayCounts)
             },
             nextAppointment = nextUpcomingAppointment?.toOverviewNextAppointment(),
             previousOrders = OverviewPreviousOrders(
@@ -70,7 +58,7 @@ class OverviewService(
                 breaches = previousOrderBreaches
             ),
             compliance = OverviewCompliance(
-                breachStarted = (breachCounts.active.toInt() > 0).toString(),
+                breachStarted = (breachCounts.active.toInt() > 0),
                 breachesOnCurrentOrderCount = breachCounts.active.toInt(),
                 priorBreachesOnCurrentOrderCount = breachCounts.inactive.toInt(),
             ),
@@ -85,14 +73,17 @@ class OverviewService(
         )
     }
 
-    private fun Event.toOverviewSentence(rarDescription: String?) =
-        OverviewSentence(
+    private fun Event.toOverviewSentence(rarDayCounts: Map<Long, RarDayCounts>) : OverviewSentence {
+        return OverviewSentence(
             eventNumber = this.number,
             order = this.disposal?.toOverViewOrder(),
             mainOffenceDescription = this.mainOffence?.offence?.description,
             additionalOffences = this.additionalOffences.map { it.offence.description },
-            rarDescription = rarDescription
+            rarDescription = disposal?.id?.let { rarDayCounts[it] }?.let {
+                "${it.completed} of ${it.scheduled} RAR days completed"
+            }
         )
+    }
 
     private fun Contact.toOverviewNextAppointment() = OverviewNextAppointment(
         date = date,
@@ -102,7 +93,7 @@ class OverviewService(
     private fun Disposal.toOverViewOrder() = OverviewOrder(
         description = this.type.description,
         startDate = this.date,
-        endDate = this.enteredNotionalEndDate ?: this.notionalEndDate,
+        endDate = this.event.sentenceExpiryDate(),
         length = this.length?.toString()
     )
 

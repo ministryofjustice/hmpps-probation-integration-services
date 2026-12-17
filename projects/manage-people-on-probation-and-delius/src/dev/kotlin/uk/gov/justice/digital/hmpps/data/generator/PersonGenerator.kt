@@ -1,7 +1,7 @@
 package uk.gov.justice.digital.hmpps.data.generator
 
 import uk.gov.justice.digital.hmpps.data.generator.IdGenerator.id
-import uk.gov.justice.digital.hmpps.entity.shared.Person.Person
+import uk.gov.justice.digital.hmpps.entity.shared.person.Person
 
 object PersonGenerator {
     val PERSON_1 = Person(id(), "X000001", "Test", "Test", "Test", "Test")

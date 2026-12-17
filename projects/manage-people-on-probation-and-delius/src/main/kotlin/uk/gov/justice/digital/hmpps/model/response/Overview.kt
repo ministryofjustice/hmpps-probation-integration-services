@@ -39,7 +39,7 @@ data class OverviewPreviousOrders(
 )
 
 data class OverviewCompliance(
-    val breachStarted: String,
+    val breachStarted: Boolean,
     val breachesOnCurrentOrderCount: Int,
     val priorBreachesOnCurrentOrderCount: Int,
 )

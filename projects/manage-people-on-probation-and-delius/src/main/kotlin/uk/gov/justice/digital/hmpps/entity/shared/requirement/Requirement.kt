@@ -2,11 +2,13 @@ package uk.gov.justice.digital.hmpps.entity.shared.requirement
 
 import jakarta.persistence.*
 import org.hibernate.annotations.Immutable
+import org.hibernate.annotations.SQLRestriction
 import org.hibernate.type.NumericBooleanConverter
 
 @Entity
 @Immutable
 @Table(name = "rqmnt")
+@SQLRestriction("soft_deleted = 0")
 class Requirement(
     @Id
     @Column(name = "rqmnt_id")

@@ -6,39 +6,24 @@ import uk.gov.justice.digital.hmpps.entity.shared.requirement.Requirement
 
 interface RequirementRepository : JpaRepository<Requirement, Long> {
     @Query(
-        """ 
-            select exists (select 1 from Requirement r
-            where r.disposalId = :disposalId
-            and r.mainCategory.code = 'F'
-            and r.softDeleted = false) """
+        """
+        select r.disposalId as disposalId,
+            sum(case when c.id is not null and c.attended = true
+                and (c.complied = true or c.complied is null) then 1 else 0 end) as completed,
+            sum(case when c.id is not null and c.attended is null
+                and (c.complied = true or c.complied is null) then 1 else 0 end) as scheduled
+        from Requirement r
+        join OverviewDisposal d on d.id = r.disposalId
+        left join OverviewContact c on c.requirementId = r.id
+        where d.event.person.id = :personId and r.mainCategory.code = 'F'
+        group by r.disposalId
+        """
     )
-    fun hasRarRequirement(disposalId: Long): Boolean
+    fun getRarDayCounts(personId: Long): List<RarDayCounts>
+}
 
-    @Query(
-        """
-        select count(r) from Requirement r
-        join r.mainCategory
-        join OverviewContact c on c.requirementId = r.id
-        where r.disposalId = :disposalId
-          and r.mainCategory.code = :code
-          and r.softDeleted = false
-          and c.attended = true
-          and (c.complied = true or c.complied is null)
-        """
-    )
-    fun countRarDaysCompleted(disposalId: Long, code: String): Long
-
-    @Query(
-        """
-        select count(r) from Requirement r
-        join r.mainCategory
-        join OverviewContact c on c.requirementId = r.id
-        where r.disposalId = :disposalId
-          and r.mainCategory.code = :code
-          and r.softDeleted = false
-          and c.attended is null
-          and (c.complied is null or c.complied = true)
-        """
-    )
-    fun countRarDaysScheduled(disposalId: Long, code: String): Long
+interface RarDayCounts {
+    val disposalId: Long
+    val completed: Long
+    val scheduled: Long
 }
