@@ -73,7 +73,7 @@ class OverviewService(
         )
     }
 
-    private fun Event.toOverviewSentence(rarDayCounts: Map<Long, RarDayCounts>) : OverviewSentence {
+    private fun Event.toOverviewSentence(rarDayCounts: Map<Long, RarDayCounts>): OverviewSentence {
         return OverviewSentence(
             eventNumber = this.number,
             order = this.disposal?.toOverViewOrder(),
