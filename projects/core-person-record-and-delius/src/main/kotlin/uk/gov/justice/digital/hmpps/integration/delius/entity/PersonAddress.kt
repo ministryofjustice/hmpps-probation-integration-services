@@ -42,7 +42,7 @@ class PersonAddress(
     var noFixedAbode: Boolean,
     @Lob
     var notes: String?,
-    var startDate: ZonedDateTime?,
+    var startDate: ZonedDateTime,
     var endDate: ZonedDateTime?,
     @ManyToOne
     @JoinColumn(name = "address_status_id")
@@ -52,6 +52,7 @@ class PersonAddress(
     var type: ReferenceData?,
     @Convert(converter = YesNoConverter::class)
     var typeVerified: Boolean?,
+    var externalReference: String?,
     @Column(name = "soft_deleted", columnDefinition = "number")
     @Convert(converter = NumericBooleanConverter::class)
     var softDeleted: Boolean = false,
@@ -72,4 +73,7 @@ interface AddressRepository : JpaRepository<PersonAddress, Long> {
 
     @EntityGraph(attributePaths = ["status", "type"])
     fun findAllByPersonIdInOrderByStartDateDesc(personId: Collection<Long>): List<PersonAddress>
+
+    @EntityGraph(attributePaths = ["status", "type"])
+    fun findByExternalReference(externalReference: String): PersonAddress?
 }

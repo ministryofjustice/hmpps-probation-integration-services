@@ -200,7 +200,7 @@ internal class CorePersonIntegrationTest(
                               },
                               "startDateTime": ${objectMapper.writeValueAsString(PersonGenerator.FULL_PERSON_ADDRESSES[1].startDate)},
                               "endDateTime": ${objectMapper.writeValueAsString(PersonGenerator.FULL_PERSON_ADDRESSES[1].endDate)},
-                              "startDate": "${PersonGenerator.FULL_PERSON_ADDRESSES[1].startDate!!.toLocalDate()}",
+                              "startDate": "${PersonGenerator.FULL_PERSON_ADDRESSES[1].startDate.toLocalDate()}",
                               "endDate": "${PersonGenerator.FULL_PERSON_ADDRESSES[1].endDate!!.toLocalDate()}"
                             },
                             {
@@ -218,7 +218,7 @@ internal class CorePersonIntegrationTest(
                               },
                               "startDateTime": ${objectMapper.writeValueAsString(PersonGenerator.FULL_PERSON_ADDRESSES[2].startDate)},
                               "endDateTime": ${objectMapper.writeValueAsString(PersonGenerator.FULL_PERSON_ADDRESSES[2].endDate)},
-                              "startDate": "${PersonGenerator.FULL_PERSON_ADDRESSES[2].startDate!!.toLocalDate()}",
+                              "startDate": "${PersonGenerator.FULL_PERSON_ADDRESSES[2].startDate.toLocalDate()}",
                               "endDate": "${PersonGenerator.FULL_PERSON_ADDRESSES[2].endDate!!.toLocalDate()}"
                             }
                           ],
