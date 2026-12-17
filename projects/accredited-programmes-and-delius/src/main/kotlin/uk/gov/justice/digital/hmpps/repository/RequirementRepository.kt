@@ -30,6 +30,22 @@ interface RequirementRepository : JpaRepository<Requirement, Long> {
         mainCategoryCodes: Set<String> = setOf(RAR_GAR_ACCREDITED_PROGRAMMES, COURT_ACCREDITED_PROGRAMMES)
     ): List<Requirement>
 
+    @EntityGraph(
+        attributePaths = [
+            "mainCategory",
+            "subCategory",
+            "manager",
+            "terminationReason",
+            "disposal.type",
+            "disposal.lengthUnits",
+            "disposal.event.person.gender.dataset",
+            "disposal.event.person.ethnicity.dataset",
+            "disposal.event.person.manager.staff.user",
+            "disposal.event.person.manager.team.localAdminUnit.probationDeliveryUnit",
+            "disposal.event.person.manager.team.provider",
+            "disposal.custody",
+        ]
+    )
     fun findAllByIdInAndMainCategoryCodeIn(
         requirementIds: Set<Long>,
         mainCategoryCodes: Set<String> = setOf(RAR_GAR_ACCREDITED_PROGRAMMES, COURT_ACCREDITED_PROGRAMMES)
