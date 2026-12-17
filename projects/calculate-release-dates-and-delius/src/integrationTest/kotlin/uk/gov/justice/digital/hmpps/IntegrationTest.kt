@@ -63,7 +63,7 @@ internal class IntegrationTest @Autowired constructor(
         assertThat(registration.contact.date).isEqualTo(registration.date)
         assertThat(registration.contact.description).isEqualTo("Registration of type Progression Model Exclusion added")
         val historyEntry = history.findAll().single { it.registration.id == registration.id }
-        assertThat(historyEntry.startDate).isEqualTo(registration.date)
+        assertThat(historyEntry.startDate).isEqualTo(notification.message.occurredAt)
         val domainEvent = domainEvents.forCrn(PERSON.crn).single()
         assertThat(domainEvent.eventType).isEqualTo("probation-case.registration.added")
         assertThat(domainEvent.additionalInformation["registerTypeCode"]).isEqualTo("PMEX")
