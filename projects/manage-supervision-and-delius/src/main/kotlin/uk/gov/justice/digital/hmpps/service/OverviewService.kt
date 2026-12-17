@@ -85,7 +85,6 @@ class OverviewService(
             rarDescription = disposal?.let {
                 requirementService.getRarDescription(id, eventNumber, disposal.id)
             })
-
     }
 
     fun Person.toPersonalDetails(
