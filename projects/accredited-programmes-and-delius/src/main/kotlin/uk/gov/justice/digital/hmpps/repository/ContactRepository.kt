@@ -82,7 +82,6 @@ interface ContactRepository : JpaRepository<Contact, Long> {
         where c.requirement.id = :id
         and c.date > :date
         and c.outcome is null
-        and c.type.code <> 'CAPZ'
         and exists (select 1 from User u where u.id = c.createdByUserId and u.systemUser = false)
         """
     )]
@@ -95,7 +94,6 @@ interface ContactRepository : JpaRepository<Contact, Long> {
         where c.licenceCondition.id = :id
         and c.date > :date
         and c.outcome is null
-        and c.type.code <> 'CAPZ'
         and exists (select 1 from User u where u.id = c.createdByUserId and u.systemUser = false)
         """
     )]
