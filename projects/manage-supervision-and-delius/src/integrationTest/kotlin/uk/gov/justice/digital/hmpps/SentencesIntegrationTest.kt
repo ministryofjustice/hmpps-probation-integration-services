@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.springframework.test.web.servlet.get
 import uk.gov.justice.digital.hmpps.api.model.sentence.*
+import uk.gov.justice.digital.hmpps.data.generator.CustodyGenerator
 import uk.gov.justice.digital.hmpps.data.generator.LicenceConditionGenerator.LC_WITHOUT_NOTES
 import uk.gov.justice.digital.hmpps.data.generator.LicenceConditionGenerator.LC_WITH_1500_CHAR_NOTE
 import uk.gov.justice.digital.hmpps.data.generator.LicenceConditionGenerator.LC_WITH_NOTES
@@ -131,6 +132,7 @@ class SentencesIntegrationTest : IntegrationTestBase() {
         assertEquals(PersonGenerator.CUSTODY_EVENT.eventNumber, custodySentence.eventNumber)
         assertEquals("Custody Sentence Type", custodySentence.order?.description)
         assertEquals(SentenceType.CUSTODY, custodySentence.order?.sentenceType)
+        assertEquals(CustodyGenerator.SENTENCE_EXPIRY_KEY_DATE.date, custodySentence.order?.endDate)
         assertEquals(true, custodySentence.order?.earlyTermination)
     }
 
