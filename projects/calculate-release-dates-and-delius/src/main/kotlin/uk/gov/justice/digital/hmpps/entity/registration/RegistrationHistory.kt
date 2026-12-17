@@ -9,7 +9,6 @@ import org.springframework.data.annotation.LastModifiedBy
 import org.springframework.data.annotation.LastModifiedDate
 import org.springframework.data.jpa.domain.support.AuditingEntityListener
 import uk.gov.justice.digital.hmpps.jpa.GeneratedId
-import java.time.LocalDate
 import java.time.ZonedDateTime
 
 @Entity
@@ -26,7 +25,7 @@ class RegistrationHistory(
     @Column(name = "reg_category_level_history_id")
     @GeneratedId(generator = "reg_cat_level_history_id_seq")
     val id: Long? = null,
-    val startDate: LocalDate,
+    val startDate: ZonedDateTime,
     @ManyToOne
     @JoinColumn(name = "registration_id")
     val registration: Registration,

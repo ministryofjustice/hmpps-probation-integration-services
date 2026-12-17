@@ -52,7 +52,7 @@ class RegistrationService(
                 notes = "This registration has been added because the Calculate Release Dates Service has identified from the Prison record that this person has a custodial order for an offence that means that they are excluded from the Progression Model."
             )
         )
-        historyRepository.save(RegistrationHistory(registration = registration, startDate = occurredAt.toLocalDate()))
+        historyRepository.save(RegistrationHistory(registration = registration, startDate = occurredAt))
         domainEventService.publishRegistrationAdded(registration, occurredAt)
         return Result.Added
     }
