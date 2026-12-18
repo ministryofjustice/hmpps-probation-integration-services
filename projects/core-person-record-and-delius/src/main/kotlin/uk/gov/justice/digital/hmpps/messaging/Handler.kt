@@ -4,12 +4,14 @@ import com.asyncapi.kotlinasyncapi.annotation.channel.Channel
 import com.asyncapi.kotlinasyncapi.annotation.channel.Message
 import com.asyncapi.kotlinasyncapi.annotation.channel.Publish
 import org.springframework.stereotype.Component
+import uk.gov.justice.digital.hmpps.client.PersonClient
 import uk.gov.justice.digital.hmpps.converter.NotificationConverter
 import uk.gov.justice.digital.hmpps.message.HmppsDomainEvent
 import uk.gov.justice.digital.hmpps.message.Notification
 import uk.gov.justice.digital.hmpps.service.AddressService
 import uk.gov.justice.digital.hmpps.telemetry.TelemetryMessagingExtensions.notificationReceived
 import uk.gov.justice.digital.hmpps.telemetry.TelemetryService
+import java.util.*
 
 @Component
 @Channel("core-person-record-and-delius-queue")
@@ -29,22 +31,25 @@ class Handler(
     override fun handle(notification: Notification<HmppsDomainEvent>) = with(notification.message) {
         telemetryService.notificationReceived(notification)
         when (notification.eventType) {
+            DELIUS_ADDRESS_CREATED -> addressService.linkAddress(crn, deliusId)
+
             ADDRESS_CREATED -> addressService.createAddress(crn, cprId)
                 .also { notifier.addressCreated(crn, cprId, it) }
 
-            ADDRESS_UPDATED -> addressService.updateAddress(crn, cprId, deliusId)
+            ADDRESS_UPDATED -> addressService.updateAddress(crn, cprId)
                 .also { notifier.addressUpdated(crn, cprId, it) }
 
-            ADDRESS_DELETED -> addressService.deleteAddress(crn, cprId, deliusId)
+            ADDRESS_DELETED -> addressService.deleteAddress(crn, cprId)
                 .also { notifier.addressDeleted(crn, cprId, it) }
         }
     }
 
     private val HmppsDomainEvent.crn get() = requireNotNull(personReference.findCrn()) { "Missing CRN" }
-    private val HmppsDomainEvent.cprId get() = requireNotNull(additionalInformation["cprAddressId"]) { "Missing CPR ID" } as String
+    private val HmppsDomainEvent.cprId get() = UUID.fromString(requireNotNull(additionalInformation["cprAddressId"]) { "Missing CPR ID" } as String)
     private val HmppsDomainEvent.deliusId get() = (requireNotNull(additionalInformation["deliusAddressId"]) { "Missing Delius ID" } as Number).toLong()
 
     companion object {
+        const val DELIUS_ADDRESS_CREATED = "probation-case.address.created"
         const val ADDRESS_CREATED = "core-person-record.probation.address.created"
         const val ADDRESS_UPDATED = "core-person-record.probation.address.updated"
         const val ADDRESS_DELETED = "core-person-record.probation.address.deleted"

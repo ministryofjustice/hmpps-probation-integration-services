@@ -3,6 +3,7 @@ package uk.gov.justice.digital.hmpps.data.generator
 import uk.gov.justice.digital.hmpps.data.generator.IdGenerator.id
 import uk.gov.justice.digital.hmpps.datetime.EuropeLondon
 import uk.gov.justice.digital.hmpps.integration.delius.entity.*
+import uk.gov.justice.digital.hmpps.service.AddressService.Companion.URN_NAMESPACE
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZonedDateTime
@@ -179,7 +180,7 @@ object PersonGenerator {
 
     val UPDATABLE_PERSON_ADDRESSES = listOf(
         generateAddress(
-            id = 90000001, // to match ID in WireMock mapping
+            id = 90000001,
             personId = UPDATABLE_PERSON_ID,
             status = MAIN_ADDRESS,
             type = PRIVATE_RENTAL,
@@ -191,9 +192,10 @@ object PersonGenerator {
             telephoneNumber = "020 0000 0001",
             notes = "Existing update notes",
             startDate = LocalDate.of(2026, 1, 1),
+            externalReference = "${URN_NAMESPACE}00000000-0000-0000-0000-000000000002",
         ),
         generateAddress(
-            id = 90000002, // to match ID in WireMock mapping
+            id = 90000002,
             personId = UPDATABLE_PERSON_ID,
             status = MAIN_ADDRESS,
             type = PRIVATE_RENTAL,
@@ -203,6 +205,7 @@ object PersonGenerator {
             townCity = "Delete Town",
             postcode = "DL1 1AA",
             startDate = LocalDate.of(2026, 1, 2),
+            externalReference = "${URN_NAMESPACE}00000000-0000-0000-0000-000000000003",
         )
     )
 
@@ -337,6 +340,7 @@ object PersonGenerator {
         telephoneNumber: String? = null,
         notes: String? = null,
         endDate: LocalDate? = null,
+        externalReference: String? = null,
         softDeleted: Boolean = false,
         id: Long = IdGenerator.getAndIncrement(),
     ) = PersonAddress(
@@ -357,6 +361,7 @@ object PersonGenerator {
         notes = notes,
         startDate = startDate.atStartOfDay(EuropeLondon),
         endDate = endDate?.atStartOfDay(EuropeLondon),
+        externalReference = externalReference,
         softDeleted = softDeleted,
         id = id,
     )

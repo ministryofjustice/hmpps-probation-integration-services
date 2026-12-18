@@ -7,15 +7,14 @@ import uk.gov.justice.digital.hmpps.audit.BusinessInteractionCode.*
 import uk.gov.justice.digital.hmpps.audit.service.AuditableService
 import uk.gov.justice.digital.hmpps.audit.service.AuditedInteractionService
 import uk.gov.justice.digital.hmpps.client.PersonClient
-import uk.gov.justice.digital.hmpps.client.model.CanonicalAddress
-import uk.gov.justice.digital.hmpps.client.model.CanonicalAddressStatus
-import uk.gov.justice.digital.hmpps.client.model.CanonicalAddressUsage
+import uk.gov.justice.digital.hmpps.client.model.*
 import uk.gov.justice.digital.hmpps.exception.NotFoundException.Companion.orNotFoundBy
 import uk.gov.justice.digital.hmpps.integration.delius.entity.AddressRepository
 import uk.gov.justice.digital.hmpps.integration.delius.entity.PersonAddress
 import uk.gov.justice.digital.hmpps.integration.delius.entity.PersonRepository
 import uk.gov.justice.digital.hmpps.integration.delius.repository.ReferenceDataRepository
 import uk.gov.justice.digital.hmpps.telemetry.TelemetryService
+import java.util.*
 
 @Service
 @Transactional
@@ -29,24 +28,34 @@ class AddressService(
 ) : AuditableService(auditedInteractionService) {
     fun getAddress(id: Long) = addressRepository.findByIdOrNull(id)?.asAddress().orNotFoundBy("id", id)
 
-    fun createAddress(crn: String, cprId: String) = audit(INSERT_ADDRESS) {
+    fun getAddress(id: UUID) = addressRepository.findByExternalReference(id.toUrn())?.asAddress().orNotFoundBy("id", id)
+
+    fun createAddress(crn: String, cprId: UUID) = audit(INSERT_ADDRESS) {
         val personId = personRepository.findIdByCrn(crn).orNotFoundBy("crn", crn)
-        addressRepository.save(personClient.getAddress(crn, cprId).toEntity(personId))
-            .trackEvent("AddressCreated", "crn" to crn, "cprAddressId" to cprId)
+        addressRepository.save(personClient.getAddress(crn, cprId.toString()).toEntity(personId))
+            .trackEvent("AddressCreated", "crn" to crn)
     }
 
-    fun updateAddress(crn: String, cprId: String, deliusId: Long) = audit(UPDATE_ADDRESS) {
+    fun updateAddress(crn: String, cprId: UUID) = audit(UPDATE_ADDRESS) {
         val personId = personRepository.findIdByCrn(crn).orNotFoundBy("crn", crn)
-        val address = personClient.getAddress(crn, cprId)
-        val existing = addressRepository.findByIdOrNull(deliusId).orNotFoundBy("id", deliusId)
-        addressRepository.save(address.toEntity(personId, existing))
-            .trackEvent("AddressUpdated", "crn" to crn, "cprAddressId" to cprId)
+        val existing = addressRepository.findByExternalReference(cprId.toUrn()).orNotFoundBy("id", cprId)
+        addressRepository.save(personClient.getAddress(crn, cprId.toString()).toEntity(personId, existing))
+            .trackEvent("AddressUpdated", "crn" to crn)
     }
 
-    fun deleteAddress(crn: String, cprId: String, deliusId: Long) = audit(DELETE_ADDRESS) {
-        addressRepository.findByIdOrNull(deliusId).orNotFoundBy("id", deliusId)
+    fun deleteAddress(crn: String, cprId: UUID) = audit(DELETE_ADDRESS) {
+        addressRepository.findByExternalReference(cprId.toUrn()).orNotFoundBy("id", cprId)
             .also { addressRepository.delete(it) }
-            .trackEvent("AddressDeleted", "crn" to crn, "cprAddressId" to cprId)
+            .trackEvent("AddressDeleted", "crn" to crn)
+    }
+
+    fun linkAddress(crn: String, deliusId: Long) {
+        val existing = addressRepository.findByIdOrNull(deliusId).orNotFoundBy("id", deliusId)
+        if (existing.externalReference == null) {
+            val (cprAddressId) = personClient.createAddress(crn, existing.toRequest())
+            existing.externalReference = UUID.fromString(cprAddressId).toUrn()
+            existing.trackEvent("AddressLinkedToCorePerson", "crn" to crn)
+        } else existing.trackEvent("AddressExistsInCorePerson", "crn" to crn)
     }
 
     private fun CanonicalAddress.toEntity(personId: Long, existing: PersonAddress? = null) =
@@ -61,11 +70,12 @@ class AddressService(
             existing.uprn = uprn?.toLongOrNull()
             existing.noFixedAbode = noFixedAbode ?: false
             existing.notes = listOfNotNull(existing.notes, comment).takeIf { it.isNotEmpty() }?.joinToString("\n\n")
-            existing.startDate = startDateTime
+            existing.startDate = requireNotNull(startDateTime) { "Address provided without required start date" }
             existing.endDate = endDateTime
             existing.status = status.toEntity()
             existing.type = usages.toEntity()
             existing.typeVerified = typeVerified
+            existing.externalReference = UUID.fromString(cprAddressId).toUrn()
         } ?: PersonAddress(
             personId = personId,
             addressNumber = buildingNumber,
@@ -79,11 +89,12 @@ class AddressService(
             uprn = uprn?.toLongOrNull(),
             noFixedAbode = noFixedAbode ?: false,
             notes = comment?.takeIf { it.isNotEmpty() },
-            startDate = startDateTime,
+            startDate = requireNotNull(startDateTime) { "Address provided without required start date" },
             endDate = endDateTime,
             status = status.toEntity(),
             type = usages.toEntity(),
             typeVerified = typeVerified,
+            externalReference = UUID.fromString(cprAddressId).toUrn()
         )
 
     private fun CanonicalAddressStatus.toEntity() =
@@ -93,6 +104,31 @@ class AddressService(
         filter { it.isActive }.apply { require(size <= 1) { "Cannot handle multiple address types" } }
             .singleOrNull()?.usageCode?.code?.let { referenceDataRepository.getAddressType(it) }
 
+    fun PersonAddress.toRequest() = ProbationCreateAddress(
+        noFixedAbode = noFixedAbode,
+        startDate = startDate,
+        endDate = endDate,
+        postcode = postcode,
+        uprn = uprn?.toString(),
+        subBuildingName = null,
+        buildingName = buildingName,
+        buildingNumber = addressNumber,
+        thoroughfareName = streetName,
+        dependentLocality = district,
+        postTown = townCity,
+        county = county,
+        comment = notes,
+        statusCode = status.code,
+        typeVerified = typeVerified,
+        usage = type?.code?.let { typeCode ->
+            ProbationCreateAddressUsage(
+                usageCode = typeCode,
+                isActive = true
+            )
+        },
+        contacts = emptyList()
+    )
+
     private fun String.truncate(maxLength: Int = 80) =
         if (length > maxLength) "${take(maxLength - 1)}…" else this
 
@@ -100,11 +136,18 @@ class AddressService(
         telemetryService.trackEvent(
             name, properties.toMap() + mapOf(
                 "deliusAddressId" to id.toString(),
+                "cprAddressId" to externalReference?.removePrefix(URN_NAMESPACE),
                 "addressStatus" to status.code,
                 "addressType" to type?.code,
-                "startDate" to startDate?.toString(),
+                "startDate" to startDate.toString(),
                 "endDate" to endDate?.toString(),
             )
         )
+    }
+
+    private fun UUID.toUrn() = "$URN_NAMESPACE$this"
+
+    companion object {
+        const val URN_NAMESPACE = "urn:uk:gov:hmpps:person:address:"
     }
 }

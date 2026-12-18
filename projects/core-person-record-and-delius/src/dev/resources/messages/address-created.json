@@ -4,7 +4,7 @@
   "description": "A probation address has been created in the core person record",
   "occurredAt": "2026-05-01T12:00:00+01:00",
   "additionalInformation": {
-    "cprAddressId": "cpr-address-created"
+    "cprAddressId": "00000000-0000-0000-0000-000000000001"
   },
   "personReference": {
     "identifiers": [

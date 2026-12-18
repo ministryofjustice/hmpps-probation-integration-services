@@ -13,6 +13,6 @@ class User(
     @Id
     @Column(name = "user_id")
     val id: Long,
-    @Column("distinguished_name")
+    @Column(name = "distinguished_name")
     val distinguishedName: String
 )

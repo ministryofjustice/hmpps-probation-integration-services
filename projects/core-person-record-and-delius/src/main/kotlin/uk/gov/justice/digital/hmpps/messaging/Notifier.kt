@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service
 import uk.gov.justice.digital.hmpps.integration.delius.entity.PersonAddress
 import uk.gov.justice.digital.hmpps.message.*
 import uk.gov.justice.digital.hmpps.publisher.NotificationPublisher
+import java.util.UUID
 
 @Service
 @Channel("hmpps-domain-events-topic")
@@ -18,15 +19,15 @@ class Notifier(private val topicPublisher: NotificationPublisher) {
         ADDRESS_DELETED("probation-case.address.deleted", "An address has been deleted from the probation case"),
     }
 
-    fun addressCreated(crn: String, cprAddressId: String, address: PersonAddress) {
+    fun addressCreated(crn: String, cprAddressId: UUID, address: PersonAddress) {
         EventType.ADDRESS_CREATED.publish(crn, cprAddressId, address)
     }
 
-    fun addressUpdated(crn: String, cprAddressId: String, address: PersonAddress) {
+    fun addressUpdated(crn: String, cprAddressId: UUID, address: PersonAddress) {
         EventType.ADDRESS_UPDATED.publish(crn, cprAddressId, address)
     }
 
-    fun addressDeleted(crn: String, cprAddressId: String, address: PersonAddress) {
+    fun addressDeleted(crn: String, cprAddressId: UUID, address: PersonAddress) {
         EventType.ADDRESS_DELETED.publish(crn, cprAddressId, address)
     }
 
@@ -37,7 +38,7 @@ class Notifier(private val topicPublisher: NotificationPublisher) {
             Message(title = "probation-case.address.deleted", payload = Schema(HmppsDomainEvent::class)),
         ]
     )
-    fun EventType.publish(crn: String, cprAddressId: String, address: PersonAddress) =
+    fun EventType.publish(crn: String, cprAddressId: UUID, address: PersonAddress) =
         topicPublisher.publish(
             Notification(
                 message = HmppsDomainEvent(
@@ -48,7 +49,7 @@ class Notifier(private val topicPublisher: NotificationPublisher) {
                     additionalInformation = mapOf(
                         "addressStatus" to address.status.code,
                         "addressId" to address.id,
-                        "corePersonAddressId" to cprAddressId,
+                        "corePersonAddressId" to cprAddressId.toString(),
                     )
                 ),
                 attributes = MessageAttributes(type).apply {

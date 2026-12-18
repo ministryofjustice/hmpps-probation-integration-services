@@ -48,7 +48,7 @@ internal class AddressIntegrationTest @Autowired constructor(
                           "typeVerified": true,
                           "notes": "Some notes about this address",
                           "startDateTime": ${objectMapper.writeValueAsString(PersonGenerator.FULL_PERSON_ADDRESSES[0].startDate)},
-                          "startDate": "${PersonGenerator.FULL_PERSON_ADDRESSES[0].startDate!!.toLocalDate()}"
+                          "startDate": "${PersonGenerator.FULL_PERSON_ADDRESSES[0].startDate.toLocalDate()}"
                         }
                         """.trimIndent(),
                         JsonCompareMode.STRICT,
@@ -60,12 +60,12 @@ internal class AddressIntegrationTest @Autowired constructor(
     @Test
     fun `returns 404 if address not found`() {
         mockMvc
-            .get("/address/-123") { withToken() }
+            .get("/address/99999999") { withToken() }
             .andExpect {
                 status { isNotFound() }
                 content {
                     json(
-                        """{"status":404,"message":"Address with id of -123 not found"}""".trimIndent(),
+                        """{"status":404,"message":"Address with id of 99999999 not found"}""".trimIndent(),
                         JsonCompareMode.STRICT
                     )
                 }
