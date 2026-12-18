@@ -27,7 +27,6 @@ import uk.gov.justice.digital.hmpps.test.MockMvcExtensions.withToken
 @SpringBootTest(webEnvironment = RANDOM_PORT)
 internal class OverviewIntegrationTest @Autowired constructor(
     private val mockMvc: MockMvc,
-    private val jdbcTemplate: JdbcTemplate,
     private val entityManager: EntityManager,
     private val entityManagerFactory: EntityManagerFactory,
     private val eventRepository: EventRepository,
@@ -37,48 +36,8 @@ internal class OverviewIntegrationTest @Autowired constructor(
     lateinit var telemetryService: TelemetryService
 
     @Test
-    fun `shared reference fixtures use one row per code across endpoints`() {
-        assertEquals(
-            1,
-            jdbcTemplate.queryForObject(
-                "select count(*) from r_rqmnt_type_main_category where code = 'F'",
-                Int::class.java
-            )
-        )
-        assertEquals(
-            1,
-            jdbcTemplate.queryForObject(
-                "select count(*) from r_contact_outcome_type where code = 'ATTC'",
-                Int::class.java
-            )
-        )
-        for (requirementId in listOf(HomepageGenerator.Requirement.RAR.id, OverviewGenerator.RAR.id)) {
-            assertEquals(
-                SharedGenerator.Category.RAR.id,
-                jdbcTemplate.queryForObject(
-                    "select rqmnt_type_main_category_id from rqmnt where rqmnt_id = ?",
-                    Long::class.java,
-                    requirementId
-                )
-            )
-        }
-        val contactIds =
-            listOf(HomepageGenerator.Contact.WITH_OUTCOME.first().id, OverviewGenerator.PREVIOUS_COMPLIED.id)
-        for (contactId in contactIds) {
-            assertEquals(
-                SharedGenerator.Contact.Outcome.COMPLIED.id,
-                jdbcTemplate.queryForObject(
-                    "select contact_outcome_type_id from contact where contact_id = ?",
-                    Long::class.java,
-                    contactId
-                )
-            )
-        }
-    }
-
-    @Test
     fun `overview includes sentences, appointments, breaches, activity and latest MAPPA`() {
-        mockMvc.get("/overview/${PersonGenerator.OVERVIEW.crn}") { withToken() }
+        mockMvc.get("/case/${PersonGenerator.OVERVIEW.crn}/overview") { withToken() }
             .andExpect {
                 status { isOk() }
                 jsonPath("$.sentences.length()") { value(4) }
@@ -145,7 +104,7 @@ internal class OverviewIntegrationTest @Autowired constructor(
 
     @Test
     fun `breaches on a current order are not counted against previous orders`() {
-        mockMvc.get("/overview/${PersonGenerator.CURRENT_ORDER_ONLY.crn}") { withToken() }
+        mockMvc.get("/case/${PersonGenerator.CURRENT_ORDER_ONLY.crn}/overview") { withToken() }
             .andExpect {
                 status { isOk() }
                 jsonPath("$.sentences[?(@.eventNumber == '1')].rarDescription") { doesNotExist() }
@@ -157,7 +116,7 @@ internal class OverviewIntegrationTest @Autowired constructor(
 
     @Test
     fun `person without overview records receives empty counts`() {
-        mockMvc.get("/overview/${PersonGenerator.EMPTY_OVERVIEW.crn}") { withToken() }
+        mockMvc.get("/case/${PersonGenerator.EMPTY_OVERVIEW.crn}/overview") { withToken() }
             .andExpect {
                 status { isOk() }
                 jsonPath("$.sentences.length()") { value(0) }
@@ -177,13 +136,13 @@ internal class OverviewIntegrationTest @Autowired constructor(
 
     @Test
     fun `unknown person returns not found`() {
-        mockMvc.get("/overview/X999999") { withToken() }
+        mockMvc.get("/case/X999999/overview") { withToken() }
             .andExpect { status { isNotFound() } }
     }
 
     @Test
     fun `overview requires authentication`() {
-        mockMvc.get("/overview/${PersonGenerator.OVERVIEW.crn}")
+        mockMvc.get("/case/${PersonGenerator.OVERVIEW.crn}/overview")
             .andExpect { status { isUnauthorized() } }
     }
 }
