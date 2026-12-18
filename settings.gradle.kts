@@ -105,7 +105,7 @@ dependencyResolutionManagement {
             )
             library("sentry", "io.sentry:sentry-spring-boot-4:8.68.0")
             library("springdoc", "org.springdoc:springdoc-openapi-starter-webmvc-ui:3.3.0")
-            library("wiremock", "org.wiremock:wiremock-standalone:3.13.2")
+            library("wiremock", "org.wiremock:wiremock-standalone:3.13.3")
 
             bundle("mockito", listOf("mockito-kotlin", "mockito-inline"))
             bundle("opensearch", listOf("opensearch", "opensearch-starter"))
