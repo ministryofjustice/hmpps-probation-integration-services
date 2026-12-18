@@ -11,6 +11,6 @@ import uk.gov.justice.digital.hmpps.service.overview.OverviewService
 class OverviewController(
     private val overviewService: OverviewService,
 ) {
-    @GetMapping("/overview/{crn}")
+    @GetMapping("/case/{crn}/overview")
     fun getOverview(@PathVariable crn: String) = overviewService.getOverview(crn)
 }
