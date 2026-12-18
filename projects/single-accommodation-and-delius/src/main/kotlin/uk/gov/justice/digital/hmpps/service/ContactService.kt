@@ -20,16 +20,19 @@ class ContactService(
         crn: String,
         typeCode: String,
         occurredAt: ZonedDateTime,
+        description: String,
         notes: String,
         externalReference: String,
     ): Contact {
         val person = personRepository.findByCrn(crn).orNotFoundBy("CRN", crn)
+        val type = contactTypeRepository.getByCode(typeCode)
         return contactRepository.save(
             Contact(
                 person = person,
-                type = contactTypeRepository.getByCode(typeCode),
+                type = type,
                 date = occurredAt.toLocalDate(),
                 startTime = occurredAt,
+                description = "${type.description} - Status: $description",
                 notes = notes,
                 externalReference = externalReference,
             )
