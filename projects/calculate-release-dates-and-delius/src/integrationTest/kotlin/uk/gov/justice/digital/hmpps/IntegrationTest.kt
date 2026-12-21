@@ -91,6 +91,17 @@ internal class IntegrationTest @Autowired constructor(
     }
 
     @Test
+    fun `404 error is ignored`() {
+        val notification = prepEvent("release-dates-changed").withNomisId("NOTFOUND")
+        publish(notification)
+
+        verify(telemetryService).trackEvent(
+            "ProgressionModelExclusionEnvelopeNotFound",
+            mapOf("nomisId" to "NOTFOUND", "occurredAt" to notification.message.occurredAt.toString())
+        )
+    }
+
+    @Test
     fun `bulk update queues one internal event per NOMS number with an active custody record`() {
         notifier.requestBulkUpdate()
 
