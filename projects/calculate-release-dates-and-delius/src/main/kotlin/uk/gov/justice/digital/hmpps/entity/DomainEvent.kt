@@ -3,6 +3,7 @@ package uk.gov.justice.digital.hmpps.entity
 import jakarta.persistence.*
 import uk.gov.justice.digital.hmpps.entity.reference.ReferenceData
 import uk.gov.justice.digital.hmpps.jpa.GeneratedId
+import java.time.ZonedDateTime
 
 @Entity
 @SequenceGenerator(name = "domain_event_id_seq", sequenceName = "domain_event_id_seq", allocationSize = 1)
@@ -18,4 +19,6 @@ class DomainEvent(
     val messageBody: String,
     @Column(columnDefinition = "varchar2(4000)")
     val messageAttributes: String,
-)
+) {
+    var createdDatetime: ZonedDateTime = ZonedDateTime.now()
+}
