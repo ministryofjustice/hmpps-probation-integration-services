@@ -13,7 +13,7 @@ plugins {
     kotlin("jvm") version "2.5.0"
     kotlin("plugin.noarg") version "2.5.0" apply false
     kotlin("plugin.spring") version "2.5.0" apply false
-    id("org.springframework.boot") version "4.2.0" apply false
+    id("org.springframework.boot") version "4.2.1" apply false
     id("io.spring.dependency-management") version "1.1.7" apply false
     id("com.gorylenko.gradle-git-properties") version "4.0.2" apply false
     id("com.google.cloud.tools.jib") apply false
@@ -24,14 +24,14 @@ plugins {
 buildscript {
     repositories { gradlePluginPortal() }
     dependencies {
-        classpath("uk.gov.justice.hmpps.gradle:hmpps-gradle-spring-boot:11.1.5")
+        classpath("uk.gov.justice.hmpps.gradle:hmpps-gradle-spring-boot:11.1.6")
     }
 }
 
 val agentDeps: Configuration by configurations.creating
 
 dependencies {
-    agentDeps("com.microsoft.azure:applicationinsights-agent:3.7.10")
+    agentDeps("com.microsoft.azure:applicationinsights-agent:3.7.11")
 }
 
 project.tasks.register<Copy>("copyAgent") {
