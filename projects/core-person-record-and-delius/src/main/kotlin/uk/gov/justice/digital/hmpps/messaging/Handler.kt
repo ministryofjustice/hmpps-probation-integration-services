@@ -45,7 +45,10 @@ class Handler(
 
     private val HmppsDomainEvent.crn get() = requireNotNull(personReference.findCrn()) { "Missing CRN" }
     private val HmppsDomainEvent.cprId get() = UUID.fromString(requireNotNull(additionalInformation["cprAddressId"]) { "Missing CPR ID" } as String)
-    private val HmppsDomainEvent.deliusId get() = (requireNotNull(additionalInformation["addressId"]) { "Missing Delius ID" } as Number).toLong()
+    private val HmppsDomainEvent.deliusId
+        get() = requireNotNull(additionalInformation["addressId"]?.let {
+            (it as? Number)?.toLong() ?: (it as? String)?.toLong()
+        }) { "Missing Delius ID" }
 
     companion object {
         const val DELIUS_ADDRESS_CREATED = "probation-case.address.created"
