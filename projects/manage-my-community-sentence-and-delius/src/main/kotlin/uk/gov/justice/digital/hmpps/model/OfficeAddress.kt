@@ -11,6 +11,7 @@ data class OfficeAddress(
     val county: String?,
     val postcode: String?,
     val telephoneNumber: String?,
+    val code: String,
 ) {
     companion object {
         fun OfficeLocation.toModel() = OfficeAddress(
@@ -22,6 +23,7 @@ data class OfficeAddress(
             county = county,
             postcode = postcode,
             telephoneNumber = telephoneNumber,
+            code = code,
         )
     }
 }
