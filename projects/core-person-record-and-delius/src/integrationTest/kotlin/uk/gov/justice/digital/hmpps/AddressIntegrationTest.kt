@@ -1,6 +1,9 @@
 package uk.gov.justice.digital.hmpps
 
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.Arguments
+import org.junit.jupiter.params.provider.MethodSource
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT
@@ -10,7 +13,9 @@ import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.get
 import tools.jackson.databind.ObjectMapper
 import uk.gov.justice.digital.hmpps.data.generator.PersonGenerator
+import uk.gov.justice.digital.hmpps.service.AddressService.Companion.URN_NAMESPACE
 import uk.gov.justice.digital.hmpps.test.MockMvcExtensions.withToken
+import java.util.stream.Stream
 
 @AutoConfigureMockMvc
 @SpringBootTest(webEnvironment = RANDOM_PORT)
@@ -18,9 +23,10 @@ internal class AddressIntegrationTest @Autowired constructor(
     private val mockMvc: MockMvc,
     private val objectMapper: ObjectMapper,
 ) {
-    @Test
-    fun `correctly returns address by id`() {
-        mockMvc.get("/address/${PersonGenerator.FULL_PERSON_ADDRESSES[0].id}") { withToken() }
+    @ParameterizedTest
+    @MethodSource("addressIds")
+    fun `correctly returns address by id or uuid`(id: Any) {
+        mockMvc.get("/address/$id") { withToken() }
             .andExpect {
                 status { is2xxSuccessful() }
                 content {
@@ -70,5 +76,13 @@ internal class AddressIntegrationTest @Autowired constructor(
                     )
                 }
             }
+    }
+
+    companion object {
+        @JvmStatic
+        fun addressIds(): Stream<Arguments> = Stream.of(
+            Arguments.of(PersonGenerator.FULL_PERSON_ADDRESSES[0].id),
+            Arguments.of(PersonGenerator.FULL_PERSON_ADDRESSES[0].externalReference?.removePrefix(URN_NAMESPACE)),
+        )
     }
 }

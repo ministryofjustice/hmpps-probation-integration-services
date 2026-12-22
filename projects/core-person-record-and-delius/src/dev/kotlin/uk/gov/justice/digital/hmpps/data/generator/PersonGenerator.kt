@@ -160,6 +160,7 @@ object PersonGenerator {
             telephoneNumber = "01234 567890",
             notes = "Some notes about this address",
             startDate = LocalDate.now().minusDays(30),
+            externalReference = "${URN_NAMESPACE}00000000-0000-0000-0000-000000000001",
         ),
         generateAddress(
             personId = FULL_PERSON_ID,

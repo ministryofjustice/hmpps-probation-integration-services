@@ -32,8 +32,10 @@ class AddressService(
 
     fun createAddress(crn: String, cprId: UUID) = audit(INSERT_ADDRESS) {
         val personId = personRepository.findIdByCrn(crn).orNotFoundBy("crn", crn)
-        addressRepository.save(personClient.getAddress(crn, cprId.toString()).toEntity(personId))
-            .trackEvent("AddressCreated", "crn" to crn)
+        addressRepository.findByExternalReference(cprId.toUrn())
+            ?.trackEvent("AddressAlreadyExists", "crn" to crn)
+            ?: addressRepository.save(personClient.getAddress(crn, cprId.toString()).toEntity(personId))
+                .trackEvent("AddressCreated", "crn" to crn)
     }
 
     fun updateAddress(crn: String, cprId: UUID) = audit(UPDATE_ADDRESS) {
