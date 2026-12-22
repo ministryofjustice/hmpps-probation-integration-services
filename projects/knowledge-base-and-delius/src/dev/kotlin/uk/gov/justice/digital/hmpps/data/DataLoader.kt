@@ -10,6 +10,15 @@ class DataLoader(dataManager: DataManager) : BaseDataLoader(dataManager) {
     override fun systemUser() = UserGenerator.AUDIT_USER
 
     override fun setupData() {
-        // Perform dev/test database setup here, using the `save()` and `saveAll()` methods
+        saveAll(
+            TestData.TeamData.PROVIDER,
+            TestData.TeamData.PROBATION_DELIVERY_UNIT,
+            TestData.TeamData.LOCAL_ADMIN_UNIT,
+            *TestData.TeamData.TEAMS.toTypedArray(),
+            TestData.UserData.STAFF_WITH_TEAMS,
+            TestData.UserData.STAFF_WITHOUT_TEAMS,
+            TestData.UserData.USER,
+            TestData.UserData.USER_WITHOUT_TEAMS,
+        )
     }
 }
