@@ -87,7 +87,7 @@ rootProject.allChildren()
 dependencyResolutionManagement {
     versionCatalogs {
         create("libs") {
-            library("asyncapi", "org.openfolder:kotlin-asyncapi-spring-web:3.2.4")
+            library("asyncapi", "org.openfolder:kotlin-asyncapi-spring-web:3.3.0")
             library("aws", "io.awspring.cloud:spring-cloud-aws-dependencies:4.2.2")
             library("azure-app-insights", "com.microsoft.azure:applicationinsights-web:3.7.11")
             library("azure-identity", "com.azure:azure-identity:1.19.1")
