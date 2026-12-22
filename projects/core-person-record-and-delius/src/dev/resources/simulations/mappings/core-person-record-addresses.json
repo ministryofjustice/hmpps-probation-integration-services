@@ -38,6 +38,19 @@
         "status": 200,
         "bodyFileName": "core-person-record-address-deleted.json"
       }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "urlPath": "/core-person-record/person/probation/U123456/address"
+      },
+      "response": {
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "status": 201,
+        "bodyFileName": "core-person-record-address-linked.json"
+      }
     }
   ]
 }

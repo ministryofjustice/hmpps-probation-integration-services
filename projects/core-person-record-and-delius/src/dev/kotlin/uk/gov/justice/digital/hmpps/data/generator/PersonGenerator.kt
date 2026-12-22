@@ -160,7 +160,7 @@ object PersonGenerator {
             telephoneNumber = "01234 567890",
             notes = "Some notes about this address",
             startDate = LocalDate.now().minusDays(30),
-            externalReference = "${URN_NAMESPACE}00000000-0000-0000-0000-000000000001",
+            externalReference = "${URN_NAMESPACE}00000000-0000-0000-0000-000000000012",
         ),
         generateAddress(
             personId = FULL_PERSON_ID,
@@ -207,8 +207,17 @@ object PersonGenerator {
             postcode = "DL1 1AA",
             startDate = LocalDate.of(2026, 1, 2),
             externalReference = "${URN_NAMESPACE}00000000-0000-0000-0000-000000000003",
-        )
+        ),
+        generateAddress(
+            id = 90000003,
+            personId = UPDATABLE_PERSON_ID,
+            status = MAIN_ADDRESS,
+            postcode = "LK1 1AA",
+            startDate = LocalDate.of(2026, 1, 10),
+        ),
     )
+
+    val UNLINKED_ADDRESS = UPDATABLE_PERSON_ADDRESSES[2]
 
     val FULL_PERSON_IDENTIFIERS = listOf(
         AdditionalIdentifier(

@@ -4,7 +4,6 @@ import com.asyncapi.kotlinasyncapi.annotation.channel.Channel
 import com.asyncapi.kotlinasyncapi.annotation.channel.Message
 import com.asyncapi.kotlinasyncapi.annotation.channel.Publish
 import org.springframework.stereotype.Component
-import uk.gov.justice.digital.hmpps.client.PersonClient
 import uk.gov.justice.digital.hmpps.converter.NotificationConverter
 import uk.gov.justice.digital.hmpps.message.HmppsDomainEvent
 import uk.gov.justice.digital.hmpps.message.Notification
@@ -34,7 +33,7 @@ class Handler(
             DELIUS_ADDRESS_CREATED -> addressService.linkAddress(crn, deliusId)
 
             ADDRESS_CREATED -> addressService.createAddress(crn, cprId)
-                .also { notifier.addressCreated(crn, cprId, it) }
+                ?.also { notifier.addressCreated(crn, cprId, it) }
 
             ADDRESS_UPDATED -> addressService.updateAddress(crn, cprId)
                 .also { notifier.addressUpdated(crn, cprId, it) }

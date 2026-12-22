@@ -1,8 +1,7 @@
 package uk.gov.justice.digital.hmpps
 
 import com.github.tomakehurst.wiremock.WireMockServer
-import com.github.tomakehurst.wiremock.client.WireMock.get
-import com.github.tomakehurst.wiremock.client.WireMock.okJson
+import com.github.tomakehurst.wiremock.client.WireMock.*
 import org.assertj.core.api.Assertions.*
 import org.junit.jupiter.api.Test
 import org.mockito.kotlin.verify
@@ -18,6 +17,8 @@ import uk.gov.justice.digital.hmpps.data.generator.UserGenerator
 import uk.gov.justice.digital.hmpps.exception.NotFoundException
 import uk.gov.justice.digital.hmpps.integration.delius.entity.AddressRepository
 import uk.gov.justice.digital.hmpps.message.HmppsDomainEvent
+import uk.gov.justice.digital.hmpps.message.PersonIdentifier
+import uk.gov.justice.digital.hmpps.message.PersonReference
 import uk.gov.justice.digital.hmpps.messaging.HmppsChannelManager
 import uk.gov.justice.digital.hmpps.service.AddressService
 import uk.gov.justice.digital.hmpps.service.AddressService.Companion.URN_NAMESPACE
@@ -26,7 +27,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZonedDateTime
 import java.time.temporal.ChronoUnit
-import java.util.UUID
+import java.util.*
 
 @SpringBootTest
 internal class MessagingIntegrationTest @Autowired constructor(
@@ -82,6 +83,33 @@ internal class MessagingIntegrationTest @Autowired constructor(
             cprAddressId = cprId,
             deliusAddressId = address.id!!,
             addressStatus = "M"
+        )
+    }
+
+    @Test
+    fun `does not recreate an already-linked address from a CPR creation event`() {
+        val crn = PersonGenerator.FULL_PERSON.crn
+        val addressId = PersonGenerator.FULL_PERSON_ADDRESSES.first().id!!
+        val existing = addressRepository.findByIdOrNull(addressId)!!
+        val cprId = existing.externalReference!!.removePrefix(URN_NAMESPACE)
+
+        publish("address-created-for-existing-link")
+
+        wireMockServer.verify(
+            0,
+            getRequestedFor(urlEqualTo("/core-person-record/person/probation/$crn/address/$cprId"))
+        )
+        verify(telemetryService).trackEvent(
+            "AddressAlreadyExists",
+            mapOf(
+                "crn" to crn,
+                "cprAddressId" to cprId,
+                "deliusAddressId" to addressId.toString(),
+                "addressStatus" to existing.status.code,
+                "addressType" to existing.type?.code,
+                "startDate" to existing.startDate.toString(),
+                "endDate" to existing.endDate?.toString(),
+            )
         )
     }
 
@@ -325,6 +353,68 @@ internal class MessagingIntegrationTest @Autowired constructor(
         assertThatThrownBy { addressService.createAddress("U123456", cprId) }
             .isInstanceOf(NotFoundException::class.java)
             .hasMessage("ADDRESS TYPE with code of MISSING not found")
+    }
+
+    @Test
+    fun `links a new Delius address to Core Person Record`() {
+        val addressId = PersonGenerator.UNLINKED_ADDRESS.id!!
+        val cprId = "00000000-0000-0000-0000-000000000011"
+
+        publish("delius-address-created")
+
+        wireMockServer.verify(
+            1,
+            postRequestedFor(urlEqualTo("/core-person-record/person/probation/U123456/address"))
+                .withRequestBody(matchingJsonPath("$.postcode", equalTo("LK1 1AA")))
+                .withRequestBody(matchingJsonPath("$.statusCode", equalTo("M")))
+        )
+
+        val address = addressRepository.findByIdOrNull(addressId)!!
+        assertThat(address.externalReference).isEqualTo("$URN_NAMESPACE$cprId")
+        verify(telemetryService).trackEvent(
+            "AddressLinkedToCorePerson",
+            mapOf(
+                "crn" to "U123456",
+                "cprAddressId" to cprId,
+                "deliusAddressId" to addressId.toString(),
+                "addressStatus" to address.status.code,
+                "addressType" to address.type?.code,
+                "startDate" to address.startDate.toString(),
+                "endDate" to address.endDate?.toString(),
+            )
+        )
+    }
+
+    @Test
+    fun `ignores CPR creation for existing address`() {
+        val crn = PersonGenerator.FULL_PERSON.crn
+        val existing = PersonGenerator.FULL_PERSON_ADDRESSES.first()
+        val notification = prepEvent("delius-address-created", wireMockServer.port())
+
+        channelManager.getChannel(queueName).publishAndWait(
+            notification.copy(
+                message = notification.message.copy(
+                    additionalInformation = mapOf("deliusAddressId" to existing.id!!),
+                    personReference = PersonReference(listOf(PersonIdentifier("CRN", crn))),
+                )
+            )
+        )
+
+        wireMockServer.verify(0, postRequestedFor(urlEqualTo("/core-person-record/person/probation/$crn/address")))
+
+        val address = addressRepository.findByIdOrNull(existing.id!!)!!
+        verify(telemetryService).trackEvent(
+            "AddressExistsInCorePerson",
+            mapOf(
+                "crn" to crn,
+                "cprAddressId" to existing.externalReference!!.removePrefix(URN_NAMESPACE),
+                "deliusAddressId" to existing.id!!.toString(),
+                "addressStatus" to address.status.code,
+                "addressType" to address.type?.code,
+                "startDate" to address.startDate.toString(),
+                "endDate" to address.endDate?.toString(),
+            )
+        )
     }
 
     private fun publish(fileName: String) =
