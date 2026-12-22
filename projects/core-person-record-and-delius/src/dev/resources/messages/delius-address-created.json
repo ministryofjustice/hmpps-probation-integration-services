@@ -4,7 +4,7 @@
   "description": "A new address has been created on the probation case",
   "occurredAt": "2026-05-01T12:00:00+01:00",
   "additionalInformation": {
-    "deliusAddressId": 90000003
+    "addressId": 90000003
   },
   "personReference": {
     "identifiers": [

@@ -394,7 +394,7 @@ internal class MessagingIntegrationTest @Autowired constructor(
         channelManager.getChannel(queueName).publishAndWait(
             notification.copy(
                 message = notification.message.copy(
-                    additionalInformation = mapOf("deliusAddressId" to existing.id!!),
+                    additionalInformation = mapOf("addressId" to existing.id!!),
                     personReference = PersonReference(listOf(PersonIdentifier("CRN", crn))),
                 )
             )
