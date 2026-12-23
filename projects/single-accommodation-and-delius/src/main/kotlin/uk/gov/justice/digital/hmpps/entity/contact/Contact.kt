@@ -42,6 +42,8 @@ class Contact(
     @Column(name = "probation_area_id")
     val providerId: Long = person.manager.probationAreaId,
 
+    val description: String? = null,
+
     @Lob
     val notes: String,
 

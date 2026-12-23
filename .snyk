@@ -6,4 +6,60 @@ ignore:
         reason: Not using JAXB.
         expires: 2027-02-23T00:00:00.000Z
         created: 2026-11-23T00:00:00.000Z
+  SNYK-JAVA-COMFASTERXMLJACKSONCORE-24426171:
+    - '*':
+        reason: person-search-index-from-delius - Jackson - No interaction with untrusted JSON; inputs come from SNS/SQS and the database.
+        expires: 2027-02-01T00:00:00Z
+  SNYK-JAVA-COMGITHUBLUBEN-24387134:
+    - '*':
+        reason: person-search-index-from-delius - Zstd - The checked-in memory queue bypasses the core Zstd codec, and the traced core calls do not load dictionaries.
+        expires: 2027-02-01T00:00:00Z
+  SNYK-JAVA-COMGITHUBLUBEN-24387135:
+    - '*':
+        reason: person-search-index-from-delius - Zstd - The checked-in memory queue bypasses the core Zstd codec, and the traced core calls do not use direct dictionary buffers.
+        expires: 2027-02-01T00:00:00Z
+  SNYK-JAVA-COMGITHUBLUBEN-24387342:
+    - '*':
+        reason: person-search-index-from-delius - Zstd - The checked-in memory queue bypasses the core Zstd codec, and the traced core calls do not share contexts or replace dictionaries or sequence producers.
+        expires: 2027-02-01T00:00:00Z
+  SNYK-RHEL9-CURLMINIMAL-17878836:
+    - '*':
+        reason: person-search-index-from-delius - curl - No interaction with untrusted URLs.
+        expires: 2027-02-01T00:00:00Z
+  SNYK-RHEL9-CURLMINIMAL-17878850:
+    - '*':
+        reason: person-search-index-from-delius - curl - No interaction with untrusted URLs.
+        expires: 2027-02-01T00:00:00Z
+  SNYK-RHEL9-CURLMINIMAL-17878882:
+    - '*':
+        reason: person-search-index-from-delius - curl - No interaction with untrusted URLs.
+        expires: 2027-02-01T00:00:00Z
+  SNYK-RHEL9-CURLMINIMAL-17878900:
+    - '*':
+        reason: person-search-index-from-delius - curl - No interaction with untrusted URLs.
+        expires: 2027-02-01T00:00:00Z
+  SNYK-RHEL9-CURLMINIMAL-17878929:
+    - '*':
+        reason: person-search-index-from-delius - curl - No interaction with untrusted URLs.
+        expires: 2027-02-01T00:00:00Z
+  SNYK-RHEL9-LIBCURLMINIMAL-17878844:
+    - '*':
+        reason: person-search-index-from-delius - curl - No interaction with untrusted URLs.
+        expires: 2027-02-01T00:00:00Z
+  SNYK-RHEL9-LIBCURLMINIMAL-17878854:
+    - '*':
+        reason: person-search-index-from-delius - curl - No interaction with untrusted URLs.
+        expires: 2027-02-01T00:00:00Z
+  SNYK-RHEL9-LIBCURLMINIMAL-17878878:
+    - '*':
+        reason: person-search-index-from-delius - curl - No interaction with untrusted URLs.
+        expires: 2027-02-01T00:00:00Z
+  SNYK-RHEL9-LIBCURLMINIMAL-17878902:
+    - '*':
+        reason: person-search-index-from-delius - curl - No interaction with untrusted URLs.
+        expires: 2027-02-01T00:00:00Z
+  SNYK-RHEL9-LIBCURLMINIMAL-17878931:
+    - '*':
+        reason: person-search-index-from-delius - curl - No interaction with untrusted URLs.
+        expires: 2027-02-01T00:00:00Z
 patch: {}

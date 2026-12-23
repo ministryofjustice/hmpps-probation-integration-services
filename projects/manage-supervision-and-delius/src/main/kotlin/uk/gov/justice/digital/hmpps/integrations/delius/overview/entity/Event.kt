@@ -13,6 +13,7 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import uk.gov.justice.digital.hmpps.integrations.delius.referencedata.entity.ReferenceData
 import uk.gov.justice.digital.hmpps.integrations.delius.sentence.entity.Court
+import uk.gov.justice.digital.hmpps.integrations.delius.sentence.entity.Custody
 import java.time.LocalDate
 import java.time.ZonedDateTime
 
@@ -89,17 +90,19 @@ class Event(
 interface EventRepository : JpaRepository<Event, Long> {
 
     @Query(
-        "SELECT e FROM Event e " +
-            "LEFT JOIN FETCH e.disposal d " +
-            "LEFT JOIN FETCH d.type t  " +
-            "LEFT JOIN FETCH e.mainOffence m " +
-            "LEFT JOIN FETCH e.additionalOffences ao " +
-            "LEFT JOIN FETCH m.offence mo " +
-            "LEFT JOIN FETCH ao.offence aoo " +
-            "LEFT JOIN FETCH d.terminationReason tr " +
-            "LEFT JOIN FETCH d.lengthUnit lu " +
-            "WHERE e.personId = :personId " +
-            "ORDER BY e.dateCreated DESC"
+        """SELECT e FROM Event e
+            LEFT JOIN FETCH e.disposal d
+            LEFT JOIN FETCH d.type t
+            LEFT JOIN FETCH d.custody c
+            LEFT JOIN FETCH c.sentenceExpiryDate sed
+            LEFT JOIN FETCH e.mainOffence m
+            LEFT JOIN FETCH e.additionalOffences ao
+            LEFT JOIN FETCH m.offence mo
+            LEFT JOIN FETCH ao.offence aoo
+            LEFT JOIN FETCH d.terminationReason tr
+            LEFT JOIN FETCH d.lengthUnit lu
+            WHERE e.personId = :personId
+            ORDER BY e.dateCreated DESC"""
     )
     fun findByPersonId(personId: Long): List<Event>
 
@@ -156,11 +159,14 @@ class Disposal(
     @Convert(converter = NumericBooleanConverter::class)
     val softDeleted: Boolean,
 
+    @OneToOne(mappedBy = "disposal")
+    val custody: Custody? = null,
+
     @Id
     @Column(name = "disposal_id")
     val id: Long
 ) {
-    fun expectedEndDate() = enteredEndDate ?: notionalEndDate
+    fun expectedEndDate() = custody?.sentenceExpiryDate?.firstOrNull()?.date ?: enteredEndDate ?: notionalEndDate
 }
 
 @Entity
@@ -266,5 +272,3 @@ class Offence(
     @Column(name = "main_category_description")
     val category: String
 )
-
-

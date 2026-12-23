@@ -528,6 +528,8 @@ interface UnpaidWorkAppointmentRepository : JpaRepository<UnpaidWorkAppointment,
 
     fun findByContactExternalReferenceAndContactOutcomeIsNull(contactExternalReference: String): UnpaidWorkAppointment?
 
+    fun existsByContactExternalReference(contactExternalReference: String): Boolean
+
     fun findAppointments(
         crn: String?,
         eventNumber: String?,

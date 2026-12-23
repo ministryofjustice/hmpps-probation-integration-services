@@ -82,6 +82,7 @@ class RegisterType(
         const val RISK_TO_PRISONER_CODE = "REG16" // Risk to Prisoner
         const val RISK_TO_PUBLIC_CODE = "REG17" // Risk to Public
         const val RISK_TO_STAFF_CODE = "AV2S" // Risk to Staff
+        const val CSEP_CODE = "CSEP" // Child Sexual Exploitation Perpetrator
     }
 }
 
@@ -140,6 +141,7 @@ fun RegistrationRepository.findDynamicRiskRegistrations(personId: Long) = findBy
         RegisterType.RISK_TO_PRISONER_CODE,
         RegisterType.RISK_TO_PUBLIC_CODE,
         RegisterType.RISK_TO_STAFF_CODE,
+        RegisterType.CSEP_CODE,
     )
 )
 

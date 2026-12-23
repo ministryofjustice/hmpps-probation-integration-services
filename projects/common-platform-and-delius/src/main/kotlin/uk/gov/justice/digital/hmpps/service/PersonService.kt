@@ -134,20 +134,20 @@ class PersonService(
         }
 
     fun insertAddress(address: PersonAddress): PersonAddress? {
-        operator fun Int?.compareTo(other: Int): Int = (this ?: 0).compareTo(other)
-        if (
-            listOfNotNull(
-                address.addressNumber?.length,
-                address.buildingName?.length,
-                address.streetName?.length,
-                address.town?.length,
-                address.district?.length,
-                address.county?.length,
-                address.postcode?.length,
-                address.telephoneNumber?.length
-            ).maxOrNull() > 35
+        // Max length validation for address fields: 80 for buildingName, streetName, district
+        if (listOfNotNull(
+                address.buildingName,
+                address.streetName,
+                address.district
+            ).any { it.length > 80 }
+            // 35 for addressNumber, town, county, postcode, telephoneNumber
+            || listOfNotNull(
+                address.addressNumber,
+                address.town, address.county,
+                address.postcode,
+                address.telephoneNumber
+            ).any { it.length > 35 }
         ) {
-            // TODO remove this check once Delius extends the database column lengths
             telemetryService.trackEvent(
                 "AddressDataTooLarge", mapOf(
                     "uprn" to address.uprn?.toString(),

@@ -14,6 +14,7 @@ class ContactType(
     @Column(name = "contact_type_id")
     val id: Long,
     val code: String,
+    val description: String,
 ) {
     companion object {
         const val DUTY_TO_REFER_CREATED = "EADR"

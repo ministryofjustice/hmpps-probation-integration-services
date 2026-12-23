@@ -1,11 +1,9 @@
 package uk.gov.justice.digital.hmpps.integrations.delius.sentence.entity
 
-import org.springframework.data.jpa.repository.EntityGraph
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import uk.gov.justice.digital.hmpps.exception.NotFoundException
 import uk.gov.justice.digital.hmpps.integrations.delius.overview.entity.Event
-import uk.gov.justice.digital.hmpps.integrations.delius.overview.entity.Person
 
 interface EventSentenceRepository : JpaRepository<Event, Long> {
     @Query(
@@ -13,6 +11,8 @@ interface EventSentenceRepository : JpaRepository<Event, Long> {
             SELECT e FROM Event e
             LEFT JOIN FETCH e.disposal d 
             LEFT JOIN FETCH d.type t 
+            LEFT JOIN FETCH d.custody custody
+            LEFT JOIN FETCH custody.sentenceExpiryDate
             LEFT JOIN FETCH e.court c
             LEFT JOIN FETCH e.mainOffence m 
             LEFT JOIN FETCH e.additionalOffences ao 
@@ -58,5 +58,3 @@ interface OffenderManagerRepository : JpaRepository<OffenderManager, Long> {
 
 fun OffenderManagerRepository.getByCrn(crn: String) =
     findByPersonCrnAndSoftDeletedIsFalseAndActiveIsTrue(crn) ?: throw NotFoundException("Person", "crn", crn)
-
-

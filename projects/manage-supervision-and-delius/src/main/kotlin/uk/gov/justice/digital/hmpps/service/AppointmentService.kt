@@ -129,6 +129,13 @@ class AppointmentService(
 }
 
 fun ContactTypeEntity.toAppointmentType() =
-    AppointmentType(code, description, offenderContact, locationRequired == "Y", sparksAllowed ?: false)
+    AppointmentType(
+        code,
+        description,
+        offenderContact,
+        locationRequired == "Y",
+        sparksAllowed ?: false,
+        supervisionPackage
+    )
 
 fun TeamEntity.toTeam() = Team(code = code, description = description)

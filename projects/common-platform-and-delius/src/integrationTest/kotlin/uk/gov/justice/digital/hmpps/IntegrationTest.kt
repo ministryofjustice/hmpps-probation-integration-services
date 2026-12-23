@@ -1,6 +1,8 @@
 package uk.gov.justice.digital.hmpps
 
 import com.github.tomakehurst.wiremock.client.WireMock.*
+import io.sentry.ScopeCallback
+import io.sentry.Sentry
 import org.hamcrest.MatcherAssert.assertThat
 import org.hamcrest.Matchers
 import org.junit.jupiter.api.*
@@ -8,9 +10,12 @@ import org.junit.jupiter.api.Assertions.*
 import org.mockito.Mockito
 import org.mockito.Mockito.anyString
 import org.mockito.Mockito.atLeastOnce
+import org.mockito.Mockito.mockStatic
 import org.mockito.kotlin.*
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.beans.factory.annotation.Value
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean
+import org.springframework.web.client.HttpServerErrorException
 import uk.gov.justice.digital.hmpps.audit.entity.AuditedInteraction
 import uk.gov.justice.digital.hmpps.data.generator.MessageGenerator
 import uk.gov.justice.digital.hmpps.data.generator.PersonGenerator.generate
@@ -19,16 +24,24 @@ import uk.gov.justice.digital.hmpps.integrations.delius.entity.*
 import uk.gov.justice.digital.hmpps.integrations.delius.person.entity.PersonAddress
 import uk.gov.justice.digital.hmpps.message.HmppsDomainEvent
 import uk.gov.justice.digital.hmpps.message.Notification
+import uk.gov.justice.digital.hmpps.messaging.Handler
 import uk.gov.justice.digital.hmpps.messaging.HmppsChannelManager
+import uk.gov.justice.digital.hmpps.messaging.Notifier
 import java.time.LocalDate
 import java.time.LocalDateTime
+import kotlin.collections.minus
+import kotlin.text.trimIndent
 
 @TestMethodOrder(MethodOrderer.OrderAnnotation::class)
 internal class IntegrationTest @Autowired constructor(
     private val referenceDataRepository: ReferenceDataRepository,
     @Value($$"${messaging.producer.topic}") private val topicName: String,
     private val channelManager: HmppsChannelManager,
+    private val handler: Handler,
 ) : BaseIntegrationTest() {
+
+    @MockitoSpyBean
+    private lateinit var notifier: Notifier
 
     @Order(2)
     @Test
@@ -429,29 +442,57 @@ internal class IntegrationTest @Autowired constructor(
         verify(corePersonClient).createPersonRecord(eq("f3b3bdb3-10c4-48fe-a412-9924f47294d5"), any())
 
         verify(telemetryService, atLeastOnce()).trackEvent(
-            "CPRRecordCreated",
-            mapOf(
-                "matchStatus" to "NO_MATCH",
-                "hearingId" to "00000000-0000-0000-0000-000000000000",
-                "hearingDates" to "2024-01-01T12:00Z[Europe/London]",
-                "futureHearingDate" to "false",
-                "defendantId" to "f3b3bdb3-10c4-48fe-a412-9924f47294d5",
-                "caseURN" to "00AA000000",
-                "CRN" to "A111111",
-                "personId" to "13",
-                "personManagerId" to "10",
-                "orderManagerId" to "10",
-                "equalityId" to "10",
-                "addressId" to "9",
-                "eventId" to "10",
-                "eventNumber" to "1",
-                "mainOffenceId" to "10",
-                "mainOffenceDate" to LocalDate.now().toString(),
-                "mainOffenceCount" to "1",
-                "courtAppearanceId" to "10",
-                "contactId" to "10"
-            )
+            eq("CPRRecordCreated"),
+            check { properties ->
+                assertEquals(
+                    mapOf(
+                        "matchStatus" to "NO_MATCH",
+                        "hearingId" to "00000000-0000-0000-0000-000000000000",
+                        "hearingDates" to "2024-01-01T12:00Z[Europe/London]",
+                        "futureHearingDate" to "false",
+                        "defendantId" to "f3b3bdb3-10c4-48fe-a412-9924f47294d5",
+                        "caseURN" to "00AA000000",
+                        "CRN" to "A111111",
+                        "eventNumber" to "1",
+                        "mainOffenceDate" to LocalDate.now().toString(),
+                        "mainOffenceCount" to "1"
+                    ),
+                    properties - setOf(
+                        "personId", "personManagerId", "orderManagerId", "equalityId", "addressId",
+                        "eventId", "mainOffenceId", "courtAppearanceId", "contactId"
+                    )
+                )
+            },
+            eq(emptyMap())
         )
+    }
+
+    @Test
+    fun `CPR creation failure is reported after five attempts and does not prevent notifications`() {
+        mockOffencePriorityData()
+        val notification = Notification(message = MessageGenerator.COMMON_PLATFORM_EVENT)
+        val defendantId = notification.message.hearing.prosecutionCases.single().defendants.single().id
+        val path = urlPathEqualTo("/core-person-record/person/probation/$defendantId")
+        wireMockServer.stubFor(put(path).willReturn(serverError()))
+
+        mockStatic(Sentry::class.java).use { sentry ->
+            handler.handle(notification)
+            sentry.verify {
+                Sentry.captureException(argThat<RuntimeException> {
+                    message == "Failed to link core person record" && cause is HttpServerErrorException
+                }, any<ScopeCallback>())
+            }
+        }
+
+        wireMockServer.verify(5, putRequestedFor(path))
+        verify(telemetryService, timeout(2000)).trackEvent(
+            eq("CPRCreateEndpointFailed"),
+            argThat { this["defendantId"] == defendantId && this["CRN"] == "A111111" },
+            any()
+        )
+        verify(telemetryService, never()).trackEvent(eq("CPRRecordCreated"), any(), any())
+        verify(notifier).caseCreated(argThat { crn == "A111111" })
+        verify(notifier).addressCreated(argThat { person.crn == "A111111" })
     }
 
     @Test

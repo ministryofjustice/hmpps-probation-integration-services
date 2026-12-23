@@ -1,0 +1,17 @@
+{
+  "eventType": "calculate-release-dates.prisoner.changed",
+  "version": 1,
+  "description": "Prisoners release dates have been re-calculated",
+  "occurredAt": "2026-12-03T13:00:00Z",
+  "additionalInformation": {
+    "prisonerId": "A0001AA"
+  },
+  "personReference": {
+    "identifiers": [
+      {
+        "type": "NOMS",
+        "value": "A0001AA"
+      }
+    ]
+  }
+}

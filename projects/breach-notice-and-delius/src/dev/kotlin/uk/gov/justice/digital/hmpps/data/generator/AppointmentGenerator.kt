@@ -4,15 +4,16 @@ import uk.gov.justice.digital.hmpps.data.generator.DateTimeGenerator.zonedDateTi
 import uk.gov.justice.digital.hmpps.data.generator.EventGenerator.DEFAULT_EVENT
 import uk.gov.justice.digital.hmpps.data.generator.EventGenerator.DELETED_DOCUMENT_EVENT
 import uk.gov.justice.digital.hmpps.data.generator.EventGenerator.PSS_EVENT
+import uk.gov.justice.digital.hmpps.data.generator.IdGenerator.id
 import uk.gov.justice.digital.hmpps.data.generator.OfficeLocationGenerator.DEFAULT_LOCATION
 import uk.gov.justice.digital.hmpps.data.generator.PersonGenerator.DEFAULT_PERSON
 import uk.gov.justice.digital.hmpps.data.generator.PersonGenerator.PSS_PERSON
 import uk.gov.justice.digital.hmpps.data.generator.ReferenceDataGenerator.generateContactOutcome
 import uk.gov.justice.digital.hmpps.data.generator.ReferenceDataGenerator.generateContactType
 import uk.gov.justice.digital.hmpps.data.generator.StaffGenerator.DEFAULT_STAFF
+import uk.gov.justice.digital.hmpps.data.generator.WarningGenerator.generateUnpaidAppointment
 import uk.gov.justice.digital.hmpps.integrations.delius.*
 import java.time.ZonedDateTime
-import java.time.temporal.ChronoUnit
 
 object AppointmentGenerator {
     val APPOINTMENT_CONTACT_TYPE = generateContactType("APPT1", attendanceContact = true)
@@ -23,6 +24,8 @@ object AppointmentGenerator {
         generateAppointment(DEFAULT_PERSON, APPOINTMENT_CONTACT_TYPE, zonedDateTime().plusDays(14), DEFAULT_EVENT),
         generateAppointment(DEFAULT_PERSON, APPOINTMENT_CONTACT_TYPE, zonedDateTime().plusDays(21), DEFAULT_EVENT),
     )
+
+    val UPW_APPOINTMENT = generateUnpaidAppointment(FUTURE_APPOINTMENTS[0])
 
     val OTHER_APPOINTMENTS = listOf(
         generateAppointment(
@@ -74,20 +77,19 @@ object AppointmentGenerator {
         description: String? = null,
         notes: String? = null,
         softDeleted: Boolean = false,
-        id: Long = IdGenerator.getAndIncrement()
+        id: Long = id()
     ) = Contact(
-        person,
-        type,
-        dateTime.toLocalDate(),
-        dateTime.truncatedTo(ChronoUnit.SECONDS),
-        event,
-        staff,
-        location,
-        outcome,
-        description,
-        notes,
-        null,
-        softDeleted,
-        id
+        person = person,
+        type = type,
+        date = dateTime.toLocalDate(),
+        startTime = dateTime,
+        event = event,
+        staff = staff,
+        location = location,
+        outcome = outcome,
+        description = description,
+        notes = notes,
+        softDeleted = softDeleted,
+        id = id
     )
 }

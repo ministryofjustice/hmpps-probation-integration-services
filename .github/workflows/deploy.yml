@@ -94,7 +94,7 @@ jobs:
 
       - name: Create Sentry release
         if: ${{ steps.chart_yaml.outputs.exists == 'true' && steps.enabled.outputs.enabled == 'true' }}
-        uses: getsentry/action-release@2e505a70ff06dac263413242aa3617fec90134e5 # v3.9.1
+        uses: getsentry/action-release@83a53cd388fe80bdcb17f99958e3639774b6df01 # v3.9.2
         env:
           SENTRY_ORG: ministryofjustice
           SENTRY_PROJECT: ${{ matrix.project }}

@@ -110,6 +110,7 @@ class DataLoader(dataManager: DataManager) : BaseDataLoader(dataManager) {
             AppointmentGenerator.APPOINTMENT_OUTCOME,
             *AppointmentGenerator.OTHER_APPOINTMENTS.toTypedArray(),
             *AppointmentGenerator.FUTURE_APPOINTMENTS.toTypedArray(),
+            AppointmentGenerator.UPW_APPOINTMENT,
             AppointmentGenerator.DELETED_DOCUMENT_APPOINTMENT,
         )
     }

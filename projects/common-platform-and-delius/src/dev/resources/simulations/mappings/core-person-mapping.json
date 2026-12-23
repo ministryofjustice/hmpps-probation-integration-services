@@ -47,6 +47,15 @@
       "response": {
         "status": 200
       }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "urlPath": "/core-person-record/person/probation/db63b0ce-b443-44e2-94f4-a2ef3216a695"
+      },
+      "response": {
+        "status": 200
+      }
     }
   ]
 }

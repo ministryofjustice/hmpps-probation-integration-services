@@ -4,6 +4,8 @@ import io.swagger.v3.oas.annotations.media.Schema
 import java.time.LocalDate
 
 data class DynamicRiskRegistration(
+    val level: String? = null,
+    val levelDescription: String? = null,
     @Schema(example = "RCCO")
     val code: String,
     @Schema(example = "Child Concerns")

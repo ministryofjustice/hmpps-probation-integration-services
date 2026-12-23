@@ -37,7 +37,8 @@ class Handler(
             crn = details.crn,
             typeCode = typeCode,
             occurredAt = event.occurredAt,
-            notes = "For more details, click here: ${details.viewUrl}",
+            description = details.status.description,
+            notes = "Status: ${details.status.description}\nFor more details, click here: ${details.viewUrl}",
             externalReference = "urn:uk:gov:hmpps:find-and-manage-accommodation:duty-to-refer:$messageId",
         )
         telemetryService.trackEvent(

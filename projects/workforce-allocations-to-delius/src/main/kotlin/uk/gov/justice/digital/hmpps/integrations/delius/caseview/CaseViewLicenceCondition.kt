@@ -1,13 +1,6 @@
 package uk.gov.justice.digital.hmpps.integrations.delius.caseview
 
-import jakarta.persistence.Column
-import jakarta.persistence.Convert
-import jakarta.persistence.Entity
-import jakarta.persistence.Id
-import jakarta.persistence.JoinColumn
-import jakarta.persistence.ManyToOne
-import jakarta.persistence.OneToMany
-import jakarta.persistence.Table
+import jakarta.persistence.*
 import org.hibernate.annotations.Immutable
 import org.hibernate.annotations.SQLRestriction
 import org.hibernate.type.NumericBooleanConverter
@@ -15,6 +8,7 @@ import org.springframework.data.jpa.repository.EntityGraph
 import org.springframework.data.jpa.repository.JpaRepository
 import uk.gov.justice.digital.hmpps.integrations.delius.allocations.entity.ReferenceData
 import uk.gov.justice.digital.hmpps.integrations.delius.event.licencecondition.LicenceConditionManager
+import java.time.LocalDate
 
 @Immutable
 @Entity
@@ -39,6 +33,9 @@ class CaseViewLicenceCondition(
     @ManyToOne
     @JoinColumn(name = "lic_cond_type_sub_cat_id")
     val subCategory: ReferenceData?,
+
+    @Column(name = "start_date")
+    val startDate: LocalDate,
 
     val length: Long?,
 

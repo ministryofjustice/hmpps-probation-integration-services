@@ -4,9 +4,9 @@ import jakarta.persistence.*
 import org.hibernate.annotations.Immutable
 import org.hibernate.annotations.SQLRestriction
 import org.hibernate.type.NumericBooleanConverter
-import uk.gov.justice.digital.hmpps.entity.Person
-import uk.gov.justice.digital.hmpps.entity.user.Staff
-import uk.gov.justice.digital.hmpps.entity.user.Team
+import uk.gov.justice.digital.hmpps.entity.shared.person.Person
+import uk.gov.justice.digital.hmpps.entity.shared.user.Staff
+import uk.gov.justice.digital.hmpps.entity.shared.user.Team
 
 @Entity
 @Immutable

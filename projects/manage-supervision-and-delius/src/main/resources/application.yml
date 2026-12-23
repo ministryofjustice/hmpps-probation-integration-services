@@ -80,6 +80,8 @@ dev:
 
 integrations:
   probation-search.url: http://localhost:${dev.wiremock.port}/probation-search
+  alfresco:
+    url: http://localhost:${dev.wiremock.port}/alfresco
 gov:
   uk:
     url: http://localhost:${dev.wiremock.port}/gov-uk

@@ -93,8 +93,8 @@ class AddressService(
         filter { it.isActive }.apply { require(size <= 1) { "Cannot handle multiple address types" } }
             .singleOrNull()?.usageCode?.code?.let { referenceDataRepository.getAddressType(it) }
 
-    private fun String.truncate(predicate: String.() -> Boolean = { length in 36..80 }) =
-        if (predicate()) "${substring(0, 34)}…" else this
+    private fun String.truncate(maxLength: Int = 80) =
+        if (length > maxLength) "${take(maxLength - 1)}…" else this
 
     private fun PersonAddress.trackEvent(name: String, vararg properties: Pair<String, String>) = also {
         telemetryService.trackEvent(

@@ -3,6 +3,7 @@ package uk.gov.justice.digital.hmpps.data.generator
 import uk.gov.justice.digital.hmpps.data.generator.DateTimeGenerator.zonedDateTime
 import uk.gov.justice.digital.hmpps.data.generator.EventGenerator.DEFAULT_EVENT
 import uk.gov.justice.digital.hmpps.data.generator.EventGenerator.PSS_EVENT
+import uk.gov.justice.digital.hmpps.data.generator.IdGenerator.id
 import uk.gov.justice.digital.hmpps.data.generator.OfficeLocationGenerator.DEFAULT_LOCATION
 import uk.gov.justice.digital.hmpps.data.generator.PersonGenerator.DEFAULT_PERSON
 import uk.gov.justice.digital.hmpps.data.generator.PersonGenerator.PSS_PERSON
@@ -11,6 +12,7 @@ import uk.gov.justice.digital.hmpps.data.generator.ReferenceDataGenerator.genera
 import uk.gov.justice.digital.hmpps.data.generator.ReferenceDataGenerator.generateDataset
 import uk.gov.justice.digital.hmpps.data.generator.ReferenceDataGenerator.generateReferenceData
 import uk.gov.justice.digital.hmpps.data.generator.StaffGenerator.DEFAULT_STAFF
+import uk.gov.justice.digital.hmpps.data.generator.StaffGenerator.UPW_STAFF
 import uk.gov.justice.digital.hmpps.datetime.EuropeLondon
 import uk.gov.justice.digital.hmpps.integrations.delius.*
 import java.time.ZonedDateTime
@@ -155,28 +157,28 @@ object WarningGenerator {
         description: String? = null,
         notes: String? = null,
         softDeleted: Boolean = false,
-        id: Long = IdGenerator.getAndIncrement()
+        id: Long = id()
     ) = Contact(
-        person,
-        type,
-        dateTime.toLocalDate(),
-        dateTime,
-        event,
-        staff,
-        location,
-        outcome,
-        description,
-        notes,
-        true,
-        softDeleted,
-        id
+        person = person,
+        type = type,
+        date = dateTime.toLocalDate(),
+        startTime = dateTime,
+        event = event,
+        staff = staff,
+        location = location,
+        outcome = outcome,
+        description = description,
+        notes = notes,
+        softDeleted = softDeleted,
+        id = id
     )
 
     fun generateUnpaidAppointment(
         contact: Contact,
     ) = UpwAppointment(
-        id = IdGenerator.getAndIncrement(),
+        id = id(),
         contact = contact,
-        upwDetailsId = IdGenerator.getAndIncrement(),
+        staff = UPW_STAFF,
+        upwDetailsId = id()
     )
 }

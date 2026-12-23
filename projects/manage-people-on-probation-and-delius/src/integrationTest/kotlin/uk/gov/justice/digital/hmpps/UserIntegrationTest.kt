@@ -8,10 +8,10 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
 import org.springframework.test.context.bean.override.mockito.MockitoBean
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.get
-import uk.gov.justice.digital.hmpps.data.TestData.Contact.Type
-import uk.gov.justice.digital.hmpps.data.TestData.Person
-import uk.gov.justice.digital.hmpps.data.TestData.Users.USER
-import uk.gov.justice.digital.hmpps.data.TestData.Users.USER_WITHOUT_STAFF
+import uk.gov.justice.digital.hmpps.data.generator.HomepageGenerator.Contact.Type
+import uk.gov.justice.digital.hmpps.data.generator.HomepageGenerator.UserPerson as Person
+import uk.gov.justice.digital.hmpps.data.generator.HomepageGenerator.Users.USER
+import uk.gov.justice.digital.hmpps.data.generator.HomepageGenerator.Users.USER_WITHOUT_STAFF
 import uk.gov.justice.digital.hmpps.model.response.Homepage
 import uk.gov.justice.digital.hmpps.telemetry.TelemetryService
 import uk.gov.justice.digital.hmpps.test.MockMvcExtensions.andExpectJson

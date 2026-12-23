@@ -1,0 +1,18 @@
+{
+  "request": {
+    "method": "GET",
+    "urlPath": "/event-details/duty-to-refers/0c8f1c2e-5a6b-4d7e-9f10-3a4b5c6d7e8f",
+    "headers": {
+      "Authorization": {
+        "equalTo": "Bearer token"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "bodyFileName": "duty-to-refer-updated.json"
+  }
+}

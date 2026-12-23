@@ -12,6 +12,7 @@ import uk.gov.justice.digital.hmpps.model.UpdateAppointmentsRequest
 import uk.gov.justice.digital.hmpps.service.CommunityPaybackAppointmentsService
 import uk.gov.justice.digital.hmpps.service.ProjectService
 import java.time.LocalDate
+import uk.gov.justice.digital.hmpps.model.UpdateAppointmentExternalReferenceRequest
 
 @Validated
 @RestController
@@ -19,7 +20,7 @@ import java.time.LocalDate
 @PreAuthorize("hasRole('PROBATION_API__COMMUNITY_PAYBACK__CASE_DETAIL')")
 class ProjectsController(
     private val projectService: ProjectService,
-    private val communityPaybackAppointmentsService: CommunityPaybackAppointmentsService
+    private val communityPaybackAppointmentsService: CommunityPaybackAppointmentsService,
 ) {
     @GetMapping(value = ["/{projectCode}"])
     fun getProject(@PathVariable projectCode: String) = projectService.getProject(projectCode)
@@ -60,4 +61,15 @@ class ProjectsController(
         @PathVariable projectCode: String,
         @Valid @RequestBody request: CreateAppointmentsRequest
     ) = communityPaybackAppointmentsService.createAppointments(projectCode, request)
+
+    @PutMapping("/{projectCode}/appointments/{appointmentId}/reference")
+    fun setAppointmentReference(
+        @PathVariable projectCode: String,
+        @PathVariable appointmentId: Long,
+        @RequestBody appointmentRequest: UpdateAppointmentExternalReferenceRequest
+    ) = communityPaybackAppointmentsService.setAppointmentReference(
+        projectCode,
+        appointmentId,
+        appointmentRequest.reference
+    )
 }

@@ -132,7 +132,8 @@ object ContactGenerator {
         "Planned Doorstep Contact (NS)",
         offenderContact = true,
         locationRequired = "Y",
-        sparksAllowed = true
+        sparksAllowed = true,
+        supervisionPackage = true
     )
     val EMAIL_POP_CT = generateContactType(
         "CMOB",
@@ -512,6 +513,7 @@ object ContactGenerator {
         editable: Boolean = true,
         locationRequired: String,
         sparksAllowed: Boolean = false,
+        supervisionPackage: Boolean? = null,
     ) = ContactType(
         IdGenerator.getAndIncrement(),
         code,
@@ -523,7 +525,8 @@ object ContactGenerator {
         eventContact = eventContact,
         locationRequired = locationRequired,
         editable = editable,
-        sparksAllowed = sparksAllowed
+        sparksAllowed = sparksAllowed,
+        supervisionPackage = supervisionPackage,
     )
 
     private fun generateContactCategory(contactType: ContactType, contactCategory: ReferenceData) =

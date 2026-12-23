@@ -19,10 +19,12 @@ object RegistrationGenerator {
     val RISK_TO_PRISONER_TYPE = generateType(RegisterType.RISK_TO_PRISONER_CODE)
     val RISK_TO_PUBLIC_TYPE = generateType(RegisterType.RISK_TO_PUBLIC_CODE)
     val RISK_TO_STAFF_TYPE = generateType(RegisterType.RISK_TO_STAFF_CODE)
+    val CSEP_TYPE = generateType(RegisterType.CSEP_CODE)
 
     val CATEGORIES = Category.entries.map { generateReferenceData(it.name) }.associateBy { it.code }
     val LEVELS = Level.entries.map { generateReferenceData(it.name) }.associateBy { it.code }
     val INVALID_MAPPA_LEVEL = generateReferenceData("L1", "Level 1")
+    val TEST_REGISTER_LEVEL = generateReferenceData("L", "Test Level")
 
     fun generateType(code: String, id: Long = IdGenerator.getAndIncrement()) =
         RegisterType(code, "Description for $code", id)
@@ -30,7 +32,7 @@ object RegistrationGenerator {
     fun generate(
         type: RegisterType = MAPPA_TYPE,
         category: ReferenceData? = null,
-        level: ReferenceData? = null,
+        level: ReferenceData? = TEST_REGISTER_LEVEL,
         date: LocalDate = LocalDate.now(),
         reviewDate: LocalDate? = null,
         notes: String? = null,

@@ -36,7 +36,7 @@ class Contact(
     override var rowVersion: Long = 0,
 
     @Column
-    val externalReference: String? = null,
+    var externalReference: String? = null,
 
     @ManyToOne
     @JoinColumn(name = "contact_type_id")

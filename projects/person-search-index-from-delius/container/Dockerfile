@@ -4,7 +4,7 @@ COPY --chown=yq /pipelines /pipelines
 RUN find /pipelines -type f -name "*.yml" -exec sh -c 'for f; do yq -o=json "$f" > "${f%.yml}.json"; done' sh {} +
 
 
-FROM elastic/logstash:9.5.7
+FROM elastic/logstash:9.6.0
 
 USER root
 
@@ -18,7 +18,12 @@ RUN microdnf install -y jq gettext \
 USER 1000
 
 RUN LS_JAVA_OPTS='-Xmx2G' bin/logstash-plugin install logstash-input-opensearch && \
-    LS_JAVA_OPTS='-Xmx2G' bin/logstash-plugin install logstash-output-opensearch
+    LS_JAVA_OPTS='-Xmx2G' bin/logstash-plugin install logstash-output-opensearch && \
+    LS_JAVA_OPTS='-Xmx2G' bin/logstash-plugin remove \
+        logstash-integration-kafka logstash-filter-elastic_integration \
+        logstash-input-azure_event_hubs logstash-input-beats \
+        logstash-input-elastic_serverless_forwarder logstash-integration-logstash \
+        logstash-input-http logstash-input-graphite logstash-input-tcp
 
 COPY --chown=logstash ojdbc11.jar /etc/logstash/
 COPY --chown=logstash config /usr/share/logstash/config
