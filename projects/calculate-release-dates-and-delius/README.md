@@ -3,8 +3,8 @@
 ## Business Need
 
 Delius needs to record when a person in custody is excluded from the progression model. This inbound service uses
-offence information from the Calculate Release Dates Service (CRDS) to add a Progression Model Exclusion (`PMEX`)
-registration where applicable.
+offence information from the Calculate Release Dates Service (CRDS) to keep Progression Model Exclusion (`PMEX`)
+registrations up to date.
 
 ## Interfaces
 
@@ -28,22 +28,24 @@ A `null` value means CRDS does not know the exclusion status.
 
 ### Outbound Messages
 
-| Business Event                    | Outbound Event Type                 |
-|-----------------------------------|-------------------------------------|
-| Progression Model Exclusion added | `probation-case.registration.added` |
+| Business Event                           | Outbound Event Type                        |
+|------------------------------------------|--------------------------------------------|
+| Progression Model Exclusion added        | `probation-case.registration.added`        |
+| Progression Model Exclusion deregistered | `probation-case.registration.deregistered` |
 
 ## Workflows
 
-### Add a Progression Model Exclusion Registration
+### Update a Progression Model Exclusion Registration
 
-| CRDS exclusion status | Delius action and telemetry                                                                                 |
-|-----------------------|-------------------------------------------------------------------------------------------------------------|
-| `true`                | Add a `PMEX` registration if the Delius case exists and has no active `PMEX`.                               |
-| `false`               | Leave Delius unchanged. Track `ProgressionModelExclusionMismatch` if the case already has an active `PMEX`. |
-| `null`                | Leave Delius unchanged and track `ProgressionModelExclusionUnknown`.                                        |
+| CRDS exclusion status | Delius action and telemetry                                                     |
+|-----------------------|---------------------------------------------------------------------------------|
+| `true`                | Add a `PMEX` registration if the Delius case exists and has no active `PMEX`.   |
+| `false`               | Deregister any active `PMEX`, including registrations added manually in Delius. |
+| `null`                | Leave Delius unchanged and track `ProgressionModelExclusionUnknown`.            |
 
 When adding `PMEX`, the service creates an `ERGN` contact using the current offender manager, records the registration
 history, and writes the `probation-case.registration.added` event to the Delius outbox in the same transaction.
 
-Note: `PMEX` registrations can also be added manually by users in Delius, so the integration does not remove existing
-registrations.
+When deregistering `PMEX`, the service creates an `ERGD` contact, records the deregistration, and writes the
+`probation-case.registration.deregistered` event to the Delius outbox in the same transaction. If no active `PMEX`
+exists for the case, no Delius records are changed.

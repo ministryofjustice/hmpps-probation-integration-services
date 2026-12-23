@@ -11,10 +11,13 @@ import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.test.context.bean.override.mockito.MockitoBean
 import tools.jackson.databind.ObjectMapper
 import tools.jackson.module.kotlin.readValue
+import uk.gov.justice.digital.hmpps.data.TestData.PersonData.HISTORICAL_PMEX_PERSON
 import uk.gov.justice.digital.hmpps.data.TestData.PersonData.NOT_EXCLUDED_PERSON
 import uk.gov.justice.digital.hmpps.data.TestData.PersonData.PERSON
+import uk.gov.justice.digital.hmpps.data.TestData.ReferenceData.DEREGISTRATION_CONTACT_TYPE
 import uk.gov.justice.digital.hmpps.data.TestData.ReferenceData.PMEX_TYPE
 import uk.gov.justice.digital.hmpps.data.TestData.ReferenceData.REGISTRATION_CONTACT_TYPE
+import uk.gov.justice.digital.hmpps.data.TestData.RegistrationData.PMEX_REGISTRATION
 import uk.gov.justice.digital.hmpps.message.HmppsDomainEvent
 import uk.gov.justice.digital.hmpps.message.MessageAttributes
 import uk.gov.justice.digital.hmpps.message.Notification
@@ -22,10 +25,7 @@ import uk.gov.justice.digital.hmpps.messaging.HmppsChannelManager
 import uk.gov.justice.digital.hmpps.messaging.NotificationExtensions.withNomisId
 import uk.gov.justice.digital.hmpps.messaging.Notifier
 import uk.gov.justice.digital.hmpps.publisher.NotificationPublisher
-import uk.gov.justice.digital.hmpps.repository.ContactRepository
-import uk.gov.justice.digital.hmpps.repository.DomainEventRepository
-import uk.gov.justice.digital.hmpps.repository.RegistrationHistoryRepository
-import uk.gov.justice.digital.hmpps.repository.RegistrationRepository
+import uk.gov.justice.digital.hmpps.repository.*
 import uk.gov.justice.digital.hmpps.telemetry.TelemetryService
 import java.time.LocalDate
 
@@ -34,6 +34,7 @@ internal class IntegrationTest @Autowired constructor(
     @Value($$"${messaging.consumer.queue}") private val queueName: String,
     private val channelManager: HmppsChannelManager,
     private val registrations: RegistrationRepository,
+    private val deregistrations: DeregistrationRepository,
     private val contacts: ContactRepository,
     private val history: RegistrationHistoryRepository,
     private val domainEvents: DomainEventRepository,
@@ -88,6 +89,34 @@ internal class IntegrationTest @Autowired constructor(
         assertThat(registrations.findAll()).noneMatch { it.person.id == NOT_EXCLUDED_PERSON.id }
         assertThat(contacts.findAll()).noneMatch { it.person.id == NOT_EXCLUDED_PERSON.id }
         assertThat(domainEvents.forCrn(NOT_EXCLUDED_PERSON.crn)).isEmpty()
+    }
+
+    @Test
+    fun `case with no excluded offences deregisters an existing PMEX only once`() {
+        val person = HISTORICAL_PMEX_PERSON
+        val notification = prepEvent("release-dates-changed").withNomisId(person.nomisId!!)
+        val occurredAt = notification.message.occurredAt
+        val registrationId = requireNotNull(PMEX_REGISTRATION.id)
+        assertThat(registrations.findById(registrationId)).isPresent()
+
+        publish(notification)
+        publish(notification)
+
+        assertThat(registrations.findById(registrationId)).isEmpty()
+        val deregistration = deregistrations.findAll().single { it.personId == person.id }
+        assertThat(deregistration.date).isEqualTo(occurredAt)
+        assertThat(deregistration.contact.type.code).isEqualTo(DEREGISTRATION_CONTACT_TYPE.code)
+        assertThat(deregistration.contact.date).isEqualTo(occurredAt.toLocalDate())
+        assertThat(deregistration.contact.startTime).isEqualTo(occurredAt)
+        val domainEvent = domainEvents.forCrn(person.crn).single()
+        assertThat(domainEvent.eventType).isEqualTo("probation-case.registration.deregistered")
+        assertThat(domainEvent.occurredAt).isEqualTo(occurredAt)
+        assertThat(domainEvent.additionalInformation["registerTypeCode"]).isEqualTo(PMEX_TYPE.code)
+        assertThat(domainEvent.additionalInformation["deregistrationId"].toString())
+            .isEqualTo(deregistration.id.toString())
+        val telemetryProperties = mapOf("nomisId" to person.nomisId, "occurredAt" to occurredAt.toString())
+        verify(telemetryService).trackEvent("ProgressionModelExclusionDeregistered", telemetryProperties)
+        verify(telemetryService).trackEvent("ProgressionModelExclusionNoActiveRegistration", telemetryProperties)
     }
 
     @Test

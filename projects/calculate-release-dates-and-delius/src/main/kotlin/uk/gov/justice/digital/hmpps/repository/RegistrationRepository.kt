@@ -5,5 +5,5 @@ import uk.gov.justice.digital.hmpps.entity.registration.Registration
 
 interface RegistrationRepository : JpaRepository<Registration, Long> {
     fun existsByPersonIdAndTypeCode(personId: Long, typeCode: String): Boolean
-    fun existsByPersonNomisIdAndTypeCode(nomisId: String, typeCode: String): Boolean
+    fun findAllByPersonIdAndTypeCode(personId: Long, typeCode: String): List<Registration>
 }

@@ -21,12 +21,12 @@ class ProgressionModelExclusionService(
             return
         }
         envelope.containsOffenceExcludedFromProgressionModel?.let { excluded ->
-            if (excluded) {
-                val result = registrationService.addRegistration(nomisId, PROGRESSION_MODEL_EXCLUDED, occurredAt)
-                event.track("ProgressionModelExclusion${result.name}")
-            } else if (registrationService.hasRegistration(nomisId, PROGRESSION_MODEL_EXCLUDED)) {
-                event.track("ProgressionModelExclusionMismatch")
+            val result = if (excluded) {
+                registrationService.addRegistration(nomisId, PROGRESSION_MODEL_EXCLUDED, occurredAt)
+            } else {
+                registrationService.deregister(nomisId, PROGRESSION_MODEL_EXCLUDED, occurredAt)
             }
+            event.track("ProgressionModelExclusion${result.name}")
         } ?: event.track("ProgressionModelExclusionUnknown")
     }
 
