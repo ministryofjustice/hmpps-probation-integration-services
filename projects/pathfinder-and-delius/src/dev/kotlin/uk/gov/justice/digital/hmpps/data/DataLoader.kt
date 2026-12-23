@@ -72,6 +72,8 @@ class DataLoader(dataManager: DataManager, private val em: EntityManager) : Base
             KeyDateGenerator.KEYDATE,
             KeyDateGenerator.CUSTODY_1,
             KeyDateGenerator.KEYDATE_1,
+            KeyDateGenerator.FTHRD_KEYDATE,
+            KeyDateGenerator.FINAL_THIRD_KEYDATE,
             SearchGenerator.JOHN_DOE,
             generatePersonManager(SearchGenerator.JOHN_DOE),
             SearchGenerator.JOHN_SMITH_1,
@@ -85,6 +87,10 @@ class DataLoader(dataManager: DataManager, private val em: EntityManager) : Base
             SearchGenerator.REGISTRATION_2.category!!,
             SearchGenerator.REGISTRATION_2.level!!,
             SearchGenerator.REGISTRATION_2,
+            SearchGenerator.FINAL_THIRD_EXCLUDED_TYPE,
+            SearchGenerator.PREVENT_CONCERNS_TYPE,
+            SearchGenerator.FINAL_THIRD_EXCLUDED_REGISTRATION,
+            SearchGenerator.PREVENT_CONCERNS_REGISTRATION,
         )
 
         em.createNativeQuery(

@@ -5,10 +5,7 @@ import uk.gov.justice.digital.hmpps.data.generator.DetailsGenerator.STAFF
 import uk.gov.justice.digital.hmpps.data.generator.DetailsGenerator.TEAM
 import uk.gov.justice.digital.hmpps.data.generator.DetailsGenerator.generatePerson
 import uk.gov.justice.digital.hmpps.data.generator.IdGenerator.id
-import uk.gov.justice.digital.hmpps.entity.PersonAlias
-import uk.gov.justice.digital.hmpps.entity.ReferenceData
-import uk.gov.justice.digital.hmpps.entity.RegisterType
-import uk.gov.justice.digital.hmpps.entity.Registration
+import uk.gov.justice.digital.hmpps.entity.*
 import java.time.LocalDate
 
 object SearchGenerator {
@@ -31,29 +28,46 @@ object SearchGenerator {
         IdGenerator.getAndIncrement(),
     )
 
-    val REGISTRATION_1 = Registration(
-        id = id(),
+    val REGISTRATION_1 = generateRegistration(
         person = JOHN_SMITH_1,
         type = RegisterType(id(), "TYPE1", "Registration type"),
-        category = null,
-        level = null,
-        team = TEAM,
-        staff = STAFF,
-        date = LocalDate.of(2024, 12, 31),
         nextReviewDate = LocalDate.of(2026, 12, 31),
         notes = "Some notes"
     )
 
-    val REGISTRATION_2 = Registration(
-        id = id(),
+    val REGISTRATION_2 = generateRegistration(
         person = JOHN_SMITH_1,
         type = RegisterType(id(), "MAPP", "MAPPA type"),
         level = ReferenceData(id(), "M1", "MAPPA Level 1"),
         category = ReferenceData(id(), "M4", "MAPPA Category 4"),
-        team = TEAM,
-        staff = STAFF,
-        date = LocalDate.of(2024, 12, 31),
         nextReviewDate = LocalDate.of(2026, 12, 31),
         notes = "Some notes"
+    )
+
+    val FINAL_THIRD_EXCLUDED_TYPE = RegisterType(id(), "FTHNA", "Final Third Not Applicable")
+    val PREVENT_CONCERNS_TYPE = RegisterType(id(), "PF", "Prevent Concerns")
+
+    val FINAL_THIRD_EXCLUDED_REGISTRATION = generateRegistration(DetailsGenerator.PERSON, FINAL_THIRD_EXCLUDED_TYPE)
+    val PREVENT_CONCERNS_REGISTRATION = generateRegistration(DetailsGenerator.PERSON, PREVENT_CONCERNS_TYPE)
+
+    fun generateRegistration(
+        person: DetailPerson,
+        type: RegisterType,
+        level: ReferenceData? = null,
+        category: ReferenceData? = null,
+        date: LocalDate = LocalDate.of(2024, 12, 31),
+        nextReviewDate: LocalDate? = null,
+        notes: String? = null,
+    ) = Registration(
+        id = id(),
+        person = person,
+        type = type,
+        category = category,
+        level = level,
+        team = TEAM,
+        staff = STAFF,
+        date = date,
+        nextReviewDate = nextReviewDate,
+        notes = notes,
     )
 }

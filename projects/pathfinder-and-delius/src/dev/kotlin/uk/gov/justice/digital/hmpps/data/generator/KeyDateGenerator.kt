@@ -11,6 +11,11 @@ object KeyDateGenerator {
         "SED",
         "Sentence Expiry Date"
     )
+    val FTHRD_KEYDATE = ReferenceData(
+        IdGenerator.getAndIncrement(),
+        "FTHRD",
+        "Final Third Start Date"
+    )
     val CUSTODY_STATUS = ReferenceData(
         IdGenerator.getAndIncrement(),
         "D",
@@ -41,5 +46,11 @@ object KeyDateGenerator {
         CUSTODY_1,
         SED_KEYDATE,
         LocalDate.now().plusYears(5)
+    )
+    val FINAL_THIRD_KEYDATE = KeyDate(
+        IdGenerator.getAndIncrement(),
+        CUSTODY,
+        FTHRD_KEYDATE,
+        LocalDate.now().plusYears(2)
     )
 }

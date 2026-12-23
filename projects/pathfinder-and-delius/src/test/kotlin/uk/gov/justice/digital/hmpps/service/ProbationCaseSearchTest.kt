@@ -7,11 +7,10 @@ import org.junit.jupiter.params.provider.Arguments
 import org.junit.jupiter.params.provider.MethodSource
 import org.mockito.junit.jupiter.MockitoExtension
 import uk.gov.justice.digital.hmpps.data.generator.DetailsGenerator
-import uk.gov.justice.digital.hmpps.data.generator.DetailsGenerator.TEAM
 import uk.gov.justice.digital.hmpps.data.generator.IdGenerator.id
+import uk.gov.justice.digital.hmpps.data.generator.SearchGenerator
 import uk.gov.justice.digital.hmpps.entity.ReferenceData
 import uk.gov.justice.digital.hmpps.entity.RegisterType
-import uk.gov.justice.digital.hmpps.entity.Registration
 import java.time.LocalDate
 import java.util.stream.Stream
 
@@ -27,16 +26,13 @@ class ProbationCaseSearchTest {
         expectedCategory: Int,
         expectedCategoryDescription: String
     ) {
-        val registration = Registration(
-            id = id(),
+        val registration = SearchGenerator.generateRegistration(
             person = DetailsGenerator.PERSON,
             type = RegisterType(id(), "MAPP", "Description of MAPP"),
             level = levelCode?.let { ReferenceData(id(), it, "Description of $it") },
             category = categoryCode?.let { ReferenceData(id(), it, "Description of $it") },
             date = LocalDate.now(),
             nextReviewDate = LocalDate.now().plusYears(1),
-            team = TEAM,
-            staff = DetailsGenerator.STAFF,
             notes = "Some notes",
         )
 
