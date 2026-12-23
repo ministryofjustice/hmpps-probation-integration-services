@@ -39,7 +39,7 @@ class Handler(
                 .also { notifier.addressUpdated(crn, cprId, it) }
 
             ADDRESS_DELETED -> addressService.deleteAddress(crn, cprId)
-                .also { notifier.addressDeleted(crn, cprId, it) }
+                ?.also { notifier.addressDeleted(crn, cprId, it) }
         }
     }
 

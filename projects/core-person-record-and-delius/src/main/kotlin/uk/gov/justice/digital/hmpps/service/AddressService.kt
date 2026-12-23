@@ -8,6 +8,7 @@ import uk.gov.justice.digital.hmpps.audit.service.AuditableService
 import uk.gov.justice.digital.hmpps.audit.service.AuditedInteractionService
 import uk.gov.justice.digital.hmpps.client.PersonClient
 import uk.gov.justice.digital.hmpps.client.model.*
+import uk.gov.justice.digital.hmpps.exception.NotFoundException
 import uk.gov.justice.digital.hmpps.exception.NotFoundException.Companion.orNotFoundBy
 import uk.gov.justice.digital.hmpps.integration.delius.entity.AddressRepository
 import uk.gov.justice.digital.hmpps.integration.delius.entity.PersonAddress
@@ -31,7 +32,7 @@ class AddressService(
     fun getAddress(id: UUID) = addressRepository.findByExternalReference(id.toUrn())?.asAddress().orNotFoundBy("id", id)
 
     fun createAddress(crn: String, cprId: UUID) = audit(INSERT_ADDRESS) {
-        val personId = personRepository.findIdByCrn(crn).orNotFoundBy("crn", crn)
+        val personId = personRepository.findIdByCrn(crn) ?: throw NotFoundException("Person", "crn", crn)
         addressRepository.findByExternalReference(cprId.toUrn())
             ?.trackEvent("AddressAlreadyExists", "crn" to crn)?.also { return@audit null }
             ?: addressRepository.save(personClient.getAddress(crn, cprId.toString()).toEntity(personId))
@@ -39,16 +40,20 @@ class AddressService(
     }
 
     fun updateAddress(crn: String, cprId: UUID) = audit(UPDATE_ADDRESS) {
-        val personId = personRepository.findIdByCrn(crn).orNotFoundBy("crn", crn)
+        val personId = personRepository.findIdByCrn(crn) ?: throw NotFoundException("Person", "crn", crn)
         val existing = addressRepository.findByExternalReference(cprId.toUrn()).orNotFoundBy("id", cprId)
         addressRepository.save(personClient.getAddress(crn, cprId.toString()).toEntity(personId, existing))
             .trackEvent("AddressUpdated", "crn" to crn)
     }
 
     fun deleteAddress(crn: String, cprId: UUID) = audit(DELETE_ADDRESS) {
-        addressRepository.findByExternalReference(cprId.toUrn()).orNotFoundBy("id", cprId)
-            .also { addressRepository.delete(it) }
-            .trackEvent("AddressDeleted", "crn" to crn)
+        addressRepository.findByExternalReference(cprId.toUrn())
+            ?.also { addressRepository.delete(it) }
+            ?.trackEvent("AddressDeleted", "crn" to crn)
+            ?: run {
+                telemetryService.trackEvent("AddressNotFound", mapOf("crn" to crn, "cprAddressId" to cprId.toString()))
+                null
+            }
     }
 
     fun linkAddress(crn: String, deliusId: Long) {
