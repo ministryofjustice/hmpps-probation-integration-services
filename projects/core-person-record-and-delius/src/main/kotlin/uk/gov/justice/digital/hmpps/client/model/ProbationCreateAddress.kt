@@ -3,6 +3,7 @@ package uk.gov.justice.digital.hmpps.client.model
 import java.time.ZonedDateTime
 
 data class ProbationCreateAddress(
+    val deliusAddressId: Long?, // TODO remove this once we have fully migrated to CPR ID
     val noFixedAbode: Boolean,
     val startDate: ZonedDateTime,
     val endDate: ZonedDateTime? = null,

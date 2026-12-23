@@ -183,7 +183,7 @@ internal class CorePersonIntegrationTest(
                               "typeVerified": true,
                               "notes": "Some notes about this address",
                               "startDateTime": ${objectMapper.writeValueAsString(PersonGenerator.FULL_PERSON_ADDRESSES[0].startDate)},
-                              "startDate": "${PersonGenerator.FULL_PERSON_ADDRESSES[0].startDate!!.toLocalDate()}"
+                              "startDate": "${PersonGenerator.FULL_PERSON_ADDRESSES[0].startDate.toLocalDate()}"
                             },
                             {
                               "id": ${PersonGenerator.FULL_PERSON_ADDRESSES[1].id},

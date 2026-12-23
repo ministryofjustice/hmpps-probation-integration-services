@@ -112,6 +112,7 @@ class AddressService(
             .singleOrNull()?.usageCode?.code?.let { referenceDataRepository.getAddressType(it) }
 
     fun PersonAddress.toRequest() = ProbationCreateAddress(
+        deliusAddressId = id,
         noFixedAbode = noFixedAbode,
         startDate = startDate,
         endDate = endDate,
