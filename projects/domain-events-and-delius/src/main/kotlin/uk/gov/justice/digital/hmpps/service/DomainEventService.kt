@@ -34,7 +34,7 @@ class DomainEventService(
     fun deleteAll(deltas: List<DomainEvent>) = domainEventRepository.deleteAllByIdInBatch(deltas.map { it.id })
 
     fun publishAll(events: List<DomainEvent>) {
-        events.map { notificationEnhancer.enhance(it.asNotification()) }.onEach(::notify)
+        events.map { notificationEnhancer.enhance(it.asNotification()) }.forEach(::notify)
     }
 
     @WithSpan("POLL domain_event", kind = SpanKind.SERVER)

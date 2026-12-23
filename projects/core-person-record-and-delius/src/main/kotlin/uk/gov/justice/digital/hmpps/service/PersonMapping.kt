@@ -4,7 +4,9 @@ import uk.gov.justice.digital.hmpps.api.model.*
 import uk.gov.justice.digital.hmpps.api.model.Alias
 import uk.gov.justice.digital.hmpps.api.model.LimitedAccessUser
 import uk.gov.justice.digital.hmpps.api.model.ReligionHistory
+import uk.gov.justice.digital.hmpps.client.model.CanonicalAddress
 import uk.gov.justice.digital.hmpps.integration.delius.entity.*
+import uk.gov.justice.digital.hmpps.integration.delius.entity.Alias as AliasEntity
 
 fun Person.detail(
     aliases: List<Alias>,
@@ -78,7 +80,7 @@ fun AdditionalIdentifier.asModel() = Identifier(
     value = value,
 )
 
-fun uk.gov.justice.digital.hmpps.integration.delius.entity.Alias.asModel() = Alias(
+fun AliasEntity.asModel() = Alias(
     Name(
         firstName,
         listOfNotNull(secondName, thirdName).ifEmpty { null }?.joinToString(" "),

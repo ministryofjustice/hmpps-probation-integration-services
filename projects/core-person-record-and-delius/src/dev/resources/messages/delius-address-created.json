@@ -1,0 +1,17 @@
+{
+  "eventType": "probation-case.address.created",
+  "version": 1,
+  "description": "A new address has been created on the probation case",
+  "occurredAt": "2026-05-01T12:00:00+01:00",
+  "additionalInformation": {
+    "addressId": 90000003
+  },
+  "personReference": {
+    "identifiers": [
+      {
+        "type": "CRN",
+        "value": "U123456"
+      }
+    ]
+  }
+}
