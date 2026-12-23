@@ -1,7 +1,7 @@
 {
   "request": {
     "method": "GET",
-    "urlPath": "/crds/operative-sentence-envelope/A0002AA",
+    "urlPathPattern": "/crds/operative-sentence-envelope/A000[23]AA",
     "headers": {
       "Authorization": {
         "equalTo": "Bearer token"

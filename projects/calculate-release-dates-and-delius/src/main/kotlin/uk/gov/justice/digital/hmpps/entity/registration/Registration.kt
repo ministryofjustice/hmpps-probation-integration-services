@@ -44,7 +44,7 @@ class Registration(
     val staffId: Long = person.manager.staffId,
     @Convert(converter = NumericBooleanConverter::class)
     @Column(columnDefinition = "number")
-    val deregistered: Boolean = false,
+    var deregistered: Boolean = false,
     @Convert(converter = NumericBooleanConverter::class)
     @Column(columnDefinition = "number")
     val softDeleted: Boolean = false,

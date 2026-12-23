@@ -3,6 +3,7 @@ package uk.gov.justice.digital.hmpps.service
 import org.springframework.stereotype.Service
 import tools.jackson.databind.ObjectMapper
 import uk.gov.justice.digital.hmpps.entity.DomainEvent
+import uk.gov.justice.digital.hmpps.entity.registration.Deregistration
 import uk.gov.justice.digital.hmpps.entity.registration.Registration
 import uk.gov.justice.digital.hmpps.message.HmppsDomainEvent
 import uk.gov.justice.digital.hmpps.message.MessageAttributes
@@ -30,6 +31,22 @@ class DomainEventService(
                 "registerTypeDescription" to registration.type.description,
                 "registrationDate" to registration.date,
                 "createdDateAndTime" to registration.createdDatetime,
+            ),
+        )
+    )
+
+    fun publishDeregistration(deregistration: Deregistration, occurredAt: ZonedDateTime) = publish(
+        HmppsDomainEvent(
+            eventType = "probation-case.registration.deregistered",
+            description = "A registration no longer applies to the probation case",
+            occurredAt = occurredAt,
+            personReference = PersonReference(listOf(PersonIdentifier("CRN", deregistration.registration.person.crn))),
+            additionalInformation = mapOf(
+                "deregistrationId" to deregistration.id,
+                "deregistrationDate" to deregistration.date,
+                "registerTypeCode" to deregistration.registration.type.code,
+                "registerTypeDescription" to deregistration.registration.type.description,
+                "createdDateAndTime" to deregistration.createdDatetime,
             ),
         )
     )

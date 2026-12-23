@@ -17,5 +17,6 @@ class ContactType(
 ) {
     companion object {
         const val REGISTRATION = "ERGN"
+        const val DEREGISTRATION = "ERGD"
     }
 }

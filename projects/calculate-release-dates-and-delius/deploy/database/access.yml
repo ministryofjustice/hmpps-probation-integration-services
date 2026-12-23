@@ -4,6 +4,7 @@ database:
     password_key: /calculate-release-dates-and-delius/db-password
     tables:
       - contact
+      - deregistration
       - domain_event
       - registration
       - reg_category_level_history

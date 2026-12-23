@@ -4,17 +4,18 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import uk.gov.justice.digital.hmpps.entity.contact.Contact
 import uk.gov.justice.digital.hmpps.entity.contact.ContactType
+import uk.gov.justice.digital.hmpps.entity.registration.Deregistration
 import uk.gov.justice.digital.hmpps.entity.registration.Registration
 import uk.gov.justice.digital.hmpps.entity.registration.RegistrationHistory
 import uk.gov.justice.digital.hmpps.repository.*
-import uk.gov.justice.digital.hmpps.service.RegistrationService.Result.AlreadyExists
-import uk.gov.justice.digital.hmpps.service.RegistrationService.Result.PersonNotFound
+import uk.gov.justice.digital.hmpps.service.RegistrationService.Result.*
 import java.time.ZonedDateTime
 
 @Service
 class RegistrationService(
     private val personRepository: PersonRepository,
     private val registrationRepository: RegistrationRepository,
+    private val deregistrationRepository: DeregistrationRepository,
     private val registerTypeRepository: RegisterTypeRepository,
     private val historyRepository: RegistrationHistoryRepository,
     private val contactRepository: ContactRepository,
@@ -25,6 +26,8 @@ class RegistrationService(
         PersonNotFound,
         AlreadyExists,
         Added,
+        NoActiveRegistration,
+        Deregistered,
     }
 
     @Transactional
@@ -54,9 +57,36 @@ class RegistrationService(
         )
         historyRepository.save(RegistrationHistory(registration = registration, startDate = occurredAt))
         domainEventService.publishRegistrationAdded(registration, occurredAt)
-        return Result.Added
+        return Added
     }
 
-    fun hasRegistration(nomisId: String, typeCode: String) =
-        registrationRepository.existsByPersonNomisIdAndTypeCode(nomisId, typeCode)
+    @Transactional
+    fun deregister(nomisId: String, typeCode: String, occurredAt: ZonedDateTime): Result {
+        val person = personRepository.findByNomisId(nomisId) ?: return PersonNotFound
+        val registrations = registrationRepository.findAllByPersonIdAndTypeCode(person.id, typeCode)
+            .ifEmpty { return NoActiveRegistration }
+
+        val contactType = contactTypeRepository.getByCode(ContactType.DEREGISTRATION)
+        registrations.forEach { registration ->
+            val contact = contactRepository.save(
+                Contact(
+                    person = person,
+                    type = contactType,
+                    description = "De-registration of type ${registration.type.description}",
+                    date = occurredAt.toLocalDate(),
+                    startTime = occurredAt,
+                )
+            )
+            val deregistration = deregistrationRepository.save(
+                Deregistration(
+                    registration = registration,
+                    contact = contact,
+                    date = occurredAt,
+                )
+            )
+            registration.deregistered = true
+            domainEventService.publishDeregistration(deregistration, occurredAt)
+        }
+        return Deregistered
+    }
 }
