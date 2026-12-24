@@ -364,7 +364,7 @@ internal class MessagingIntegrationTest @Autowired constructor(
 
         wireMockServer.verify(
             1,
-            postRequestedFor(urlEqualTo("/core-person-record/person/probation/U123456/address"))
+            postRequestedFor(urlEqualTo("/core-person-record/person/probation/U123456/delius-address"))
                 .withRequestBody(matchingJsonPath("$.postcode", equalTo("LK1 1AA")))
                 .withRequestBody(matchingJsonPath("$.statusCode", equalTo("M")))
         )

@@ -12,7 +12,7 @@ interface PersonClient {
     @GetExchange("/person/probation/{crn}/address/{id}")
     fun getAddress(@PathVariable crn: String, @PathVariable id: String): CanonicalAddress
 
-    @PostExchange("/person/probation/{crn}/address")
+    @PostExchange("/person/probation/{crn}/delius-address")
     fun createAddress(
         @PathVariable crn: String,
         @RequestBody address: ProbationCreateAddress

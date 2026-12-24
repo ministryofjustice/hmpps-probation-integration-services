@@ -42,7 +42,7 @@
     {
       "request": {
         "method": "POST",
-        "urlPath": "/core-person-record/person/probation/U123456/address"
+        "urlPath": "/core-person-record/person/probation/U123456/delius-address"
       },
       "response": {
         "headers": {
