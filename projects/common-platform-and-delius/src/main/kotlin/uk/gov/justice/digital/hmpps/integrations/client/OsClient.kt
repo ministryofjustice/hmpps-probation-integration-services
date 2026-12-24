@@ -84,5 +84,5 @@ data class Dpa(
     @JsonProperty("POSTCODE")
     val postcode: String,
     @JsonProperty("LOCAL_CUSTODIAN_CODE_DESCRIPTION")
-    val localCustodianCodeDescription: String,
+    val localCustodianCodeDescription: String?,
 )
