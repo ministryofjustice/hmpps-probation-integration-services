@@ -13,11 +13,11 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import uk.gov.justice.digital.hmpps.entity.event.EventEntity
 import uk.gov.justice.digital.hmpps.exception.NotFoundException.Companion.orNotFoundBy
-import uk.gov.justice.digital.hmpps.messaging.Handler.Companion.CHECK_IN_SCHEDULED
 import uk.gov.justice.digital.hmpps.jpa.GeneratedId
 import uk.gov.justice.digital.hmpps.messaging.Handler.Companion.CHECK_IN_EXPIRED
 import uk.gov.justice.digital.hmpps.messaging.Handler.Companion.CHECK_IN_RECEIVED
 import uk.gov.justice.digital.hmpps.messaging.Handler.Companion.CHECK_IN_REVIEWED
+import uk.gov.justice.digital.hmpps.messaging.Handler.Companion.CHECK_IN_SCHEDULED
 import uk.gov.justice.digital.hmpps.messaging.Handler.Companion.CHECK_IN_UPDATED
 import uk.gov.justice.digital.hmpps.messaging.Handler.Companion.SETUP_COMPLETED
 import uk.gov.justice.digital.hmpps.messaging.Handler.Companion.SETUP_REMOVED
@@ -171,6 +171,7 @@ class ContactOutcome(
         const val YOUTH_SENTENCE = "ESPYS"
         const val EARLY_ENGAGEMENT = "ESPEE"
         const val ACCREDITED_PROGRAMME = "ESPAP"
+        const val DECEASED = "ESPDT"
     }
 }
 

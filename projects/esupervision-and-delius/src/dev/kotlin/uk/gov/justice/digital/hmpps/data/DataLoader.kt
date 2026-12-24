@@ -38,6 +38,7 @@ class DataLoader(dataManager: DataManager) : BaseDataLoader(dataManager) {
             ContactOutcomeGenerator.COT_ESPYS,
             ContactOutcomeGenerator.COT_ESPEE,
             ContactOutcomeGenerator.COT_ESPAP,
+            ContactOutcomeGenerator.COT_ESPDT,
             ProviderGenerator.DEFAULT_PROVIDER,
             ProviderGenerator.DEFAULT_PDU,
             ProviderGenerator.DEFAULT_LDU,
