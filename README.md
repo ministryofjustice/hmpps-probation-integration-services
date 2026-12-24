@@ -44,14 +44,14 @@ The directory layout is as follows:
 ├── .github           ~ GitHub actions workflows and configuration
 ├── .idea             ~ IntelliJ IDEA configuration
 ├── buildSrc          ~ Gradle build scripts
-├── doc               ~ Technical documentation and decision records
+├── doc               ~ Technical documentation generation
 ├── libs              ~ Shared Kotlin libraries
+├── script            ~ Scripts for automation and maintenance tasks
 ├── projects          ~ Source code for integration service projects
 │   ├── project-1
 │   ├── ...
 │   └── project-n
-├── templates         ~ Project templates and shared configuration
-└── tools             ~ Operational tools e.g. feature flags and database reports 
+└──  templates        ~ Project templates and shared configuration
 ```
 
 # Development
