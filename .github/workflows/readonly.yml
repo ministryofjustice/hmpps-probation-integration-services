@@ -250,12 +250,62 @@ jobs:
         env:
           project: ${{ matrix.project }}
 
+  cron-jobs:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    needs: get-projects
+    strategy:
+      matrix:
+        cronjob:
+          - unpaid-work-appointment-reminders-east-midlands
+          - unpaid-work-appointment-reminders-east-of-england
+          - unpaid-work-appointment-reminders-greater-manchester
+          - unpaid-work-appointment-reminders-london
+          - unpaid-work-appointment-reminders-kent-surrey-sussex
+          - unpaid-work-appointment-reminders-north-east
+          - unpaid-work-appointment-reminders-north-west
+          - unpaid-work-appointment-reminders-south-central
+          - unpaid-work-appointment-reminders-south-west
+          - unpaid-work-appointment-reminders-wales
+          - unpaid-work-appointment-reminders-west-midlands
+          - unpaid-work-appointment-reminders-yorkshire-humber
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: ./.github/actions/cloud-platform-auth
+        with:
+          cert: ${{ secrets.KUBE_CERT }}
+          cluster: ${{ secrets.KUBE_CLUSTER }}
+          namespace: ${{ secrets.KUBE_NAMESPACE }}
+          token: ${{ secrets.KUBE_TOKEN }}
+
+      - name: ${{ inputs.action == 'enable' && 'Suspend' || 'Unsuspend' }} cron jobs
+        if: inputs.environment == 'test'
+        shell: bash
+        env:
+          suspend: ${{ inputs.action == 'enable' }}
+        run: kubectl patch "cronjob.batch/${{ matrix.cronjob }}" --type=merge --patch "{\"spec\":{\"suspend\":$suspend}}"
+
+      - name: Switch cron jobs to ${{ inputs.action == 'enable' && 'standby' || 'primary' }} database
+        if: inputs.environment != 'test'
+        shell: bash
+        env:
+          SPRING_DATASOURCE_URL: ${{ inputs.action == 'enable' && 'DB_STANDBY_URL' || 'DB_URL' }}
+        run: |
+          kubectl get cronjob "${{ matrix.cronjob }}" -o json \
+          | jq --arg name SPRING_DATASOURCE_URL --arg value "$SPRING_DATASOURCE_URL" \
+            '(.spec.jobTemplate.spec.template.spec.containers[0].env[] | select(.name == $name)).valueFrom.secretKeyRef.key = $value' \
+          | kubectl apply -f -
+
   block-pipeline:
     name: Block deployment pipeline
     needs:
       - event-publishers
       - stop-start
       - switch-database
+      - cron-jobs
     if: always() && !failure() && !cancelled()
     runs-on: ubuntu-latest
     permissions:
@@ -282,6 +332,7 @@ jobs:
       - event-publishers
       - stop-start
       - switch-database
+      - cron-jobs
       - block-pipeline
     strategy:
       matrix:
