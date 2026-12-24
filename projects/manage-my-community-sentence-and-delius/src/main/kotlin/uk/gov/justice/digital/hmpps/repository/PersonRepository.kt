@@ -16,7 +16,7 @@ interface PersonRepository : JpaRepository<Person, Long> {
     fun findIdByCrn(crn: String): Long?
     fun getIdByCrn(crn: String) = findIdByCrn(crn) ?: throw NotFoundException("Person", "CRN", crn)
 
-    @EntityGraph(attributePaths = ["manager.staff", "manager.team.officeLocations"])
+    @EntityGraph(attributePaths = ["language", "disabilityAnswer", "manager.staff", "manager.team.officeLocations", "manager.team.district.borough.provider"])
     fun findByCrn(crn: String): Person?
     fun getByCrn(crn: String) = findByCrn(crn) ?: throw NotFoundException("Person", "CRN", crn)
 }

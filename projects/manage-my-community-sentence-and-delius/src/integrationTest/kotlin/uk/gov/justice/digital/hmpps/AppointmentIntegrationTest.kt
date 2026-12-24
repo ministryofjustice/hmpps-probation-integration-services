@@ -69,7 +69,8 @@ internal class AppointmentIntegrationTest @Autowired constructor(private val moc
                                 "district": "Test District",
                                 "county": "Test County",
                                 "postcode": "TE1 1ST",
-                                "telephoneNumber": "01219991234"
+                                "telephoneNumber": "01219991234",
+                                "code": "N01OFF1"
                               },
                               "nationalStandards": false,
                               "lastUpdatedAt": "2024-01-01T00:00:00Z",
@@ -122,7 +123,8 @@ internal class AppointmentIntegrationTest @Autowired constructor(private val moc
                                 "district": "Test District",
                                 "county": "Test County",
                                 "postcode": "TE1 1ST",
-                                "telephoneNumber": "01219991234"
+                                "telephoneNumber": "01219991234",
+                                "code": "N01OFF1"
                               },
                               "attended": false,
                               "complied": false,
@@ -137,7 +139,8 @@ internal class AppointmentIntegrationTest @Autowired constructor(private val moc
                                   "district": "Test District",
                                   "county": "Test County",
                                   "postcode": "TE1 1ST",
-                                  "telephoneNumber": "01219991234"
+                                  "telephoneNumber": "01219991234",
+                                  "code": "N01OFF1"
                                 },
                                 "project": {
                                   "code": "PRJ1",
@@ -200,7 +203,8 @@ internal class AppointmentIntegrationTest @Autowired constructor(private val moc
                                 "district": "Test District",
                                 "county": "Test County",
                                 "postcode": "TE1 1ST",
-                                "telephoneNumber": "01219991234"
+                                "telephoneNumber": "01219991234",
+                                "code": "N01OFF1"
                               },
                               "attended": true,
                               "complied": true,
@@ -229,7 +233,8 @@ internal class AppointmentIntegrationTest @Autowired constructor(private val moc
                                 "district": "Test District",
                                 "county": "Test County",
                                 "postcode": "TE1 1ST",
-                                "telephoneNumber": "01219991234"
+                                "telephoneNumber": "01219991234",
+                                "code": "N01OFF1"
                               },
                               "nationalStandards": false,
                               "lastUpdatedAt": "2024-01-01T00:00:00Z"
@@ -255,7 +260,8 @@ internal class AppointmentIntegrationTest @Autowired constructor(private val moc
                                 "district": "Test District",
                                 "county": "Test County",
                                 "postcode": "TE1 1ST",
-                                "telephoneNumber": "01219991234"
+                                "telephoneNumber": "01219991234",
+                                "code": "N01OFF1"
                               },
                               "attended": false,
                               "complied": false,
@@ -270,7 +276,8 @@ internal class AppointmentIntegrationTest @Autowired constructor(private val moc
                                   "district": "Test District",
                                   "county": "Test County",
                                   "postcode": "TE1 1ST",
-                                  "telephoneNumber": "01219991234"
+                                  "telephoneNumber": "01219991234",
+                                  "code": "N01OFF1"
                                 },
                                 "project": {
                                   "code": "PRJ1",
@@ -308,7 +315,8 @@ internal class AppointmentIntegrationTest @Autowired constructor(private val moc
                                 "district": "Test District",
                                 "county": "Test County",
                                 "postcode": "TE1 1ST",
-                                "telephoneNumber": "01219991234"
+                                "telephoneNumber": "01219991234",
+                                "code": "N01OFF1"
                               },
                               "attended": false,
                               "complied": false,

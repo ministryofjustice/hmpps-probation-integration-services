@@ -1,7 +1,6 @@
 package uk.gov.justice.digital.hmpps.model
 
-import uk.gov.justice.digital.hmpps.entity.address.PersonAddress
-import java.time.ZonedDateTime
+import uk.gov.justice.digital.hmpps.entity.address.Address as AddressEntity
 
 data class Address(
     val houseNumber: String?,
@@ -11,21 +10,10 @@ data class Address(
     val district: String?,
     val county: String?,
     val postcode: String?,
-    val lastUpdatedAt: ZonedDateTime,
+    val telephoneNumber: String?,
 ) {
     companion object {
-        fun PersonAddress.toModel() = Address(
-            houseNumber = addressNumber,
-            buildingName = buildingName,
-            street = streetName,
-            town = town,
-            district = district,
-            county = county,
-            postcode = postcode,
-            lastUpdatedAt = lastUpdatedDatetime,
-        )
-
-        fun uk.gov.justice.digital.hmpps.entity.address.Address.toModel() = OfficeAddress(
+        fun AddressEntity.toModel() = Address(
             houseNumber = addressNumber,
             buildingName = buildingName,
             street = streetName,

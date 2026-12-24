@@ -4,6 +4,7 @@ import jakarta.persistence.*
 import org.hibernate.annotations.Immutable
 import org.hibernate.annotations.SQLRestriction
 import org.hibernate.type.NumericBooleanConverter
+import org.hibernate.type.YesNoConverter
 import uk.gov.justice.digital.hmpps.entity.staff.CommunityManager
 import uk.gov.justice.digital.hmpps.model.Name
 import java.time.LocalDate
@@ -30,6 +31,15 @@ class Person(
     val telephoneNumber: String? = null,
     @Column(name = "e_mail_address")
     val emailAddress: String? = null,
+    @ManyToOne
+    @JoinColumn(name = "language_id")
+    val language: ReferenceData? = null,
+    @Column(name = "disability", columnDefinition = "char(1)")
+    @Convert(converter = YesNoConverter::class)
+    val hasDisability: Boolean? = null,
+    @ManyToOne
+    @JoinColumn(name = "disability_answer_id")
+    val disabilityAnswer: ReferenceData? = null,
     @Column(name = "last_updated_datetime")
     val lastUpdatedDatetime: ZonedDateTime,
     @OneToOne(mappedBy = "person")
