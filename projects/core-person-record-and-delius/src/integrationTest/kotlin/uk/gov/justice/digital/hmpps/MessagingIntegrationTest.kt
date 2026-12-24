@@ -12,6 +12,7 @@ import org.springframework.data.repository.findByIdOrNull
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.jdbc.core.queryForObject
 import org.springframework.test.context.bean.override.mockito.MockitoBean
+import uk.gov.justice.digital.hmpps.data.generator.IdGenerator
 import uk.gov.justice.digital.hmpps.data.generator.PersonGenerator
 import uk.gov.justice.digital.hmpps.data.generator.UserGenerator
 import uk.gov.justice.digital.hmpps.exception.NotFoundException
@@ -305,6 +306,28 @@ internal class MessagingIntegrationTest @Autowired constructor(
     }
 
     @Test
+    fun `ignores CPR address events from Delius`() {
+        val crn = PersonGenerator.UPDATABLE_PERSON.crn
+        val newCprId = UUID.randomUUID()
+        val existingCprId = UUID.randomUUID()
+        val addressId = createForUpdate(IdGenerator.id(), existingCprId)
+
+        publish("address-created", eventSource = "delius", cprId = newCprId)
+        publish("address-updated", eventSource = "delius", cprId = existingCprId)
+        publish("address-deleted", eventSource = "delius", cprId = existingCprId)
+
+        listOf(newCprId, existingCprId).forEach { cprId ->
+            wireMockServer.verify(
+                0,
+                getRequestedFor(urlEqualTo("/core-person-record/person/probation/$crn/address/$cprId"))
+            )
+        }
+        assertThat(addressRepository.findByExternalReference("$URN_NAMESPACE$newCprId")).isNull()
+        assertThat(addressRepository.findByIdOrNull(addressId)).isNotNull()
+        assertThat(channelManager.getChannel(topicName).receive()).isNull()
+    }
+
+    @Test
     fun `update fails when Delius address is not found`() {
         val cprId = UUID.fromString("00000000-0000-0000-0000-000000000008")
 
@@ -360,7 +383,7 @@ internal class MessagingIntegrationTest @Autowired constructor(
         val addressId = PersonGenerator.UNLINKED_ADDRESS.id!!
         val cprId = "00000000-0000-0000-0000-000000000011"
 
-        publish("delius-address-created")
+        publish("delius-address-created", eventSource = "delius")
 
         wireMockServer.verify(
             1,
@@ -386,7 +409,7 @@ internal class MessagingIntegrationTest @Autowired constructor(
     }
 
     @Test
-    fun `ignores CPR creation for existing address`() {
+    fun `does not relink an already-linked Delius address`() {
         val crn = PersonGenerator.FULL_PERSON.crn
         val existing = PersonGenerator.FULL_PERSON_ADDRESSES.first()
         val notification = prepEvent("delius-address-created", wireMockServer.port())
@@ -400,11 +423,14 @@ internal class MessagingIntegrationTest @Autowired constructor(
             )
         )
 
-        wireMockServer.verify(0, postRequestedFor(urlEqualTo("/core-person-record/person/probation/$crn/address")))
+        wireMockServer.verify(
+            0,
+            postRequestedFor(urlEqualTo("/core-person-record/person/probation/$crn/delius-address"))
+        )
 
         val address = addressRepository.findByIdOrNull(existing.id!!)!!
         verify(telemetryService).trackEvent(
-            "AddressExistsInCorePerson",
+            "AddressAlreadyLinkedToCorePerson",
             mapOf(
                 "crn" to crn,
                 "cprAddressId" to existing.externalReference!!.removePrefix(URN_NAMESPACE),
@@ -417,8 +443,16 @@ internal class MessagingIntegrationTest @Autowired constructor(
         )
     }
 
-    private fun publish(fileName: String) =
-        channelManager.getChannel(queueName).publishAndWait(prepEvent(fileName, wireMockServer.port()))
+    private fun publish(fileName: String, eventSource: String? = "core-person-record", cprId: UUID? = null) {
+        val notification = prepEvent(fileName, wireMockServer.port())
+        eventSource?.let { notification.attributes["eventSource"] = it }
+        val message = notification.message
+        channelManager.getChannel(queueName).publishAndWait(
+            if (cprId == null) notification else notification.copy(
+                message = message.copy(additionalInformation = message.additionalInformation + ("cprAddressId" to cprId.toString()))
+            )
+        )
+    }
 
     private fun assertAddressDomainEvent(
         eventType: String,
