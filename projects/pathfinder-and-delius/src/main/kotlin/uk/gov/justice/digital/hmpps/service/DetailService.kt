@@ -14,7 +14,8 @@ class DetailService(
     private val convictionEventRepository: ConvictionEventRepository,
     private val custodyRepository: CustodyRepository,
     private val detailReleaseRepository: DetailReleaseRepository,
-    private val nsiRepository: NsiRepository
+    private val nsiRepository: NsiRepository,
+    private val registrationRepository: RegistrationRepository,
 ) {
     fun getDetails(value: String, type: IdentifierType): Detail {
         val p = when (type) {
@@ -88,6 +89,14 @@ class DetailService(
                     gender = it.gender.description
                 )
             },
+            finalThirdExcluded = registrationRepository.existsByPersonIdAndTypeCode(
+                p.id,
+                RegisterType.FINAL_THIRD_EXCLUDED_TYPE
+            ),
+            preventConcerns = registrationRepository.existsByPersonIdAndTypeCode(
+                p.id,
+                RegisterType.PREVENT_CONCERNS_TYPE
+            ),
         )
     }
 }
