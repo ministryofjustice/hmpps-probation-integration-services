@@ -30,16 +30,20 @@ class Handler(
     override fun handle(notification: Notification<HmppsDomainEvent>) = with(notification.message) {
         telemetryService.notificationReceived(notification)
         when (notification.eventType) {
-            DELIUS_ADDRESS_CREATED -> addressService.linkAddress(crn, deliusId)
+            DELIUS_ADDRESS_CREATED ->
+                addressService.linkAddress(crn, deliusId)
 
-            ADDRESS_CREATED -> addressService.createAddress(crn, cprId)
-                ?.also { notifier.addressCreated(crn, cprId, it) }
+            ADDRESS_CREATED -> if (notification.isNotSourcedFromDelius)
+                addressService.createAddress(crn, cprId)
+                    ?.also { notifier.addressCreated(crn, cprId, it) }
 
-            ADDRESS_UPDATED -> addressService.updateAddress(crn, cprId)
-                .also { notifier.addressUpdated(crn, cprId, it) }
+            ADDRESS_UPDATED -> if (notification.isNotSourcedFromDelius)
+                addressService.updateAddress(crn, cprId)
+                    .also { notifier.addressUpdated(crn, cprId, it) }
 
-            ADDRESS_DELETED -> addressService.deleteAddress(crn, cprId)
-                ?.also { notifier.addressDeleted(crn, cprId, it) }
+            ADDRESS_DELETED -> if (notification.isNotSourcedFromDelius)
+                addressService.deleteAddress(crn, cprId)
+                    ?.also { notifier.addressDeleted(crn, cprId, it) }
         }
     }
 
@@ -49,6 +53,8 @@ class Handler(
         get() = requireNotNull(additionalInformation["addressId"]?.let {
             (it as? Number)?.toLong() ?: (it as? String)?.toLong()
         }) { "Missing Delius ID" }
+    private val Notification<HmppsDomainEvent>.eventSource get() = requireNotNull(attributes["eventSource"]?.value) { "Missing eventSource" }
+    private val Notification<HmppsDomainEvent>.isNotSourcedFromDelius get() = eventSource != "delius"
 
     companion object {
         const val DELIUS_ADDRESS_CREATED = "probation-case.address.created"

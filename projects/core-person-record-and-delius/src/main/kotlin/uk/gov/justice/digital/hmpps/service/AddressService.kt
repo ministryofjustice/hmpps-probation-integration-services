@@ -62,7 +62,7 @@ class AddressService(
             val (cprAddressId) = personClient.createAddress(crn, existing.toRequest())
             existing.externalReference = UUID.fromString(cprAddressId).toUrn()
             existing.trackEvent("AddressLinkedToCorePerson", "crn" to crn)
-        } else existing.trackEvent("AddressExistsInCorePerson", "crn" to crn)
+        } else existing.trackEvent("AddressAlreadyLinkedToCorePerson", "crn" to crn)
     }
 
     private fun CanonicalAddress.toEntity(personId: Long, existing: PersonAddress? = null) =
