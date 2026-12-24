@@ -39,7 +39,7 @@ runs:
         role-duration-seconds: 1200
 
     - name: Authenticate with Azure
-      uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906
+      uses: azure/login@dd104cccd42cbd608de2c6d3d0c5822097a29b4e
       with:
         client-id: ${{ inputs.azure_client_id }}
         tenant-id: ${{ inputs.azure_tenant_id }}
