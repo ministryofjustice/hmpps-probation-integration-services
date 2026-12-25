@@ -97,13 +97,13 @@ dependencyResolutionManagement {
             library("mockito-inline", "org.mockito:mockito-inline:5.2.0")
             library("mockito-kotlin", "org.mockito.kotlin:mockito-kotlin:6.4.0")
             library("notify", "uk.gov.service.notify:notifications-java-client:6.2.1-RELEASE")
-            library("opensearch", "org.opensearch.client:opensearch-java:3.11.0")
+            library("opensearch", "org.opensearch.client:opensearch-java:3.11.1")
             library("opensearch-starter", "org.opensearch.client:spring-data-opensearch-starter:3.2.0")
             library(
                 "opentelemetry-annotations",
                 "io.opentelemetry.instrumentation:opentelemetry-instrumentation-annotations:2.34.0"
             )
-            library("sentry", "io.sentry:sentry-spring-boot-4:8.69.0")
+            library("sentry", "io.sentry:sentry-spring-boot-4:8.69.1")
             library("springdoc", "org.springdoc:springdoc-openapi-starter-webmvc-ui:3.3.0")
             library("wiremock", "org.wiremock:wiremock-standalone:3.13.3")
 
