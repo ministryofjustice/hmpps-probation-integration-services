@@ -18,6 +18,7 @@ object ContactOutcomeGenerator {
     val COT_ESPYS = generateContactOutcome(ContactOutcome.YOUTH_SENTENCE)
     val COT_ESPEE = generateContactOutcome(ContactOutcome.EARLY_ENGAGEMENT)
     val COT_ESPAP = generateContactOutcome(ContactOutcome.ACCREDITED_PROGRAMME)
+    val COT_ESPDT = generateContactOutcome(ContactOutcome.DECEASED)
 
     fun generateContactOutcome(code: String, id: Long = IdGenerator.getAndIncrement()) = ContactOutcome(id, code)
 }
