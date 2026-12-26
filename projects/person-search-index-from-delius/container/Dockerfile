@@ -12,7 +12,7 @@ SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
 # hadolint ignore=DL3041
 RUN microdnf install -y jq gettext \
- && curl -sL https://sentry.io/get-cli/ | bash \
+ && curl -fsS https://cli.sentry.dev/install | SENTRY_INSTALL_DIR=/usr/local/bin bash \
  && microdnf clean all
 
 USER 1000
