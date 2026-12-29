@@ -167,6 +167,23 @@ jobs:
           environment: ${{ matrix.environment }}
           aws-account-id: ${{ secrets.MODERNISATION_PLATFORM_AWS_ACCOUNT_ID }}
 
+  sync-preprod-passwords:
+    needs: setup-access
+    permissions:
+      contents: read
+      id-token: write
+    runs-on: ubuntu-latest
+    environment: preprod
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/secrets-manager
+        with:
+          kube-cert: ${{ secrets.KUBE_CERT }}
+          kube-cluster: ${{ secrets.KUBE_CLUSTER }}
+          kube-namespace: ${{ secrets.KUBE_NAMESPACE }}
+          kube-token: ${{ secrets.KUBE_TOKEN }}
+          aws-account-id: ${{ secrets.MODERNISATION_PLATFORM_AWS_ACCOUNT_ID }}
+
   create-issue:
     permissions:
       contents: read
