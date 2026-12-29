@@ -1,3 +1,5 @@
+enabled: false # temporarily while testing in dev
+
 generic-service:
   ingress:
     host: core-person-record-and-delius-preprod.hmpps.service.justice.gov.uk
