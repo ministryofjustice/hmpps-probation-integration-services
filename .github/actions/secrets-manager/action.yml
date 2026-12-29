@@ -1,0 +1,58 @@
+name: Secrets Manager
+description: Sync preprod database passwords to MOJ Modernisation Platform Secrets Manager for database refreshes from production.
+
+inputs:
+  kube-cert:
+    description: Cloud Platform Kubernetes certificate
+    required: true
+  kube-cluster:
+    description: Cloud Platform Kubernetes cluster
+    required: true
+  kube-namespace:
+    description: Cloud Platform Kubernetes namespace
+    required: true
+  kube-token:
+    description: Cloud Platform Kubernetes token
+    required: true
+  aws-account-id:
+    description: Modernisation Platform AWS account ID
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Authenticate to MOJ Cloud Platform
+      uses: ./.github/actions/cloud-platform-auth
+      with:
+        cert: ${{ inputs.kube-cert }}
+        cluster: ${{ inputs.kube-cluster }}
+        namespace: ${{ inputs.kube-namespace }}
+        token: ${{ inputs.kube-token }}
+
+    - name: Authenticate to MOJ Modernisation Platform
+      uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+      with:
+        aws-region: eu-west-2
+        role-to-assume: arn:aws:iam::${{ inputs.aws-account-id }}:role/modernisation-platform-oidc-cicd
+        role-session-name: probation-integration-sync-passwords-${{ github.run_number }}
+        role-duration-seconds: 1200
+
+    - name: Copy preprod database passwords to Secrets Manager
+      shell: bash # language=bash
+      run: |
+        shopt -s failglob
+        names=()
+        for file in projects/*/deploy/database/access.yml; do
+          project=${file#projects/}
+          names+=("${project%%/*}-database")
+        done
+        passwords=$(kubectl get secrets "${names[@]}" --ignore-not-found -o json | jq -ce '
+          [(.items // [.])[].data | {key: (.DB_USERNAME | @base64d), value: (.DB_PASSWORD | @base64d)}]
+          | from_entries as $passwords
+          | if length > 0 and length == ($passwords | length)
+              and all(.[]; (.key | test("^[A-Za-z][A-Za-z0-9_]*$")) and (.value | length > 0))
+            then $passwords else error("Expected non-empty Delius credentials with unique usernames") end
+        ')
+        aws secretsmanager put-secret-value --secret-id "$secret_name" --secret-string "$passwords"
+      env:
+        secret_name: delius-core-preprod-oracle-db-integration-passwords
