@@ -4,8 +4,8 @@ import uk.gov.justice.digital.hmpps.api.model.*
 import uk.gov.justice.digital.hmpps.api.model.Alias
 import uk.gov.justice.digital.hmpps.api.model.LimitedAccessUser
 import uk.gov.justice.digital.hmpps.api.model.ReligionHistory
-import uk.gov.justice.digital.hmpps.client.model.CanonicalAddress
 import uk.gov.justice.digital.hmpps.integration.delius.entity.*
+import uk.gov.justice.digital.hmpps.service.AddressService.Companion.URN_NAMESPACE
 import uk.gov.justice.digital.hmpps.integration.delius.entity.Alias as AliasEntity
 
 fun Person.detail(
@@ -97,6 +97,7 @@ fun Disposal.asModel() = Sentence(
 
 fun PersonAddress.asAddress() = Address(
     id = id!!,
+    corePersonAddressId = externalReference?.removePrefix(URN_NAMESPACE),
     fullAddress = listOf(
         buildingName,
         listOf(addressNumber, streetName).trimAndJoin(" "),

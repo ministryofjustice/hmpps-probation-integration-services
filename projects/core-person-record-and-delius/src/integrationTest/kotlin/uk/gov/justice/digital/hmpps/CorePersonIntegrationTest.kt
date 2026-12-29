@@ -13,6 +13,7 @@ import org.springframework.test.web.servlet.get
 import tools.jackson.databind.ObjectMapper
 import uk.gov.justice.digital.hmpps.data.generator.PersonGenerator
 import uk.gov.justice.digital.hmpps.data.generator.PersonGenerator.UPDATED_ZONED_DATETIME
+import uk.gov.justice.digital.hmpps.service.AddressService.Companion.URN_NAMESPACE
 import uk.gov.justice.digital.hmpps.test.MockMvcExtensions.withToken
 import java.time.LocalDate
 
@@ -56,6 +57,7 @@ internal class CorePersonIntegrationTest(
 
     @Test
     fun `correctly returns detail by id`() {
+        val addresses = PersonGenerator.FULL_PERSON_ADDRESSES
         mockMvc.get("/probation-cases/${PersonGenerator.FULL_PERSON.id}") { withToken() }
             .andExpect {
                 status { is2xxSuccessful() }
@@ -162,7 +164,8 @@ internal class CorePersonIntegrationTest(
                           ],
                           "addresses": [
                             {
-                              "id": ${PersonGenerator.FULL_PERSON_ADDRESSES[0].id},
+                              "id": ${addresses[0].id},
+                              "corePersonAddressId": "${addresses[0].externalReference?.removePrefix(URN_NAMESPACE)}",
                               "fullAddress": "1 Main Street, London, PC1 1TS",
                               "addressNumber": "1",
                               "streetName": "Main Street",
@@ -182,11 +185,11 @@ internal class CorePersonIntegrationTest(
                               },
                               "typeVerified": true,
                               "notes": "Some notes about this address",
-                              "startDateTime": ${objectMapper.writeValueAsString(PersonGenerator.FULL_PERSON_ADDRESSES[0].startDate)},
-                              "startDate": "${PersonGenerator.FULL_PERSON_ADDRESSES[0].startDate.toLocalDate()}"
+                              "startDateTime": ${objectMapper.writeValueAsString(addresses[0].startDate)},
+                              "startDate": "${addresses[0].startDate.toLocalDate()}"
                             },
                             {
-                              "id": ${PersonGenerator.FULL_PERSON_ADDRESSES[1].id},
+                              "id": ${addresses[1].id},
                               "fullAddress": "NF1 1NF",
                               "postcode": "NF1 1NF",
                               "noFixedAbode": true,
@@ -198,13 +201,13 @@ internal class CorePersonIntegrationTest(
                                 "code": "A01C",
                                 "description": "Rental accommodation - private rental"
                               },
-                              "startDateTime": ${objectMapper.writeValueAsString(PersonGenerator.FULL_PERSON_ADDRESSES[1].startDate)},
-                              "endDateTime": ${objectMapper.writeValueAsString(PersonGenerator.FULL_PERSON_ADDRESSES[1].endDate)},
-                              "startDate": "${PersonGenerator.FULL_PERSON_ADDRESSES[1].startDate.toLocalDate()}",
-                              "endDate": "${PersonGenerator.FULL_PERSON_ADDRESSES[1].endDate!!.toLocalDate()}"
+                              "startDateTime": ${objectMapper.writeValueAsString(addresses[1].startDate)},
+                              "endDateTime": ${objectMapper.writeValueAsString(addresses[1].endDate)},
+                              "startDate": "${addresses[1].startDate.toLocalDate()}",
+                              "endDate": "${addresses[1].endDate!!.toLocalDate()}"
                             },
                             {
-                              "id": ${PersonGenerator.FULL_PERSON_ADDRESSES[2].id},
+                              "id": ${addresses[2].id},
                               "fullAddress": "No postcode",
                               "streetName": "No postcode",
                               "noFixedAbode": false,
@@ -216,10 +219,10 @@ internal class CorePersonIntegrationTest(
                                 "code": "A01C",
                                 "description": "Rental accommodation - private rental"
                               },
-                              "startDateTime": ${objectMapper.writeValueAsString(PersonGenerator.FULL_PERSON_ADDRESSES[2].startDate)},
-                              "endDateTime": ${objectMapper.writeValueAsString(PersonGenerator.FULL_PERSON_ADDRESSES[2].endDate)},
-                              "startDate": "${PersonGenerator.FULL_PERSON_ADDRESSES[2].startDate.toLocalDate()}",
-                              "endDate": "${PersonGenerator.FULL_PERSON_ADDRESSES[2].endDate!!.toLocalDate()}"
+                              "startDateTime": ${objectMapper.writeValueAsString(addresses[2].startDate)},
+                              "endDateTime": ${objectMapper.writeValueAsString(addresses[2].endDate)},
+                              "startDate": "${addresses[2].startDate.toLocalDate()}",
+                              "endDate": "${addresses[2].endDate!!.toLocalDate()}"
                             }
                           ],
                           "excludedFrom": {
