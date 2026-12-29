@@ -5,6 +5,7 @@ import java.time.ZonedDateTime
 
 data class Address(
     val id: Long,
+    val corePersonAddressId: String?,
     val fullAddress: String,
     val buildingName: String?,
     val addressNumber: String?,

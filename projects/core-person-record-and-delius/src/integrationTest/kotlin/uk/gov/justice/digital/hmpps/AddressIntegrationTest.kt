@@ -12,7 +12,7 @@ import org.springframework.test.json.JsonCompareMode
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.get
 import tools.jackson.databind.ObjectMapper
-import uk.gov.justice.digital.hmpps.data.generator.PersonGenerator
+import uk.gov.justice.digital.hmpps.data.generator.PersonGenerator.FULL_PERSON_ADDRESSES
 import uk.gov.justice.digital.hmpps.service.AddressService.Companion.URN_NAMESPACE
 import uk.gov.justice.digital.hmpps.test.MockMvcExtensions.withToken
 import java.util.stream.Stream
@@ -26,6 +26,7 @@ internal class AddressIntegrationTest @Autowired constructor(
     @ParameterizedTest
     @MethodSource("addressIds")
     fun `correctly returns address by id or uuid`(id: Any) {
+        val address = FULL_PERSON_ADDRESSES[0]
         mockMvc.get("/address/$id") { withToken() }
             .andExpect {
                 status { is2xxSuccessful() }
@@ -33,7 +34,8 @@ internal class AddressIntegrationTest @Autowired constructor(
                     json(
                         """
                         {
-                          "id": ${PersonGenerator.FULL_PERSON_ADDRESSES[0].id},
+                          "id": ${address.id},
+                          "corePersonAddressId": "${address.externalReference?.removePrefix(URN_NAMESPACE)}",
                           "fullAddress": "1 Main Street, London, PC1 1TS",
                           "addressNumber": "1",
                           "streetName": "Main Street",
@@ -53,8 +55,8 @@ internal class AddressIntegrationTest @Autowired constructor(
                           },
                           "typeVerified": true,
                           "notes": "Some notes about this address",
-                          "startDateTime": ${objectMapper.writeValueAsString(PersonGenerator.FULL_PERSON_ADDRESSES[0].startDate)},
-                          "startDate": "${PersonGenerator.FULL_PERSON_ADDRESSES[0].startDate.toLocalDate()}"
+                          "startDateTime": ${objectMapper.writeValueAsString(address.startDate)},
+                          "startDate": "${address.startDate.toLocalDate()}"
                         }
                         """.trimIndent(),
                         JsonCompareMode.STRICT,
@@ -81,8 +83,8 @@ internal class AddressIntegrationTest @Autowired constructor(
     companion object {
         @JvmStatic
         fun addressIds(): Stream<Arguments> = Stream.of(
-            Arguments.of(PersonGenerator.FULL_PERSON_ADDRESSES[0].id),
-            Arguments.of(PersonGenerator.FULL_PERSON_ADDRESSES[0].externalReference?.removePrefix(URN_NAMESPACE)),
+            Arguments.of(FULL_PERSON_ADDRESSES[0].id),
+            Arguments.of(FULL_PERSON_ADDRESSES[0].externalReference?.removePrefix(URN_NAMESPACE)),
         )
     }
 }
