@@ -21,7 +21,7 @@ jobs:
 
       - name: Install D2
         run: |
-          curl -fsSLO "https://github.com/terrastruct/d2/releases/download/$VERSION/d2-$VERSION-$OS-$ARCH.tar.gz"
+          curl -fsSLO --proto "=https" "https://github.com/terrastruct/d2/releases/download/$VERSION/d2-$VERSION-$OS-$ARCH.tar.gz"
           tar -xzf "d2-$VERSION-$OS-$ARCH.tar.gz"
           make -sC "d2-$VERSION" install
         env:
