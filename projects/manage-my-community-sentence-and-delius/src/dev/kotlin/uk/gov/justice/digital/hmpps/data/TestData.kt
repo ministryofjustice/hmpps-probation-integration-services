@@ -27,10 +27,7 @@ import uk.gov.justice.digital.hmpps.entity.sentence.licencecondition.LicenceCond
 import uk.gov.justice.digital.hmpps.entity.sentence.licencecondition.LicenceConditionMainCategory
 import uk.gov.justice.digital.hmpps.entity.sentence.requirement.Requirement
 import uk.gov.justice.digital.hmpps.entity.sentence.requirement.RequirementMainCategory
-import uk.gov.justice.digital.hmpps.entity.staff.CommunityManager
-import uk.gov.justice.digital.hmpps.entity.staff.Staff
-import uk.gov.justice.digital.hmpps.entity.staff.Team
-import uk.gov.justice.digital.hmpps.entity.staff.User
+import uk.gov.justice.digital.hmpps.entity.staff.*
 import uk.gov.justice.digital.hmpps.entity.unpaidwork.UnpaidWorkAppointment
 import uk.gov.justice.digital.hmpps.entity.unpaidwork.UnpaidWorkDetails
 import uk.gov.justice.digital.hmpps.entity.unpaidwork.UnpaidWorkProject
@@ -49,6 +46,8 @@ object TestData {
         val APPOINTMENT_CONTACT_TYPE = ContactType(id(), "COF", "Office Appointment", true)
         val NON_APPOINTMENT_CONTACT_TYPE = ContactType(id(), "CSN", "Case Note", false)
         val COMMUNITY_ORDER = DisposalType(id(), "307", "Adult Custody < 12m")
+        val VIOLENT_OFFENDER_EXT_SUPN =
+            DisposalType(id(), "317", "Violent Offender Ext Supn")
         val REQUIREMENT_CATEGORY = RequirementMainCategory(id(), "C", "Court - Accredited Programme", DAYS)
         val REQUIREMENT_SUBCATEGORY = ReferenceData(id(), "BC", "Building Choices")
         val REQUIREMENT_TERMINATION_REASON = ReferenceData(id(), "B", "Normal")
@@ -83,7 +82,10 @@ object TestData {
             postcode = "TE1 1ST",
             telephoneNumber = "01219991234"
         )
-        val TEAM = Team(id(), "N01T01", "Test Team", "01000000001", listOf(OFFICE))
+        val PROVIDER = Provider(id(), "N07", "London")
+        val BOROUGH = Borough(id(), "N07ABC", "Test PDU")
+        val DISTRICT = District(id(), "N07LAU", "Test LAU", BOROUGH)
+        val TEAM = Team(id(), "N01T01", "Test Team", "01000000001", listOf(OFFICE), DISTRICT, PROVIDER)
     }
 
     object StaffData {
@@ -164,6 +166,27 @@ object TestData {
             firstName = "Test",
             surname = "UpwNullSubtype",
             dateOfBirth = LocalDate.of(1986, 9, 5),
+            manager = CommunityManager(id(), StaffData.STAFF, TeamData.TEAM),
+            lastUpdatedDatetime = ZonedDateTime.of(2025, 5, 1, 9, 15, 0, 0, ZoneId.of("UTC")),
+        )
+
+        val VIOLENT_OFFENDER = Person(
+            id = id(),
+            crn = "X000008",
+            firstName = "Test",
+            surname = "ViolentOffender",
+            dateOfBirth = LocalDate.of(1984, 2, 2),
+            manager = CommunityManager(id(), StaffData.STAFF, TeamData.TEAM),
+            lastUpdatedDatetime = ZonedDateTime.of(2025, 5, 1, 9, 15, 0, 0, ZoneId.of("UTC")),
+        )
+
+        val NO_ACTIVE_EVENT = Person(
+            id = id(),
+            crn = "X000009",
+            firstName = "Test",
+            surname = "NoActiveEvent",
+            dateOfBirth = LocalDate.of(1983, 3, 3),
+            deceasedDate = LocalDate.of(2025, 6, 30),
             manager = CommunityManager(id(), StaffData.STAFF, TeamData.TEAM),
             lastUpdatedDatetime = ZonedDateTime.of(2025, 5, 1, 9, 15, 0, 0, ZoneId.of("UTC")),
         )
@@ -366,6 +389,35 @@ object TestData {
             enteredExpectedEndDate = null,
             lastUpdatedDatetime = ZonedDateTime.of(2026, 5, 5, 12, 0, 0, 0, ZoneId.of("UTC")),
         )
+        val VIOLENT_OFFENDER_EVENT = Event(
+            id = id(),
+            number = "1",
+            personId = PersonData.VIOLENT_OFFENDER.id,
+        )
+        val VIOLENT_OFFENDER_DISPOSAL = Disposal(
+            id = id(),
+            event = VIOLENT_OFFENDER_EVENT,
+            type = ReferenceData.VIOLENT_OFFENDER_EXT_SUPN,
+            date = LocalDate.of(2024, 1, 1),
+            expectedEndDate = LocalDate.of(2027, 1, 1),
+            enteredExpectedEndDate = null,
+            lastUpdatedDatetime = ZonedDateTime.of(2026, 1, 1, 12, 0, 0, 0, ZoneId.of("UTC")),
+        )
+        val NO_ACTIVE_EVENT_INACTIVE_EVENT = Event(
+            id = id(),
+            number = "1",
+            personId = PersonData.NO_ACTIVE_EVENT.id,
+            activeFlag = false,
+        )
+        val NO_ACTIVE_EVENT_INACTIVE_DISPOSAL = Disposal(
+            id = id(),
+            event = NO_ACTIVE_EVENT_INACTIVE_EVENT,
+            type = ReferenceData.VIOLENT_OFFENDER_EXT_SUPN,
+            date = LocalDate.of(2020, 1, 1),
+            expectedEndDate = LocalDate.of(2022, 1, 1),
+            enteredExpectedEndDate = null,
+            lastUpdatedDatetime = ZonedDateTime.of(2022, 1, 1, 12, 0, 0, 0, ZoneId.of("UTC")),
+        )
     }
 
     object RegistrationData {
@@ -373,6 +425,12 @@ object TestData {
             RegisterType(id(), RegisterType.CONTACT_SUSPENDED_TYPE_CODE, "Contact Suspended")
         val CONTACT_SUSPENDED =
             Registration(id(), PersonData.SUSPENDED.id, CONTACT_SUSPENDED_TYPE)
+        val SHPO_TYPE = RegisterType(id(), "SHPO", "Sexual Harm Prevention Order")
+        val SPO_TYPE = RegisterType(id(), "SPO", "Stalking Protection Order")
+        val RESTRAINING_ORDER_TYPE = RegisterType(id(), "RSTO", "Restraining Order")
+        val SHPO = Registration(id(), PersonData.DEFAULT.id, SHPO_TYPE)
+        val RESTRAINING_ORDER = Registration(id(), PersonData.DEFAULT.id, RESTRAINING_ORDER_TYPE)
+        val DEREGISTERED_SPO = Registration(id(), PersonData.DEFAULT.id, SPO_TYPE, deregistered = true)
     }
 
     object RequirementData {
