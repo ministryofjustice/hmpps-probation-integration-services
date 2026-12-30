@@ -19,59 +19,68 @@ internal class IntegrationTest @Autowired constructor(
 ) {
     @Test
     fun `returns staff details for user`() {
-        mockMvc.get("/user/${TestData.UserData.USER.username}") { withToken() }
-            .andExpect {
-                status { isOk() }
-                content {
-                    json(
-                        """
-                        {
-                          "staff": {
-                            "code": "N01S001",
-                            "teams": [
-                              {
-                                "code": "N01T01",
-                                "description": "Example Team One",
-                                "localAdminUnit": {
-                                  "code": "N01LAU",
-                                  "description": "Example LAU",
-                                  "probationDeliveryUnit": {
-                                    "code": "N01PDU",
-                                    "description": "Example PDU",
-                                    "provider": { "code": "N01", "description": "Example Provider" }
-                                  }
-                                }
-                              },
-                              {
-                                "code": "N01T02",
-                                "description": "Example Team Two",
-                                "localAdminUnit": {
-                                  "code": "N01LAU",
-                                  "description": "Example LAU",
-                                  "probationDeliveryUnit": {
-                                    "code": "N01PDU",
-                                    "description": "Example PDU",
-                                    "provider": { "code": "N01", "description": "Example Provider" }
-                                  }
-                                }
+        mockMvc.get("/user/${TestData.UserData.USER.username}") { withToken() }.andExpect {
+            status { isOk() }
+            content {
+                json(
+                    """
+                    {
+                      "username": "${TestData.UserData.USER.username}",
+                      "staff": {
+                        "code": "N01S001",
+                        "teams": [
+                          {
+                            "code": "N01T01",
+                            "description": "Example Team One",
+                            "localAdminUnit": {
+                              "code": "N01LAU",
+                              "description": "Example LAU",
+                              "probationDeliveryUnit": {
+                                "code": "N01PDU",
+                                "description": "Example PDU",
+                                "provider": { "code": "N01", "description": "Example Provider" }
                               }
-                            ]
+                            }
+                          },
+                          {
+                            "code": "N01T02",
+                            "description": "Example Team Two",
+                            "localAdminUnit": {
+                              "code": "N01LAU",
+                              "description": "Example LAU",
+                              "probationDeliveryUnit": {
+                                "code": "N01PDU",
+                                "description": "Example PDU",
+                                "provider": { "code": "N01", "description": "Example Provider" }
+                              }
+                            }
                           }
-                        }
-                        """.trimIndent(),
-                        JsonCompareMode.STRICT,
-                    )
-                }
+                        ]
+                      }
+                    }
+                    """.trimIndent(),
+                    JsonCompareMode.STRICT,
+                )
             }
+        }
     }
 
     @Test
     fun `returns an empty teams array for staff without teams`() {
-        mockMvc.get("/user/${TestData.UserData.USER_WITHOUT_TEAMS.username}") { withToken() }
-            .andExpect {
-                status { isOk() }
-                content { json("""{"staff":{"code":"N01S002","teams":[]}}""", JsonCompareMode.STRICT) }
+        mockMvc.get("/user/${TestData.UserData.USER_WITHOUT_TEAMS.username}") { withToken() }.andExpect {
+            status { isOk() }
+            content {
+                json(
+                    """
+                    {
+                      "username": "${TestData.UserData.USER_WITHOUT_TEAMS.username}", 
+                      "staff": {"code":"N01S002", "teams":[]}
+                    }
+                    """.trimIndent(),
+                    JsonCompareMode.STRICT
+                )
             }
+        }
     }
 
     @Test
@@ -81,9 +90,11 @@ internal class IntegrationTest @Autowired constructor(
     }
 
     @Test
-    fun `returns not found for a user without a staff record`() {
-        mockMvc.get("/user/${UserGenerator.AUDIT_USER.username}") { withToken() }
-            .andExpect { status { isNotFound() } }
+    fun `returns no staff for a user without a staff record`() {
+        mockMvc.get("/user/${UserGenerator.AUDIT_USER.username}") { withToken() }.andExpect {
+            status { isOk() }
+            content { json("""{"username": "${UserGenerator.AUDIT_USER.username}"}""", JsonCompareMode.STRICT) }
+        }
     }
 
     @Test
