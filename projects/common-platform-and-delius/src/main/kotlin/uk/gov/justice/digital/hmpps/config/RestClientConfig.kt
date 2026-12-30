@@ -18,8 +18,8 @@ class RestClientConfig(private val oauth2Client: RestClient) {
 
     @Bean
     fun osPlacesRestClient(
-        @Value("\${os-places.api.key}") apiKey: String,
-        @Value("\${os-places.api.url}") baseUrl: String
+        @Value($$"${os-places.api.key}") apiKey: String,
+        @Value($$"${os-places.api.url}") baseUrl: String
     ): OsClient = createClient(
         RestClient.builder()
             .requestFactory(jettyRequestFactory())
@@ -34,10 +34,10 @@ class RestClientConfig(private val oauth2Client: RestClient) {
             .build())
 
     @Bean
-    fun manageOffencesClient(@Value("\${integrations.manage-offences.url}") baseUrl: String): ManageOffencesClient =
+    fun manageOffencesClient(@Value($$"${integrations.manage-offences.url}") baseUrl: String): ManageOffencesClient =
         createClient(oauth2Client.mutate().baseUrl(baseUrl).build())
 
     @Bean
-    fun corePersonClient(@Value("\${integrations.core-person-record.url}") baseUrl: String): CorePersonClient =
+    fun corePersonClient(@Value($$"${integrations.core-person-record.url}") baseUrl: String): CorePersonClient =
         createClient(oauth2Client.mutate().baseUrl(baseUrl).build())
 }

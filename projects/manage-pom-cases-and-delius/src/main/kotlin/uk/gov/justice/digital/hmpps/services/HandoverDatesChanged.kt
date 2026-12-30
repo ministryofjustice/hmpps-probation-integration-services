@@ -21,7 +21,7 @@ class HandoverDatesChanged(
         val handOver = detailService.getDetail<Handover>(detailUrl)
         val personId = personRepository.findIdFromNomsId(handOver.nomsId).orIgnore { "PersonNotFound" }
 
-        val (result, existingDates) = keyDateService
+        val [result, existingDates] = keyDateService
             .mergeHandoverDates(personId, handOver.date, handOver.startDate, dryRun)
         telemetryService.trackEvent(result.name, handOver.properties() + existingDates.properties())
     } catch (ime: IgnorableMessageException) {

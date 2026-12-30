@@ -9,16 +9,16 @@ import org.springframework.http.HttpMethod
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
 import org.springframework.test.web.client.MockRestServiceServer
+import org.springframework.test.web.client.ResponseCreator
 import org.springframework.test.web.client.match.MockRestRequestMatchers.*
 import org.springframework.test.web.client.response.MockRestResponseCreators.withStatus
 import org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess
-import org.springframework.web.client.RestClient
 import org.springframework.web.client.HttpServerErrorException
+import org.springframework.web.client.RestClient
 import uk.gov.justice.digital.hmpps.exception.NotFoundException
 import java.io.ByteArrayOutputStream
-import java.nio.charset.StandardCharsets
-import org.springframework.test.web.client.ResponseCreator
 import java.io.IOException
+import java.nio.charset.StandardCharsets
 
 fun withResourceAccessException(): ResponseCreator = ResponseCreator {
     throw org.springframework.web.client.ResourceAccessException("Connection timeout", IOException())
@@ -177,12 +177,7 @@ class AlfrescoClientTest {
     fun `streamDocument doesnt retry a 404 not found`() {
         val id = "00000000-0000-0000-0000-000000000002"
         val fileName = "retry-document.txt"
-        val fileContents = "retry-content"
-        val responseHeaders = HttpHeaders().apply {
-            contentLength = fileContents.toByteArray().size.toLong()
-            eTag = "\"etag-retry\""
-            lastModified = 60000L
-        }
+
         mockServer.expect(requestTo("http://localhost/fetch/$id"))
             .andExpect(method(HttpMethod.GET))
             .andRespond(withStatus(HttpStatus.NOT_FOUND))

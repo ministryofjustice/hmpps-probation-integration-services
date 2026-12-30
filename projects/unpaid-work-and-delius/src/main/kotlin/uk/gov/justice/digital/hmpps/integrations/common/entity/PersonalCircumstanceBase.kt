@@ -8,7 +8,7 @@ import java.time.LocalDate
 
 @MappedSuperclass
 @Immutable
-open class PersonalCircumstanceBase(
+class PersonalCircumstanceBase(
     @Id
     @Column(name = "personal_circumstance_id")
     val id: Long,

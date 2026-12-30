@@ -32,7 +32,7 @@ import java.time.LocalDate
 @AutoConfigureMockMvc
 @TestMethodOrder(MethodOrderer.OrderAnnotation::class)
 internal class KeyDateControllerTest @Autowired constructor(
-    @Value("\${messaging.consumer.queue}")
+    @Value($$"${messaging.consumer.queue}")
     private val queueName: String,
     private val channelManager: HmppsChannelManager,
     private val mockMvc: MockMvc,

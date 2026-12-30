@@ -127,6 +127,7 @@ fun LdapTemplate.getRoles(@SpanAttribute username: String) = try {
 
 @WithSpan
 fun LdapTemplate.addRole(@SpanAttribute username: String, @SpanAttribute role: DeliusRole) {
+    @Suppress("USELESS_ELVIS") // Throws NullPointerException otherwise
     val roleContext = lookupContext(role.context()) ?: throw NotFoundException("Role", "name", role.name)
     val attributes: Attributes = BasicAttributes(true).apply {
         put(roleContext.nameInNamespace.asAttribute("aliasedObjectName"))

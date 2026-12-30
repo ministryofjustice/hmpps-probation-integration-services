@@ -11,7 +11,7 @@ import uk.gov.justice.digital.hmpps.config.http.interceptor.AlfrescoInterceptor
 import kotlin.time.Duration.Companion.seconds
 
 @Configuration
-class AlfrescoClientConfig(@Value("\${integrations.alfresco.url}") private val alfrescoBaseUrl: String) {
+class AlfrescoClientConfig(@Value($$"${integrations.alfresco.url}") private val alfrescoBaseUrl: String) {
     @Bean
     fun alfrescoRestClient(): RestClient = RestClient.builder()
         .requestFactory(

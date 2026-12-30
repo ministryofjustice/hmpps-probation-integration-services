@@ -13,6 +13,6 @@ data class AllocationDemandRequest(
 )
 
 data class AllocationRequest(
-    @field:Pattern(regexp = "^[a-zA-Z]\\d{6}\$") val crn: String,
-    @field:Pattern(regexp = "^\\d{1,4}\$") val eventNumber: String
+    @field:Pattern(regexp = "^[a-zA-Z]\\d{6}$") val crn: String,
+    @field:Pattern(regexp = "^\\d{1,4}$") val eventNumber: String
 )

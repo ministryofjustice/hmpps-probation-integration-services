@@ -20,14 +20,14 @@ class MappaCategoryResolverServiceTest {
     @Test
     fun `registration with Mapp M1 returns 1`() {
         whenever(registrationRepository.findByMappaCategoryByPersonId(1L)).thenReturn(1)
-        var actual = service.resolveMappaCategory(1L)
+        val actual = service.resolveMappaCategory(1L)
         assertThat(actual).isEqualTo(1)
     }
 
     @Test
     fun `registration with no Mapp returns 0`() {
         whenever(registrationRepository.findByMappaCategoryByPersonId(1L)).thenReturn(0)
-        var actual = service.resolveMappaCategory(1L)
+        val actual = service.resolveMappaCategory(1L)
         assertThat(actual).isEqualTo(0)
     }
 }

@@ -5,11 +5,7 @@ import com.github.tomakehurst.wiremock.client.WireMock.*
 import com.github.tomakehurst.wiremock.matching.RequestPatternBuilder
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.within
-import org.junit.jupiter.api.BeforeEach
-import org.junit.jupiter.api.MethodOrderer
-import org.junit.jupiter.api.Order
-import org.junit.jupiter.api.Test
-import org.junit.jupiter.api.TestMethodOrder
+import org.junit.jupiter.api.*
 import org.mockito.kotlin.any
 import org.mockito.kotlin.eq
 import org.mockito.kotlin.never
@@ -33,7 +29,7 @@ import java.util.*
 @TestMethodOrder(MethodOrderer.OrderAnnotation::class)
 @SpringBootTest
 internal class MessagingIntegrationTest @Autowired constructor(
-    @Value("\${messaging.consumer.queue}")
+    @Value($$"${messaging.consumer.queue}")
     internal val queueName: String,
     internal val channelManager: HmppsChannelManager,
     internal val wireMockServer: WireMockServer,

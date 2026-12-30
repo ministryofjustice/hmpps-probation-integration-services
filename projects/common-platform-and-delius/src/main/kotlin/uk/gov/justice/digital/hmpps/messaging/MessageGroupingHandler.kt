@@ -24,7 +24,7 @@ class MessageGroupingHandler(
     private val telemetryService: TelemetryService,
     private val sqsTemplate: SqsTemplate,
     private val objectMapper: ObjectMapper,
-    @Value("\${messaging.consumer.queue}") private val sendQueue: String
+    @Value($$"${messaging.consumer.queue}") private val sendQueue: String
 ) : NotificationHandler<CommonPlatformHearing> {
     override fun handle(notification: Notification<CommonPlatformHearing>) {
         telemetryService.trackEvent(
@@ -36,7 +36,7 @@ class MessageGroupingHandler(
         val hearing = notification.message.hearing
         hearing.prosecutionCases
             .flatMap { case -> case.defendants.map { defendant -> case to defendant } }
-            .forEach { (case, defendant) ->
+            .forEach { [case, defendant] ->
                 if (defendant.personDefendant == null || defendant.cprUUID == null) return@forEach
                 val newCase = case.copy(defendants = listOf(defendant))
                 val newHearing = hearing.copy(prosecutionCases = listOf(newCase))

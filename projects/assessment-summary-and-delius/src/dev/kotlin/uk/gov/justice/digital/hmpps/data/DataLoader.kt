@@ -49,8 +49,8 @@ class DataLoader(dataManager: DataManager) : BaseDataLoader(dataManager) {
         saveAll(ReferenceDataGenerator.DISPOSAL_TYPE)
         saveAll(
             ReferenceDataGenerator.CATEGORY_DATASET,
-            ReferenceDataGenerator.MAPPA_CAT_1,
-            ReferenceDataGenerator.MAPPA_LVL_2
+            MAPPA_CAT_1,
+            MAPPA_LVL_2
         )
 
         PersonGenerator.NO_ROSH.withEvent().withRiskOfSeriousHarm(M, L)

@@ -111,7 +111,7 @@ class DataManager(private val entityManager: EntityManager) : DataManagerInterfa
         }
 
         // For the downstream relationships, save the child entity and reattach to the parent
-        childFields.forEach { (field, values) ->
+        childFields.forEach { [field, values] ->
             val mergedChildren = values.map { child ->
                 // Update the child's back-reference to the newly managed parent
                 runCatching { child.javaClass.getDeclaredField(field.mappedBy!!) }.getOrNull()?.apply {

@@ -39,7 +39,7 @@ class TierDetailsService(
         val case = caseEntityRepository.getCase(crn)
         val registrationEntities = registrationRepository.findByPersonIdOrderByDateDesc(case.id)
 
-        val (convictions, latestReleaseDate, hasActiveEvent) = if (featureFlags.enabled("tier-to-delius-sa2026-exclusions")) {
+        val [convictions, latestReleaseDate, hasActiveEvent] = if (featureFlags.enabled("tier-to-delius-sa2026-exclusions")) {
             val eventEntities = eventWithSa2026ExclusionsRepository.findByPersonCrn(crn)
             val convictions = mapToConvictionsWithSa2026Exclusions(eventEntities)
             val latestReleaseDate = eventEntities.mapNotNull { it.disposal?.custody }.flatMap { it.releases }

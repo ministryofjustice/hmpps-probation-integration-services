@@ -21,7 +21,7 @@ class ReferenceDataIntegrationTest @Autowired constructor(
 
     @Test
     fun `can retrieve all selectable unpaid work project types`() {
-        val response = mockMvc
+        mockMvc
             .get("/reference-data/project-types") { withToken() }
             .andExpect {
                 status { is2xxSuccessful() }

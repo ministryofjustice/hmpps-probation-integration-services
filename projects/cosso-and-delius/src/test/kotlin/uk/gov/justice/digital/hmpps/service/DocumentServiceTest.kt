@@ -1,3 +1,5 @@
+package uk.gov.justice.digital.hmpps.service
+
 import jakarta.persistence.EntityManager
 import jakarta.persistence.Query
 import org.junit.jupiter.api.Test
@@ -6,7 +8,6 @@ import org.junit.jupiter.params.provider.ValueSource
 import org.mockito.kotlin.*
 import uk.gov.justice.digital.hmpps.entity.DocumentEntity
 import uk.gov.justice.digital.hmpps.entity.DocumentRepository
-import uk.gov.justice.digital.hmpps.service.DocumentService
 
 class DocumentServiceTest {
     private val documentRepository = mock<DocumentRepository>()

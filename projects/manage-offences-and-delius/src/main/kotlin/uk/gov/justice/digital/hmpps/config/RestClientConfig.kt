@@ -11,6 +11,6 @@ import uk.gov.justice.digital.hmpps.client.RestClientUtils.createClient
 class RestClientConfig(private val oauth2Client: RestClient) {
 
     @Bean
-    fun manageOffencesClient(@Value("\${integrations.manage-offences.url}") moBaseUrl: String) =
+    fun manageOffencesClient(@Value($$"${integrations.manage-offences.url}") moBaseUrl: String) =
         createClient<ManageOffencesClient>(oauth2Client.mutate().baseUrl(moBaseUrl).build())
 }

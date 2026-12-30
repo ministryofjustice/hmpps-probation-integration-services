@@ -4,10 +4,10 @@ import uk.gov.justice.digital.hmpps.data.generator.PersonGenerator.CURRENTLY_MAN
 import uk.gov.justice.digital.hmpps.data.generator.ReferenceDataGenerator.REG_CATEGORY
 import uk.gov.justice.digital.hmpps.data.generator.ReferenceDataGenerator.REG_FLAG
 import uk.gov.justice.digital.hmpps.data.generator.ReferenceDataGenerator.REG_LEVEL
-import uk.gov.justice.digital.hmpps.integration.delius.registration.entity.DeRegistration
-import uk.gov.justice.digital.hmpps.integration.delius.registration.entity.RegisterType
-import uk.gov.justice.digital.hmpps.integration.delius.registration.entity.Registration
+import uk.gov.justice.digital.hmpps.integrations.delius.entity.DeRegistration
 import uk.gov.justice.digital.hmpps.integrations.delius.entity.ReferenceData
+import uk.gov.justice.digital.hmpps.integrations.delius.entity.RegisterType
+import uk.gov.justice.digital.hmpps.integrations.delius.entity.Registration
 import uk.gov.justice.digital.hmpps.integrations.delius.person.entity.Person
 import java.time.LocalDate
 import java.time.LocalDateTime

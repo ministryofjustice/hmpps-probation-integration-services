@@ -26,7 +26,7 @@ import uk.gov.justice.digital.hmpps.test.MockMvcExtensions.objectMapper
 
 @SpringBootTest
 internal class PublishingIntegrationTest @Autowired constructor(
-    @Value("\${messaging.producer.topic}")
+    @Value($$"${messaging.producer.topic}")
     private val topicName: String,
     private val hmppsChannelManager: HmppsChannelManager,
     private val domainEventRepository: DomainEventRepository,

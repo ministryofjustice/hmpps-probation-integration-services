@@ -29,7 +29,7 @@ import java.util.concurrent.CompletionException
 @SpringBootTest
 @TestMethodOrder(MethodOrderer.OrderAnnotation::class)
 internal class IntegrationTest @Autowired constructor(
-    @Value("\${messaging.consumer.queue}") private val queueName: String,
+    @Value($$"${messaging.consumer.queue}") private val queueName: String,
     private val channelManager: HmppsChannelManager,
     private val ogrsAssessmentRepository: OGRSAssessmentRepository,
     private val contactRepository: ContactRepository,

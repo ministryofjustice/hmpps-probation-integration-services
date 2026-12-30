@@ -26,7 +26,7 @@ import uk.gov.justice.digital.hmpps.telemetry.TelemetryService
 @Component
 @Channel("manage-pom-cases-and-delius-queue")
 class PomCaseMessageHandler(
-    @Value("\${mpc.handover.url}") private val mpcHandoverUrl: String,
+    @Value($$"${mpc.handover.url}") private val mpcHandoverUrl: String,
     override val converter: PomCaseEventConverter,
     private val handoverDatesChanged: HandoverDatesChanged,
     private val pomAllocated: PomAllocated,

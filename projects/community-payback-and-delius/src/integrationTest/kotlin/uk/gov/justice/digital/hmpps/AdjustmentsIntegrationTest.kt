@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
 import org.springframework.data.repository.findByIdOrNull
+import org.springframework.data.web.PagedModel.PageMetadata
 import org.springframework.test.web.servlet.*
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
 import uk.gov.justice.digital.hmpps.data.generator.PersonGenerator
@@ -27,7 +28,6 @@ import java.time.LocalDate
 import java.time.ZonedDateTime
 import java.time.temporal.ChronoUnit.SECONDS
 import java.util.*
-import org.springframework.data.web.PagedModel.PageMetadata
 
 private data class PagedAdjustments(
     val content: List<Adjustment>,
@@ -539,7 +539,7 @@ class AdjustmentsIntegrationTest @Autowired constructor(
         val eventNumber = UPWGenerator.EVENT_ADJUSTMENT.number
 
         val persisted = adjustmentRepository.findByIdOrNull(adjustment.id!!)!!
-        assertThat(persisted.lastUpdatedByUser?.username).isEqualTo(updater.username)
+        assertThat(persisted.lastUpdatedByUser.username).isEqualTo(updater.username)
 
         val detail = mockMvc.get("/adjustments/$reference") { withToken() }
             .andExpect { status { isOk() } }

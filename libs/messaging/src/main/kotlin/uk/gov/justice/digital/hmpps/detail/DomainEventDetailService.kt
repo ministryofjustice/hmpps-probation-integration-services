@@ -14,7 +14,7 @@ import java.net.URI
 @Service
 class DomainEventDetailService(
     @Qualifier("oauth2Client") val restClient: RestClient?,
-    @Value("\${messaging.consumer.detail.urls:#{null}}") val allowedUrls: List<String>?
+    @Value($$"${messaging.consumer.detail.urls:#{null}}") val allowedUrls: List<String>?
 ) {
     fun validate(detailUrl: String?): URI {
         val uri = URI.create(requireNotNull(detailUrl) { "Detail URL must not be null" })
@@ -31,7 +31,7 @@ class DomainEventDetailService(
 
     fun <T : Any> getDetail(uri: URI, type: ParameterizedTypeReference<T>): T =
         retry(3, listOf(HttpStatusCodeException::class)) {
-            requireNotNull(restClient).get().uri(uri).retrieve().body<T>(type)!!
+            requireNotNull(restClient).get().uri(uri).retrieve().body(type)!!
         }
 
     final inline fun <reified T : Any> getDetailResponse(event: HmppsDomainEvent): ResponseEntity<T> =
@@ -39,6 +39,6 @@ class DomainEventDetailService(
 
     fun <T : Any> getDetailResponse(uri: URI, type: ParameterizedTypeReference<T>): ResponseEntity<T> =
         retry(3, listOf(HttpStatusCodeException::class)) {
-            requireNotNull(restClient).get().uri(uri).retrieve().toEntity<T>(type)
+            requireNotNull(restClient).get().uri(uri).retrieve().toEntity(type)
         }
 }

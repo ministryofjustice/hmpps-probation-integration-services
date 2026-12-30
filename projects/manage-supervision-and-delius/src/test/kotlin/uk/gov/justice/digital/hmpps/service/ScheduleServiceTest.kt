@@ -16,19 +16,12 @@ import uk.gov.justice.digital.hmpps.api.model.Name
 import uk.gov.justice.digital.hmpps.api.model.PersonSummary
 import uk.gov.justice.digital.hmpps.api.model.appointment.CreateAppointment
 import uk.gov.justice.digital.hmpps.datetime.EuropeLondon
-import uk.gov.justice.digital.hmpps.integrations.delius.overview.entity.Contact
-import uk.gov.justice.digital.hmpps.integrations.delius.overview.entity.ContactRepository
-import uk.gov.justice.digital.hmpps.integrations.delius.overview.entity.ContactType
-import uk.gov.justice.digital.hmpps.integrations.delius.overview.entity.EnforcementRepository
-import uk.gov.justice.digital.hmpps.integrations.delius.overview.entity.Person
-import uk.gov.justice.digital.hmpps.integrations.delius.overview.entity.PersonRepository
-import uk.gov.justice.digital.hmpps.integrations.delius.overview.entity.Requirement
-import uk.gov.justice.digital.hmpps.integrations.delius.overview.entity.RequirementMainCategory
+import uk.gov.justice.digital.hmpps.integrations.delius.overview.entity.*
 import uk.gov.justice.digital.hmpps.integrations.delius.personalDetails.entity.DocumentRepository
 import uk.gov.justice.digital.hmpps.integrations.delius.referencedata.entity.ReferenceData
 import uk.gov.justice.digital.hmpps.integrations.delius.sentence.entity.OffenderManagerRepository
-import uk.gov.justice.digital.hmpps.integrations.delius.user.entity.UserRepository
 import uk.gov.justice.digital.hmpps.integrations.delius.user.entity.User
+import uk.gov.justice.digital.hmpps.integrations.delius.user.entity.UserRepository
 import uk.gov.justice.digital.hmpps.utils.Summary
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -83,10 +76,10 @@ internal class ScheduleServiceTest {
         val crn = "X000005"
         val expectedContact = appointmentContact(CreateAppointment.Type.PlannedDoorstepContactNS.code)
         whenever(personRepository.findSummary(crn)).thenReturn(summaryEntity())
-        whenever(contactRepository.findByPersonIdAndId(1, expectedContact.id!!)).thenReturn(expectedContact)
+        whenever(contactRepository.findByPersonIdAndId(1, expectedContact.id)).thenReturn(expectedContact)
         whenever(userRepository.findAllById(any<Iterable<Long>>())).thenReturn(emptyList())
 
-        val res = service.getPersonAppointment(crn, expectedContact.id!!)
+        val res = service.getPersonAppointment(crn, expectedContact.id)
 
         assertThat(res.personSummary, equalTo(expectedPersonSummary()))
         assertThat(res.appointment, equalTo(expectedContact.toActivity()))

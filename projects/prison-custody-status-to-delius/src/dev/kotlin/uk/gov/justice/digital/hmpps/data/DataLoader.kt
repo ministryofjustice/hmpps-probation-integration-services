@@ -16,7 +16,7 @@ import java.time.ZonedDateTime
 
 @Component
 class DataLoader(
-    @Value("\${delius.db.username}") private val deliusDbUsername: String,
+    @Value($$"${delius.db.username}") private val deliusDbUsername: String,
     dataManager: DataManager
 ) : BaseDataLoader(dataManager) {
     override fun systemUser() = AuditUser(IdGenerator.getAndIncrement(), deliusDbUsername)

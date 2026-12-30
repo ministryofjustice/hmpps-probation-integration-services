@@ -1,10 +1,7 @@
 package uk.gov.justice.digital.hmpps.data.generator
 
-import uk.gov.justice.digital.hmpps.data.generator.ContactGenerator
 import uk.gov.justice.digital.hmpps.integrations.delius.overview.entity.Contact
 import uk.gov.justice.digital.hmpps.integrations.delius.personalDetails.entity.ContactDocument
-import uk.gov.justice.digital.hmpps.integrations.delius.personalDetails.entity.Document
-import uk.gov.justice.digital.hmpps.integrations.delius.personalDetails.entity.PersonDocument
 import java.time.ZonedDateTime
 
 object DocumentGenerator {

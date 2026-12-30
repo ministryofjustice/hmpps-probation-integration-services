@@ -110,7 +110,7 @@ class RescheduleAppointmentIntegrationTest : IntegrationTestBase() {
                 start.plusMinutes(30)
             )
         )
-        val clashing = sentenceAppointmentRepository.save(
+        sentenceAppointmentRepository.save(
             AppointmentGenerator.generateAppointment(
                 person,
                 ZonedDateTime.of(clashDate, LocalTime.of(9, 0), ZonedDateTime.now().zone),

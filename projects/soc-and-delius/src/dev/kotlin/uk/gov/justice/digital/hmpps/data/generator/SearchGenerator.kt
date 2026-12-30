@@ -4,7 +4,6 @@ import uk.gov.justice.digital.hmpps.data.generator.DetailsGenerator.MALE
 import uk.gov.justice.digital.hmpps.data.generator.DetailsGenerator.generatePerson
 import uk.gov.justice.digital.hmpps.entity.PersonAlias
 import java.time.LocalDate
-import java.time.LocalDate.now
 
 object SearchGenerator {
     val JOHN_DOE = generatePerson("S123456", "John", "Doe", LocalDate.of(1998, 2, 23), "S3477CH", "1964/8284523P", MALE)

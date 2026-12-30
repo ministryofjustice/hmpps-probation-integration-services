@@ -13,7 +13,7 @@ class RegistrationService(
     private val registrationRepository: RegistrationRepository,
 ) {
     fun getRegistrations(crn: String): RegistrationResponse {
-        val registrations = registrationRepository.findByPerson_CrnOrderByType_Code(crn)
+        val registrations = registrationRepository.findByPersonCrnOrderByTypeCode(crn)
             .map {
                 CodeDescription(
                     code = it.type.code,

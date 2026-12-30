@@ -99,15 +99,13 @@ abstract class NotificationChannel(
 @Component
 @ConditionalOnProperty("messaging.consumer.queue")
 class HmppsNotificationQueue(
-    @Value("\${messaging.consumer.queue}")
-    private val queueName: String
+    @Value($$"${messaging.consumer.queue}") queueName: String
 ) : NotificationChannel(queueName)
 
 @Component
 @ConditionalOnProperty("messaging.producer.topic")
 class HmppsNotificationTopic(
-    @Value("\${messaging.producer.topic}")
-    private val queueName: String
+    @Value($$"${messaging.producer.topic}") queueName: String
 ) : NotificationChannel(queueName)
 
 @Component
@@ -122,7 +120,7 @@ class HmppsChannelManager(
 @Component
 @ConditionalOnProperty("messaging.consumer.queue")
 class HmppsNotificationListener(
-    @Value("\${messaging.consumer.queue}")
+    @Value($$"${messaging.consumer.queue}")
     private val queueName: String,
     private val channelManager: HmppsChannelManager,
     private val objectMapper: ObjectMapper,
@@ -147,7 +145,7 @@ class HmppsNotificationListener(
 @Component
 @ConditionalOnProperty("messaging.producer.topic")
 class TopicPublisher(
-    @Value("\${messaging.producer.topic}") private val topicName: String,
+    @Value($$"${messaging.producer.topic}") private val topicName: String,
     private val channelManager: HmppsChannelManager
 ) : NotificationPublisher {
     override fun publish(notification: Notification<*>) {
@@ -158,7 +156,7 @@ class TopicPublisher(
 @Component
 @ConditionalOnProperty("messaging.producer.queue")
 class QueuePublisher(
-    @Value("\${messaging.producer.queue}") private val queueName: String,
+    @Value($$"${messaging.producer.queue}") private val queueName: String,
     private val channelManager: HmppsChannelManager
 ) : NotificationPublisher {
     override fun publish(notification: Notification<*>) {

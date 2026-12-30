@@ -10,11 +10,8 @@ import uk.gov.justice.digital.hmpps.datetime.EuropeLondon
 import uk.gov.justice.digital.hmpps.integrations.delius.model.BcstPathway
 import uk.gov.justice.digital.hmpps.model.StaffName
 import java.time.LocalDate
-import java.time.LocalDateTime
 import java.time.ZonedDateTime
-import java.time.temporal.ChronoUnit
 import java.util.*
-import java.util.concurrent.TimeUnit.SECONDS
 
 class PrisonCaseNoteTest {
     @Test

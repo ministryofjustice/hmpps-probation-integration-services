@@ -32,7 +32,7 @@ class UserService(
             .searchScope(SearchScope.ONELEVEL)
             .where("mail").`is`(email),
         LdapUser::class.java
-    )?.map { it.toUserDetails() } ?: emptyList()
+    ).map { it.toUserDetails() }
 
     fun changePassword(username: String, password: String) = try {
         val context = ldapTemplate.searchForContext(query().byUsername(username))

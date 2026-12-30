@@ -58,7 +58,7 @@ class RiskService(
             ?: if (allRiskToValuesNull) RiskOfSeriousHarmType.L else return
         val roshRegistrations = registrationRepository.findByPersonIdAndTypeFlagCode(person.id, OASYS_RISK_FLAG.value)
 
-        val (matchingRegistrations, registrationsToRemove) = roshRegistrations.partition { it.type.code == roshType.code }
+        val [matchingRegistrations, registrationsToRemove] = roshRegistrations.partition { it.type.code == roshType.code }
 
         // Remove any existing RoSH registrations of a different type
         registrationsToRemove.forEach {
@@ -81,7 +81,7 @@ class RiskService(
         val roshType = summary.riskLevel.riskScoreLevel ?: RiskOfSeriousHarmTypeName.L
         val roshRegistrations = registrationRepository.findByPersonIdAndTypeFlagCode(person.id, OASYS_RISK_FLAG.value)
 
-        val (matchingRegistrations, registrationsToRemove) = roshRegistrations.partition { it.type.code == roshType.code }
+        val [matchingRegistrations, registrationsToRemove] = roshRegistrations.partition { it.type.code == roshType.code }
 
         // Remove any existing RoSH registrations of a different type
         registrationsToRemove.forEach {
@@ -115,7 +115,7 @@ class RiskService(
             // Add/update registration
             val type = registerTypeRepository.getByCode(riskType.code)
             val level = referenceDataRepository.registerLevel(riskLevel.code)
-            val (assessmentNote, riskNotes) = summary.riskNotes(registration, type, level)
+            val [assessmentNote, riskNotes] = summary.riskNotes(registration, type, level)
             if (registration == null) {
                 person.addRegistration(type, level, riskNotes, assessmentNote, addToTelemetry)
             } else {

@@ -1,6 +1,5 @@
 package uk.gov.justice.digital.hmpps.service
 
-import tools.jackson.databind.ObjectMapper
 import org.hamcrest.MatcherAssert.assertThat
 import org.hamcrest.Matchers.equalTo
 import org.junit.jupiter.api.Test
@@ -14,6 +13,7 @@ import org.mockito.Mockito.verifyNoMoreInteractions
 import org.mockito.junit.jupiter.MockitoExtension
 import org.mockito.kotlin.verifyNoInteractions
 import org.mockito.kotlin.whenever
+import tools.jackson.databind.ObjectMapper
 import uk.gov.justice.digital.hmpps.api.model.appointment.CreateAppointment
 import uk.gov.justice.digital.hmpps.api.model.appointment.User
 import uk.gov.justice.digital.hmpps.audit.service.AuditedInteractionService
@@ -397,22 +397,6 @@ class SentenceAppointmentServiceTest {
             exception.message,
             equalTo("Event id required when licence id or requirement id provided")
         )
-    }
-
-    data class UserTeamInfo(
-        val _userId: Long,
-        val _staffId: Long,
-        val _teamId: Long,
-        val _providerId: Long
-    ) : UserTeam {
-        override val userId: Long
-            get() = _userId
-        override val staffId: Long
-            get() = _staffId
-        override val teamId: Long
-            get() = _teamId
-        override val providerId: Long
-            get() = _providerId
     }
 
     companion object {

@@ -17,7 +17,7 @@ import uk.gov.justice.digital.hmpps.telemetry.TelemetryService
 
 @SpringBootTest
 internal class IntegrationTest @Autowired constructor(
-    @Value("\${messaging.consumer.queue}") private val queueName: String,
+    @Value($$"${messaging.consumer.queue}") private val queueName: String,
     private val channelManager: HmppsChannelManager,
     private val offenceRepository: OffenceRepository
 ) {

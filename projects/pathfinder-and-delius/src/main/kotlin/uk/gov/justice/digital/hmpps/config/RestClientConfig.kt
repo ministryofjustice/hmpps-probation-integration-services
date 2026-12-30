@@ -11,6 +11,6 @@ import uk.gov.justice.digital.hmpps.integration.probationsearch.ProbationSearchC
 class RestClientConfig(private val oauth2Client: RestClient) {
 
     @Bean
-    fun probationSearchClient(@Value("\${integrations.probation-search.url}") apiBaseUrl: String): ProbationSearchClient =
+    fun probationSearchClient(@Value($$"${integrations.probation-search.url}") apiBaseUrl: String): ProbationSearchClient =
         createClient(oauth2Client.mutate().baseUrl(apiBaseUrl).build())
 }

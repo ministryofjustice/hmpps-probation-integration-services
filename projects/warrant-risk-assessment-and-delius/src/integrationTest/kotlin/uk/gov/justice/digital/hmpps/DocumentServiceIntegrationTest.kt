@@ -119,7 +119,7 @@ internal class DocumentServiceIntegrationTest @Autowired constructor(
             "UPW_APPOINTMENT" to "UPWAPPOINTMENT",
         )
 
-        tableMappings.forEach { (tableName, entityType) ->
+        tableMappings.forEach { [tableName, entityType] ->
             wireMockServer.resetRequests()
             val wraId = UUID.randomUUID()
             val document = documentRepository.saveAndFlush(

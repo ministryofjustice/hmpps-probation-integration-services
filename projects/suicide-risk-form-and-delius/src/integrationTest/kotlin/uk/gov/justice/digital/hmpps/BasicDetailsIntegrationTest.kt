@@ -28,7 +28,7 @@ internal class BasicDetailsIntegrationTest @Autowired constructor(
 
     @Test
     fun `can retrieve all basic details`() {
-        val person = PersonGenerator.DEFAULT_PERSON
+        val person = DEFAULT_PERSON
 
         val response = mockMvc.get("/basic-details/${person.crn}") { withToken() }
             .andExpect { status { is2xxSuccessful() } }

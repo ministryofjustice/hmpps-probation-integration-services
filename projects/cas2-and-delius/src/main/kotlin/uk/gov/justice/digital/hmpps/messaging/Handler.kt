@@ -18,7 +18,7 @@ import uk.gov.justice.digital.hmpps.telemetry.TelemetryService
 @Component
 @Channel("cas2-and-delius-queue")
 class Handler(
-    @Value("\${event.exception.throw-not-found:true}") private val throwNotFound: Boolean,
+    @Value($$"${event.exception.throw-not-found:true}") private val throwNotFound: Boolean,
     override val converter: NotificationConverter<HmppsDomainEvent>,
     private val telemetryService: TelemetryService,
     private val cas2Service: Cas2Service,

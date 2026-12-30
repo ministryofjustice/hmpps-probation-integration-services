@@ -38,8 +38,8 @@ class GetAccreditedProgrammesMembers(
     }
 
     fun List<AccreditedProgrammesTeamMember>.toResponse() =
-        AccreditedProgrammesMembersResponse(teams = groupBy { it.teamCode to it.teamDescription }.map { (team, members) ->
-            val (teamCode, teamDescription) = team
+        AccreditedProgrammesMembersResponse(teams = groupBy { it.teamCode to it.teamDescription }.map { [team, members] ->
+            val [teamCode, teamDescription] = team
             Team(
                 code = teamCode, description = teamDescription, members = members.map {
                     Member(

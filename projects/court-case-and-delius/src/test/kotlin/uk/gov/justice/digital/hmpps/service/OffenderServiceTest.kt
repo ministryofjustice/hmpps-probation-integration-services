@@ -109,7 +109,6 @@ class OffenderServiceTest {
 
     @Test
     fun `person has no aliases `() {
-        val doc = DocumentEntityGenerator.generateDocument(1L, 1L, "DOC", "DOC")
         whenever(personMock.offenderAliases).thenReturn(emptyList())
         assertEquals(null, personMock.toAliases())
     }

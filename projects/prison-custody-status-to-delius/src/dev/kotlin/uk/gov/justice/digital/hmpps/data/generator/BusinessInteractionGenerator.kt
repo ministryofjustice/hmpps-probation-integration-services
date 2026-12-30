@@ -5,7 +5,7 @@ import uk.gov.justice.digital.hmpps.integrations.delius.audit.BusinessInteractio
 import java.time.ZonedDateTime
 
 object BusinessInteractionGenerator {
-    val ALL = BusinessInteractionCode.values().associate {
+    val ALL = BusinessInteractionCode.entries.associate {
         it.code to BusinessInteraction(IdGenerator.getAndIncrement(), it.code, ZonedDateTime.now().minusMonths(6))
     }
 }

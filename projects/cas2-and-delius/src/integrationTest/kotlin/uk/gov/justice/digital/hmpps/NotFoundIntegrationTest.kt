@@ -22,7 +22,7 @@ import uk.gov.justice.digital.hmpps.telemetry.TelemetryService
 @ExtendWith(OutputCaptureExtension::class)
 internal class NotFoundIntegrationTest {
 
-    @Value("\${messaging.consumer.queue}")
+    @Value($$"${messaging.consumer.queue}")
     lateinit var queueName: String
 
     @Autowired

@@ -3,6 +3,8 @@ package uk.gov.justice.digital.hmpps.appointments
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.within
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.CsvSource
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
@@ -13,8 +15,10 @@ import org.springframework.transaction.annotation.Transactional
 import uk.gov.justice.digital.hmpps.advice.ErrorResponse
 import uk.gov.justice.digital.hmpps.data.entity.ContactAlertRepository
 import uk.gov.justice.digital.hmpps.data.entity.EnforcementRepository
+import uk.gov.justice.digital.hmpps.data.generator.ReferenceDataGenerator
 import uk.gov.justice.digital.hmpps.data.generator.TeamGenerator
 import uk.gov.justice.digital.hmpps.data.generator.UPWGenerator
+import uk.gov.justice.digital.hmpps.data.generator.UPWGenerator.UPW_PROJECT_1
 import uk.gov.justice.digital.hmpps.data.generator.UPWGenerator.UPW_PROJECT_2
 import uk.gov.justice.digital.hmpps.entity.ReferenceDataRepository
 import uk.gov.justice.digital.hmpps.entity.contact.ContactRepository
@@ -24,8 +28,10 @@ import uk.gov.justice.digital.hmpps.entity.sentence.EventRepository
 import uk.gov.justice.digital.hmpps.entity.unpaidwork.UnpaidWorkAppointmentRepository
 import uk.gov.justice.digital.hmpps.entity.unpaidwork.UpwDetailsRepository
 import uk.gov.justice.digital.hmpps.entity.unpaidwork.getAppointment
-import uk.gov.justice.digital.hmpps.model.CreateAppointmentPickUpData
 import uk.gov.justice.digital.hmpps.model.Code
+import uk.gov.justice.digital.hmpps.model.CreateAppointmentPickUpData
+import uk.gov.justice.digital.hmpps.model.UpdateAppointmentItem
+import uk.gov.justice.digital.hmpps.model.UpdateAppointmentsRequest
 import uk.gov.justice.digital.hmpps.test.MockMvcExtensions.contentAsJson
 import uk.gov.justice.digital.hmpps.test.MockMvcExtensions.json
 import uk.gov.justice.digital.hmpps.test.MockMvcExtensions.withToken
@@ -34,13 +40,6 @@ import java.time.DayOfWeek
 import java.time.LocalTime
 import java.time.temporal.ChronoUnit.SECONDS
 import java.util.*
-import org.junit.jupiter.params.ParameterizedTest
-import org.junit.jupiter.params.provider.CsvSource
-import uk.gov.justice.digital.hmpps.data.generator.ReferenceDataGenerator
-import uk.gov.justice.digital.hmpps.data.generator.UPWGenerator.UPW_PROJECT_1
-import uk.gov.justice.digital.hmpps.model.UpdateAppointmentItem
-import uk.gov.justice.digital.hmpps.model.UpdateAppointmentsRequest
-import java.time.temporal.TemporalAdjusters
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -274,7 +273,7 @@ class UpdateAppointmentIntegrationTest @Autowired constructor(
             json = TestData.updateAppointment(original.id).copy(
                 version = UUID(original.rowVersion, original.contact.rowVersion),
                 date = invalidDate,
-                project = Code(UPWGenerator.UPW_PROJECT_2.code)
+                project = Code(UPW_PROJECT_2.code)
             )
         }.andExpect { status { isBadRequest() } }
             .andReturn().response.contentAsJson<ErrorResponse>().also {
@@ -441,7 +440,7 @@ class UpdateAppointmentIntegrationTest @Autowired constructor(
     @Test
     fun `updating appointment with a different project sets the project`() {
         val original = unpaidWorkAppointmentRepository.getAppointment(UPWGenerator.UPW_APPOINTMENT_TO_UPDATE[8].id)
-        val newProject = UPWGenerator.UPW_PROJECT_1
+        val newProject = UPW_PROJECT_1
 
         mockMvc.put("/projects/$PROJECT/appointments/${original.id}") {
             withToken()

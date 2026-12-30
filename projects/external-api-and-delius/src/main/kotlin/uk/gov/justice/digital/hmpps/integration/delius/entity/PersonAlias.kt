@@ -46,8 +46,8 @@ class PersonAlias(
     val id: Long,
 ) {
     companion object {
-        val FORENAME = PersonAlias::firstName.name
-        val SURNAME = PersonAlias::surname.name
-        val DOB = PersonAlias::dateOfBirth.name
+        const val FORENAME = PersonAlias::firstName.name
+        const val SURNAME = PersonAlias::surname.name
+        const val DOB = PersonAlias::dateOfBirth.name
     }
 }

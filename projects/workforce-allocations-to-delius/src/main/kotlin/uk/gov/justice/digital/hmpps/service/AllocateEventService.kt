@@ -75,7 +75,7 @@ class AllocateEventService(
                 populate(allocationDetail.createdDate, ts, activeOrderManager)
             }
 
-            val (activeOM, newOM) = updateDateTimes(activeOrderManager, newOrderManager)
+            val [activeOM, newOM] = updateDateTimes(activeOrderManager, newOrderManager)
 
             contactRepository.save(
                 createTransferContact(

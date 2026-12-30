@@ -73,7 +73,7 @@ class Contact(
 ) {
     fun appendNotes(vararg extraNotes: String) = apply {
         val lineBreak = System.lineSeparator() + System.lineSeparator()
-        val appendable = extraNotes.filter { !it.isBlank() }
+        val appendable = extraNotes.filter { it.isNotBlank() }
         if (appendable.isNotEmpty()) {
             val prefix = notes?.let { notes + lineBreak } ?: ""
             notes = appendable.joinToString(separator = lineBreak, prefix = prefix)

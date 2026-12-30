@@ -41,7 +41,7 @@ class OffenceDetailsIntegrationTest @Autowired constructor(
                 }
               ],
               "sentencingCourt": "Warwick Magistrates Court",
-              "sentenceDate": "${sentenceDate}",
+              "sentenceDate": "$sentenceDate",
               "sentenceImposed": {
                 "code": "PR",
                 "description": "Probation"
@@ -53,7 +53,7 @@ class OffenceDetailsIntegrationTest @Autowired constructor(
               "requirementsImposed": [
                 {
                   "id": ${DEFAULT_REQUIREMENT.id},
-                  "startDate": "${requirementStartDate}",
+                  "startDate": "$requirementStartDate",
                   "mainCategory": "Probation",
                   "length": 2,
                   "lengthUnit": "Months",
@@ -63,11 +63,11 @@ class OffenceDetailsIntegrationTest @Autowired constructor(
                 },
                 {
                   "id": ${REQUIREMENT_MINIMAL_FIELDS.id},
-                  "startDate": "${requirementStartDate}"
+                  "startDate": "$requirementStartDate"
                 },
                 {
                   "id": ${INACTIVE_REQUIREMENT.id},
-                  "startDate": "${requirementStartDate}",
+                  "startDate": "$requirementStartDate",
                   "mainCategory": "Inactive",
                   "length": 2,
                   "lengthUnit": "Months",
@@ -114,7 +114,7 @@ class OffenceDetailsIntegrationTest @Autowired constructor(
         val uuid = UUID.randomUUID()
         mockMvc.get("/offence-details/${uuid}") { withToken() }
             .andExpect { status { isNotFound() } }
-            .andExpect { jsonPath("$.message", equalTo("DocumentEntity with UUID of ${uuid} not found")) }
+            .andExpect { jsonPath("$.message", equalTo("DocumentEntity with UUID of $uuid not found")) }
     }
 
     @Test
@@ -126,7 +126,7 @@ class OffenceDetailsIntegrationTest @Autowired constructor(
             .andExpect {
                 jsonPath(
                     "$.message",
-                    equalTo("Offence with eventId of ${eventId} not found")
+                    equalTo("Offence with eventId of $eventId not found")
                 )
             }
     }
@@ -140,7 +140,7 @@ class OffenceDetailsIntegrationTest @Autowired constructor(
             .andExpect {
                 jsonPath(
                     "$.message",
-                    equalTo("CourtAppearance with eventId of ${eventId} not found")
+                    equalTo("CourtAppearance with eventId of $eventId not found")
                 )
             }
     }
@@ -154,7 +154,7 @@ class OffenceDetailsIntegrationTest @Autowired constructor(
             .andExpect {
                 jsonPath(
                     "$.message",
-                    equalTo("Disposal with eventId of ${eventId} not found")
+                    equalTo("Disposal with eventId of $eventId not found")
                 )
             }
     }

@@ -22,7 +22,7 @@ class Handler(
     private val telemetryService: TelemetryService,
     private val cas3Service: Cas3Service,
     private val notifier: Notifier,
-    @Value("\${event.exception.throw-not-found:true}") private val throwNotFound: Boolean,
+    @Value($$"${event.exception.throw-not-found:true}") private val throwNotFound: Boolean,
 ) : NotificationHandler<HmppsDomainEvent> {
     @Publish(
         messages = [
@@ -90,7 +90,7 @@ class Handler(
                 }
 
                 "accommodation.cas3.person.arrived" -> {
-                    val (previousAddress, newAddress) = cas3Service.personArrived(event)
+                    val [previousAddress, newAddress] = cas3Service.personArrived(event)
                     notifier.addressCreated(event.crn(), newAddress.id, newAddress.status.description)
                     previousAddress?.let { notifier.addressUpdated(event.crn(), it.id, it.status.description) }
                     telemetryService.trackEvent("PersonArrived", event.telemetryProperties())

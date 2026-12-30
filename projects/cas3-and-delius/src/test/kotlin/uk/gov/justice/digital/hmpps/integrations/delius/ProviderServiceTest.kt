@@ -9,9 +9,9 @@ import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 import uk.gov.justice.digital.hmpps.data.generator.ProviderGenerator
 import uk.gov.justice.digital.hmpps.integrations.approvedpremises.By
-import uk.gov.justice.digital.hmpps.integrations.delius.entity.ProviderRepository
-import uk.gov.justice.digital.hmpps.integrations.delius.entity.StaffRepository
-import uk.gov.justice.digital.hmpps.integrations.delius.entity.TeamRepository
+import uk.gov.justice.digital.hmpps.integrations.delius.entity.entity.ProviderRepository
+import uk.gov.justice.digital.hmpps.integrations.delius.entity.entity.StaffRepository
+import uk.gov.justice.digital.hmpps.integrations.delius.entity.entity.TeamRepository
 import uk.gov.justice.digital.hmpps.service.ProviderService
 import uk.gov.justice.digital.hmpps.telemetry.TelemetryService
 

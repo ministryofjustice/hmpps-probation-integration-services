@@ -2,7 +2,11 @@ package uk.gov.justice.digital.hmpps.service
 
 import org.springframework.stereotype.Service
 import uk.gov.justice.digital.hmpps.integrations.approvedpremises.By
-import uk.gov.justice.digital.hmpps.integrations.delius.entity.*
+import uk.gov.justice.digital.hmpps.integrations.delius.entity.ManagerIds
+import uk.gov.justice.digital.hmpps.integrations.delius.entity.entity.ProviderRepository
+import uk.gov.justice.digital.hmpps.integrations.delius.entity.entity.StaffRepository
+import uk.gov.justice.digital.hmpps.integrations.delius.entity.entity.TeamRepository
+import uk.gov.justice.digital.hmpps.integrations.delius.entity.entity.getByCode
 import uk.gov.justice.digital.hmpps.telemetry.TelemetryService
 
 @Service

@@ -40,7 +40,7 @@ class Handler(
             telemetryService.trackEvent("NoActiveEvents", notification.telemetry)
             return
         }
-        val (tier2, tier3) = try {
+        val [tier2, tier3] = try {
             Pair(
                 tierClient.tierV2(notification.crn, notification.calculationId),
                 tierClient.tierV3(notification.crn, notification.calculationId)

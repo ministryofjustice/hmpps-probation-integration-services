@@ -1,6 +1,5 @@
 package uk.gov.justice.digital.hmpps.publisher
 
-import tools.jackson.databind.ObjectMapper
 import io.awspring.cloud.sqs.operations.SqsTemplate
 import io.opentelemetry.api.trace.Span
 import io.opentelemetry.api.trace.SpanKind
@@ -11,6 +10,7 @@ import org.springframework.context.annotation.Conditional
 import org.springframework.messaging.MessageHeaders
 import org.springframework.messaging.support.MessageBuilder
 import org.springframework.stereotype.Component
+import tools.jackson.databind.ObjectMapper
 import uk.gov.justice.digital.hmpps.config.AwsCondition
 import uk.gov.justice.digital.hmpps.message.Notification
 import uk.gov.justice.digital.hmpps.telemetry.TelemetryMessagingExtensions.withTelemetryContext
@@ -22,8 +22,8 @@ import java.util.concurrent.Semaphore
 class QueuePublisher(
     private val sqsTemplate: SqsTemplate,
     private val objectMapper: ObjectMapper,
-    @Value("\${messaging.producer.queue}") private val queue: String,
-    @Value("\${messaging.producer.concurrency:1000}") private val limit: Int
+    @Value($$"${messaging.producer.queue}") private val queue: String,
+    @Value($$"${messaging.producer.concurrency:1000}") limit: Int
 ) : NotificationPublisher {
 
     private val permit = Semaphore(limit, true)

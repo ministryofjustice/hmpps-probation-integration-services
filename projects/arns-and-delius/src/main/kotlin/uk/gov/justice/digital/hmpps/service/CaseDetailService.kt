@@ -11,7 +11,6 @@ import uk.gov.justice.digital.hmpps.repository.AdditionalSentenceRepository
 import uk.gov.justice.digital.hmpps.repository.EventRepository
 import uk.gov.justice.digital.hmpps.repository.PersonRepository
 import uk.gov.justice.digital.hmpps.repository.getByCrn
-import java.time.ZonedDateTime
 
 @Service
 class CaseDetailService(
@@ -22,9 +21,9 @@ class CaseDetailService(
     fun getCaseDetail(crn: String): ArnsResponse = personRepository.getByCrn(crn).toModel()
 
     fun getAdditionalSentences(crn: String): AdditionalSentences {
-        val events = eventRepository.findAllByPerson_CrnAndActiveFlagTrue(crn)
+        val events = eventRepository.findAllByPersonCrnAndActiveFlagTrue(crn)
             .map { it.id }
-        val additionalSentences = additionalSentenceRepository.findAllByEvent_IdIn(events)
+        val additionalSentences = additionalSentenceRepository.findAllByEventIdIn(events)
         return AdditionalSentences(
             additionalSentences = additionalSentences.map { it.toResponse() }
         )

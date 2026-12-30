@@ -97,7 +97,7 @@ class AllocateLicenceConditionService(
                 populate(allocationDetail.createdDate, ts, activeLicenceConditionManager)
             }
 
-            val (activeOM, newOM) = updateDateTimes(activeLicenceConditionManager, newLicenceConditionManager)
+            val [activeOM, newOM] = updateDateTimes(activeLicenceConditionManager, newLicenceConditionManager)
 
             contactRepository.save(
                 createTransferContact(

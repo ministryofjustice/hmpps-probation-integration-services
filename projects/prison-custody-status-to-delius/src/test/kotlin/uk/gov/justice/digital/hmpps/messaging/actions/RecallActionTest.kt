@@ -116,7 +116,7 @@ internal class RecallActionTest {
 
     companion object {
 
-        private val nomsId = "R1234AC"
+        private const val nomsId = "R1234AC"
 
         @JvmStatic
         fun nonRecallableCustodies() = listOf(

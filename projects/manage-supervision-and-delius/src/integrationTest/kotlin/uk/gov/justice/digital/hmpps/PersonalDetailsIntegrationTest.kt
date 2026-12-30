@@ -83,7 +83,7 @@ class PersonalDetailsIntegrationTest : IntegrationTestBase() {
 
         deliusUserAspect.set("jdbcTemplate", jdbcTemplate)
         deliusUserAspect.set("namedParameterJdbcTemplate", namedParameterJdbcTemplate)
-        Mockito.reset(jdbcTemplate);
+        Mockito.reset(jdbcTemplate)
         Mockito.reset(namedParameterJdbcTemplate)
     }
 

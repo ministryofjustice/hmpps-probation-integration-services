@@ -3,9 +3,9 @@ package uk.gov.justice.digital.hmpps.documentation
 import com.asyncapi.kotlinasyncapi.context.service.AsyncApiSerializer
 import com.asyncapi.kotlinasyncapi.model.AsyncApi
 import com.asyncapi.kotlinasyncapi.model.channel.*
-import tools.jackson.databind.ObjectMapper
 import org.springframework.context.annotation.Primary
 import org.springframework.stereotype.Component
+import tools.jackson.databind.ObjectMapper
 
 @Primary
 @Component
@@ -23,7 +23,7 @@ class AsyncApiReferencingSerializer(val objectMapper: ObjectMapper) : AsyncApiSe
     }
 
     private fun ReferencableMessagesList.replaceWithReference(message: Message) {
-        val (name, title) = Pair(message.name, message.title)
+        val [name, title] = Pair(message.name, message.title)
         if (name != null && title == null) {
             // If the name is populated, replace it with a remote schema reference
             reference { ref("https://raw.githubusercontent.com/ministryofjustice/hmpps-domain-events/main/spec/schemas/$name.yml") }

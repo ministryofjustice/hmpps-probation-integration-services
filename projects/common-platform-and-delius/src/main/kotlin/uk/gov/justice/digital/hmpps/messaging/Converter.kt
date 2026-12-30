@@ -18,7 +18,7 @@ import uk.gov.justice.digital.hmpps.message.Notification
 class Converter(
     objectMapper: ObjectMapper,
     s3AsyncClient: S3AsyncClient,
-    @Value("\${spring.cloud.aws.sqs.extended.bucket}") private val bucketName: String
+    @Value($$"${spring.cloud.aws.sqs.extended.bucket}") bucketName: String
 ) : NotificationConverter<CommonPlatformHearing>(objectMapper) {
     private val payloadStore = S3BackedPayloadStoreAsync(S3AsyncDao(s3AsyncClient), bucketName)
 

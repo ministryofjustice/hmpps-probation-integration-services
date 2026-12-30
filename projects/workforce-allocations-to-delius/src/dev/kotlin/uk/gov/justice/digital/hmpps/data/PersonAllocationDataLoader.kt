@@ -19,15 +19,15 @@ class PersonAllocationDataLoader(private val dataManager: DataManager) {
     fun loadData() {
         dataManager.saveAll(listOf(TransferReasonGenerator.CASE_ORDER, TransferReasonGenerator.COMPONENT))
 
-        val (dpm, dro) = createPersonWithManagers(PersonGenerator.DEFAULT)
+        val [dpm, dro] = createPersonWithManagers(PersonGenerator.DEFAULT)
         PersonManagerGenerator.DEFAULT = dpm
         ResponsibleOfficerGenerator.DEFAULT = dro
 
-        val (npm, nro) = createPersonWithManagers(PersonGenerator.NEW_PM)
+        val [npm, nro] = createPersonWithManagers(PersonGenerator.NEW_PM)
         PersonManagerGenerator.NEW = npm
         ResponsibleOfficerGenerator.NEW = nro
 
-        val (hpm, hro) = createPersonWithManagers(PersonGenerator.HISTORIC_PM)
+        val [hpm, hro] = createPersonWithManagers(PersonGenerator.HISTORIC_PM)
         PersonManagerGenerator.HISTORIC = hpm
         ResponsibleOfficerGenerator.HISTORIC = hro
 

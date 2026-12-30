@@ -25,7 +25,7 @@ import java.time.ZonedDateTime
 
 @SpringBootTest
 class AllocatePersonIntegrationTest @Autowired constructor(
-    @Value("\${messaging.consumer.queue}") private val queueName: String,
+    @Value($$"${messaging.consumer.queue}") private val queueName: String,
     private val channelManager: HmppsChannelManager,
     private val wireMockServer: WireMockServer,
     private val personManagerRepository: PersonManagerRepository,

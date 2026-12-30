@@ -19,7 +19,6 @@ import uk.gov.justice.digital.hmpps.repository.AlertRepository
 import uk.gov.justice.digital.hmpps.repository.ContactRepository
 import uk.gov.justice.digital.hmpps.repository.PersonRepository
 import uk.gov.justice.digital.hmpps.telemetry.TelemetryService
-import java.util.UUID
 
 @Service
 class DocumentService(

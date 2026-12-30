@@ -13,14 +13,14 @@ import uk.gov.justice.digital.hmpps.client.RestClientUtils.createClient
 class RestClientConfig(private val oauth2Client: RestClient) {
 
     @Bean
-    fun prisonerSearchClient(@Value("\${integrations.prisoner-search.url}") apiBaseUrl: String): PrisonerSearchClient =
+    fun prisonerSearchClient(@Value($$"${integrations.prisoner-search.url}") apiBaseUrl: String): PrisonerSearchClient =
         createClient(oauth2Client.mutate().baseUrl(apiBaseUrl).build())
 
     @Bean
-    fun prisonApiClient(@Value("\${integrations.prison-api.url}") apiBaseUrl: String): PrisonApiClient =
+    fun prisonApiClient(@Value($$"${integrations.prison-api.url}") apiBaseUrl: String): PrisonApiClient =
         createClient(oauth2Client.mutate().baseUrl(apiBaseUrl).build())
 
     @Bean
-    fun probationSearchClient(@Value("\${integrations.probation-search.url}") apiBaseUrl: String): ProbationSearchClient =
+    fun probationSearchClient(@Value($$"${integrations.probation-search.url}") apiBaseUrl: String): ProbationSearchClient =
         createClient(oauth2Client.mutate().baseUrl(apiBaseUrl).build())
 }

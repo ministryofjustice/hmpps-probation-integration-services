@@ -1,8 +1,8 @@
 package uk.gov.justice.digital.hmpps.data.generator
 
-import uk.gov.justice.digital.hmpps.integrations.delius.entity.Provider
-import uk.gov.justice.digital.hmpps.integrations.delius.entity.Staff
-import uk.gov.justice.digital.hmpps.integrations.delius.entity.Team
+import uk.gov.justice.digital.hmpps.integrations.delius.entity.entity.Provider
+import uk.gov.justice.digital.hmpps.integrations.delius.entity.entity.Staff
+import uk.gov.justice.digital.hmpps.integrations.delius.entity.entity.Team
 
 object ProviderGenerator {
     val DEFAULT_PROVIDER = generateProvider("N03")

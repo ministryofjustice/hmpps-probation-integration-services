@@ -62,7 +62,7 @@ class DeliusUserAspect(
     }
 
     companion object {
-        internal val userContext: ThreadLocal<UserContext?> = ThreadLocal<UserContext?>()
+        internal val userContext: ThreadLocal<UserContext?> = ThreadLocal()
     }
 }
 

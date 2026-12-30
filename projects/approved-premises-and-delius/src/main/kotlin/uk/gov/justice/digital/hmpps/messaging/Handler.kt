@@ -22,7 +22,7 @@ class Handler(
     private val telemetryService: TelemetryService,
     private val approvedPremisesService: ApprovedPremisesService,
     override val converter: NotificationConverter<HmppsDomainEvent>,
-    @Value("\${event.exception.throw-not-found:true}") private val throwNotFound: Boolean,
+    @Value($$"${event.exception.throw-not-found:true}") private val throwNotFound: Boolean,
 ) : NotificationHandler<HmppsDomainEvent> {
 
     @Publish(

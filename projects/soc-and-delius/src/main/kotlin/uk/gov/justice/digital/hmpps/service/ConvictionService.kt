@@ -32,7 +32,7 @@ class ConvictionService(
             }
         }
         val convictionModels = mutableListOf<Conviction>()
-        convictions.map { convictionEventEntity ->
+        convictions.forEach { convictionEventEntity ->
             val custody = convictionEventEntity.disposal?.let { custodyRepository.getCustodyByDisposalId(it.id) }
             val offences = mutableListOf<Offence>()
             convictionEventEntity.mainOffence?.let {

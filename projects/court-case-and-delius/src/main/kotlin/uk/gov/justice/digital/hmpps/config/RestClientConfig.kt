@@ -18,6 +18,6 @@ class RestClientConfig(private val oauth2Client: RestClient, private val restCli
     fun proxyClient() = restClientBuilder.build()
 
     @Bean
-    fun probationSearchClient(@Value("\${integrations.probation-search.url}") apiBaseUrl: String): ProbationSearchClient =
+    fun probationSearchClient(@Value($$"${integrations.probation-search.url}") apiBaseUrl: String): ProbationSearchClient =
         createClient(oauth2Client.mutate().baseUrl(apiBaseUrl).build())
 }

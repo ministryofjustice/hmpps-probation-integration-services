@@ -87,7 +87,7 @@ interface RiskFlagRepository : JpaRepository<RiskFlag, Long> {
     fun findByPersonIdAndTypeCodeIn(
         personId: Long,
         typeCodes: List<String>
-    ): List<uk.gov.justice.digital.hmpps.integrations.delius.risk.RiskFlag>
+    ): List<RiskFlag>
 
     @Query(
         """

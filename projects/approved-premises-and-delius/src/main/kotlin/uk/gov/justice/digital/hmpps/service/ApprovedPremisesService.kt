@@ -125,7 +125,7 @@ class ApprovedPremisesService(
         val details = detailService.getDetail<EventDetails<PersonArrived>>(event).eventDetails
         val person = personRepository.getByCrn(event.crn())
         val ap = approvedPremisesRepository.getApprovedPremises(details.premises.legacyApCode)
-        nsiService.personArrived(person, details, ap)?.let { (previousAddress, newAddress) ->
+        nsiService.personArrived(person, details, ap)?.let { [previousAddress, newAddress] ->
             notifier.addressCreated(person.crn, newAddress.id!!, newAddress.status.description)
             previousAddress?.let { notifier.addressUpdated(person.crn, it.id!!, it.status.description) }
         }

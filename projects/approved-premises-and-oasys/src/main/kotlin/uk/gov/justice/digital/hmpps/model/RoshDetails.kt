@@ -66,7 +66,7 @@ enum class RiskLevel(val value: String) {
 
     companion object {
         fun fromString(enumValue: String?): RiskLevel? {
-            return values().firstOrNull { it.value == enumValue }
+            return entries.firstOrNull { it.value == enumValue }
         }
     }
 }

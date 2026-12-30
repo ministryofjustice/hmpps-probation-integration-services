@@ -15,12 +15,7 @@ import uk.gov.justice.digital.hmpps.entity.contact.ContactRepository
 import uk.gov.justice.digital.hmpps.entity.contact.ContactType
 import uk.gov.justice.digital.hmpps.entity.contact.toCodeDescription
 import uk.gov.justice.digital.hmpps.entity.sentence.EventRepository
-import uk.gov.justice.digital.hmpps.entity.staff.OfficeLocationRepository
-import uk.gov.justice.digital.hmpps.entity.staff.RequirementManagerRepository
-import uk.gov.justice.digital.hmpps.entity.staff.StaffRepository
-import uk.gov.justice.digital.hmpps.entity.staff.TeamRepository
-import uk.gov.justice.digital.hmpps.entity.staff.toModel
-import uk.gov.justice.digital.hmpps.entity.staff.toSupervisor
+import uk.gov.justice.digital.hmpps.entity.staff.*
 import uk.gov.justice.digital.hmpps.entity.unpaidwork.*
 import uk.gov.justice.digital.hmpps.entity.unpaidwork.UnpaidWorkDetails
 import uk.gov.justice.digital.hmpps.exception.ConflictException
@@ -126,7 +121,7 @@ class CommunityPaybackAppointmentsService(
         val upwDetailsIds = appointments.map { it.details.id }.distinct()
         val crns = appointments.map { it.person.crn }.distinct()
         val minutes = unpaidWorkAppointmentRepository.getUpwRequiredAndCompletedMinutes(upwDetailsIds)
-            .associateBy { it.id }.mapValues { (_, v) -> v.toModel() }
+            .associateBy { it.id }.mapValues { [_, v] -> v.toModel() }
         val limitedAccess = userAccessService.userAccessFor(username, crns).access.associateBy { it.crn }
         val requirementManagers = requirementManagersByDisposal(appointments.content)
         return PagedModel(appointments.map {
@@ -165,7 +160,7 @@ class CommunityPaybackAppointmentsService(
             unpaidWorkAppointmentRepository.findByDateAndProjectCodeAndDetailsSoftDeletedFalse(date, project.code)
         val upwDetailsIds = appointments.map { it.details.id }.distinct()
         val minutes = unpaidWorkAppointmentRepository.getUpwRequiredAndCompletedMinutes(upwDetailsIds)
-            .associateBy { it.id }.mapValues { (_, v) -> v.toModel() }
+            .associateBy { it.id }.mapValues { [_, v] -> v.toModel() }
         val requirementManagers = requirementManagersByDisposal(appointments)
 
         val appointmentSummaries = appointments.map {
@@ -225,7 +220,7 @@ class CommunityPaybackAppointmentsService(
                 )
             })
             .associateBy { appointment -> single { "$REFERENCE_PREFIX${it.reference}" == appointment.reference } }
-            .map { (request, appointment) ->
+            .map { [request, appointment] ->
                 val updatedProject =
                     request.project?.let { projects[it.code].orNotFoundBy("code", it.code) } ?: defaultProject
                 CreateUnpaidWorkAppointment(
@@ -260,7 +255,7 @@ class CommunityPaybackAppointmentsService(
                 ).requireDateAfterSentenceDate()
             }
             .also(createUnpaidWorkAppointmentRepository::saveAll)
-            .also { upwDetails.values.onEach { updateStatus(it, allowOverCompletion = true) } }
+            .also { upwDetails.values.forEach { updateStatus(it, allowOverCompletion = true) } }
             .map { CreatedAppointment(id = it.id!!, reference = it.reference!!) }
     }
 
@@ -372,7 +367,7 @@ class CommunityPaybackAppointmentsService(
             appendNotes = { it.appointment.notes }
         }.associateBy { it.id }
 
-        targets.forEach { (item, upw) ->
+        targets.forEach { [item, upw] ->
             val request = item.appointment
             val outcome = request.outcome?.let { outcomesByCode[it.code].orNotFoundBy("code", it.code) }
             val updatedProject = request.project?.let { projectsByCode[it.code].orNotFoundBy("code", it.code) }
@@ -400,7 +395,7 @@ class CommunityPaybackAppointmentsService(
             }.requireDateAfterSentenceDate()
         }
 
-        targets.map { (_, upw) -> upw.details }.distinct().forEach { updateStatus(it, allowOverCompletion = true) }
+        targets.map { [_, upw] -> upw.details }.distinct().forEach { updateStatus(it, allowOverCompletion = true) }
     }
 
     fun updateStatus(details: UnpaidWorkDetails, allowOverCompletion: Boolean = false) {

@@ -18,7 +18,7 @@ import kotlin.streams.asSequence
 @Service
 @Channel("hmpps-domain-events-topic")
 class Notifier(
-    @Value("\${mpc.handover.url}") private val mpcHandoverUrl: String,
+    @Value($$"${mpc.handover.url}") private val mpcHandoverUrl: String,
     private val personRepository: PersonRepository,
     @Qualifier("queuePublisher") private val queuePublisher: NotificationPublisher,
 ) {

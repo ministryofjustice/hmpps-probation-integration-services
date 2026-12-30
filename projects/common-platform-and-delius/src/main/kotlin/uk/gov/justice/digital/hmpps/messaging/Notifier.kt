@@ -8,7 +8,7 @@ import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Service
 import uk.gov.justice.digital.hmpps.integrations.delius.entity.Person
-import uk.gov.justice.digital.hmpps.integrations.delius.person.entity.PersonAddress
+import uk.gov.justice.digital.hmpps.integrations.delius.entity.PersonAddress
 import uk.gov.justice.digital.hmpps.message.*
 import uk.gov.justice.digital.hmpps.publisher.NotificationPublisher
 

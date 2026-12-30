@@ -82,7 +82,7 @@ class CaseListService(
                 listOf(
                     access?.crn ?: crn
                 )
-            ).access.single { it.crn == access?.crn ?: crn }
+            ).access.single { it.crn == (access?.crn ?: crn) }
                 .isLimitedAccess()
         return person.toCase(
             access,

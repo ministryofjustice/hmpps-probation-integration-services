@@ -5,10 +5,7 @@ import org.springframework.transaction.annotation.Transactional
 import uk.gov.justice.digital.hmpps.exception.IgnorableMessageException
 import uk.gov.justice.digital.hmpps.integrations.delius.event.entity.Event
 import uk.gov.justice.digital.hmpps.integrations.delius.event.entity.EventRepository
-import uk.gov.justice.digital.hmpps.integrations.delius.event.entity.OrderManager
-import uk.gov.justice.digital.hmpps.integrations.delius.person.entity.Person
 import uk.gov.justice.digital.hmpps.integrations.delius.person.entity.PersonRepository
-import uk.gov.justice.digital.hmpps.integrations.delius.release.entity.Release
 import java.time.ZonedDateTime
 
 @Service
@@ -22,11 +19,11 @@ class EventService(
         if (persons.isEmpty()) throw IgnorableMessageException("MissingNomsNumber")
         if (persons.size > 1) throw IgnorableMessageException("DuplicateNomsNumber")
 
-        val events = eventRepository.findActiveCustodialEvents(persons.single().id).map {
-            it.apply {
+        val events = eventRepository.findActiveCustodialEvents(persons.single().id).map { event ->
+            event.apply {
                 // pull within transaction for validation
-                disposal?.custody?.releases?.map(Release::id)
-                managers.map(OrderManager::id)
+                disposal?.custody?.releases?.forEach { it.id }
+                managers.forEach { it.id }
             }
         }
         if (events.isEmpty()) throw IgnorableMessageException("NoActiveCustodialEvent")

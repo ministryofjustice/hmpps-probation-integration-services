@@ -19,9 +19,9 @@ import java.net.URI
 class PrisonIdentifierAdded(
     private val caseNotesApi: PrisonCaseNotesClient,
     private val deliusService: DeliusService,
-    @Value("\${integrations.prison-case-notes.base_url}")
+    @Value($$"${integrations.prison-case-notes.base_url}")
     private val caseNotesBaseUrl: String,
-    @Value("\${integrations.prisoner-alerts.base_url}")
+    @Value($$"${integrations.prisoner-alerts.base_url}")
     private val alertsBaseUrl: String,
     private val alertsApi: PrisonerAlertClient,
     private val telemetryService: TelemetryService

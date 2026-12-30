@@ -41,7 +41,7 @@ class DeliusService(
 ) {
     @Transactional
     fun mergeCaseNote(@Valid caseNote: DeliusCaseNote): Success? {
-        val (existing, action) = when (caseNote.header.type) {
+        val [existing, action] = when (caseNote.header.type) {
             CaseNote -> caseNoteRepository.findByExternalReference(caseNote.urn)
                 ?: caseNote.header.legacyId?.let { caseNoteRepository.findByNomisId(it) }
 

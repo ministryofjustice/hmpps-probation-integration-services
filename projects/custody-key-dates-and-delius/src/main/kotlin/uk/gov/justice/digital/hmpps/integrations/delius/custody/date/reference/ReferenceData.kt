@@ -40,7 +40,7 @@ enum class DatasetCode(val value: String) {
     KEY_DATE_TYPE("THROUGHCARE DATE TYPE");
 
     companion object {
-        private val index = DatasetCode.values().associateBy { it.value }
+        private val index = entries.associateBy { it.value }
         fun fromString(value: String): DatasetCode =
             index[value] ?: throw IllegalArgumentException("Invalid DatasetCode")
     }

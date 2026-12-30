@@ -25,7 +25,7 @@ const val COURT_CASE_NOTE_MERGED = "CourtCaseNoteMerged"
 
 @SpringBootTest
 class CaseNotesIntegrationTest @Autowired constructor(
-    @Value("\${messaging.consumer.queue}") private val queueName: String,
+    @Value($$"${messaging.consumer.queue}") private val queueName: String,
     private val channelManager: HmppsChannelManager,
     private val caseNoteRepository: CaseNoteRepository,
     private val wireMockserver: WireMockServer

@@ -82,12 +82,12 @@ class DetailPerson(
     val softDeleted: Boolean = false
 ) {
     companion object {
-        val CRN = DetailPerson::crn.name
-        val FORENAME = DetailPerson::forename.name
-        val SURNAME = DetailPerson::surname.name
-        val DOB = DetailPerson::dateOfBirth.name
-        val NOMS = DetailPerson::nomsNumber.name
-        val PNC = DetailPerson::pncNumber.name
+        const val CRN = DetailPerson::crn.name
+        const val FORENAME = DetailPerson::forename.name
+        const val SURNAME = DetailPerson::surname.name
+        const val DOB = DetailPerson::dateOfBirth.name
+        const val NOMS = DetailPerson::nomsNumber.name
+        const val PNC = DetailPerson::pncNumber.name
     }
 }
 

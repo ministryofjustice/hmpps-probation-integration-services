@@ -31,7 +31,7 @@ import uk.gov.justice.digital.hmpps.telemetry.TelemetryService
 @TestMethodOrder(OrderAnnotation::class)
 @SpringBootTest(webEnvironment = RANDOM_PORT)
 internal class DatabaseProbationMatchingIntegrationTest @Autowired constructor(
-    @Value("\${messaging.consumer.queue}") private val queueName: String,
+    @Value($$"${messaging.consumer.queue}") private val queueName: String,
     private val channelManager: HmppsChannelManager,
     private val wireMockServer: WireMockServer
 ) {

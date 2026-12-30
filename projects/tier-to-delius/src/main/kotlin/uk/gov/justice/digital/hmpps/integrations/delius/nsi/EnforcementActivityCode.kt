@@ -18,6 +18,6 @@ enum class EnforcementActivityCode(val value: String) {
     ;
 
     companion object {
-        val stringValues = values().map { it.value }
+        val stringValues = entries.map { it.value }
     }
 }

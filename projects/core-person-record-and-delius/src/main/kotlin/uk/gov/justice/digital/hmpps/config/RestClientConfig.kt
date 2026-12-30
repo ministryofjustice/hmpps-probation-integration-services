@@ -10,6 +10,6 @@ import uk.gov.justice.digital.hmpps.client.RestClientUtils.createClient
 @Configuration
 class RestClientConfig(private val oauth2Client: RestClient) {
     @Bean
-    fun personClient(@Value("\${integrations.core-person-record.url}") baseUrl: String) =
+    fun personClient(@Value($$"${integrations.core-person-record.url}") baseUrl: String) =
         createClient<PersonClient>(oauth2Client.mutate().baseUrl(baseUrl).build())
 }

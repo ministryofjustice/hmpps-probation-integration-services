@@ -11,6 +11,6 @@ import uk.gov.justice.digital.hmpps.integrations.oasys.OrdsClient
 class RestClientConfig(private val oauth2Client: RestClient) {
 
     @Bean
-    fun ordsClient(@Value("\${integrations.ords.url}") apiBaseUrl: String): OrdsClient =
+    fun ordsClient(@Value($$"${integrations.ords.url}") apiBaseUrl: String): OrdsClient =
         createClient(oauth2Client.mutate().baseUrl(apiBaseUrl).build())
 }

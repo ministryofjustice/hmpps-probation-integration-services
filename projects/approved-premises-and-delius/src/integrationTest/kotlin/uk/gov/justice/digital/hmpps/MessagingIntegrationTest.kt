@@ -48,8 +48,8 @@ import java.time.LocalDate
 @SpringBootTest(webEnvironment = RANDOM_PORT)
 @TestMethodOrder(OrderAnnotation::class)
 internal class MessagingIntegrationTest @Autowired constructor(
-    @Value("\${messaging.consumer.queue}") private val queueName: String,
-    @Value("\${messaging.producer.topic}") private val topicName: String,
+    @Value($$"${messaging.consumer.queue}") private val queueName: String,
+    @Value($$"${messaging.producer.topic}") private val topicName: String,
     private val channelManager: HmppsChannelManager,
     private val wireMockServer: WireMockServer,
     private val contactRepository: ContactRepository,

@@ -2,7 +2,7 @@ package uk.gov.justice.digital.hmpps.controller
 
 import uk.gov.justice.digital.hmpps.integrations.oasys.ScoredAnswer
 
-data class PniAssessment(
+data class PniAssessmentModel(
     val id: Long,
     val ldc: Ldc?,
     val ldcMessage: String?,

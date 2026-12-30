@@ -6,11 +6,7 @@ import uk.gov.justice.digital.hmpps.api.model.CodeAndDescription
 import uk.gov.justice.digital.hmpps.api.model.activity.Activity
 import uk.gov.justice.digital.hmpps.api.model.compliance.*
 import uk.gov.justice.digital.hmpps.api.model.overview.*
-import uk.gov.justice.digital.hmpps.integrations.delius.compliance.Nsi
-import uk.gov.justice.digital.hmpps.integrations.delius.compliance.NsiRepository
-import uk.gov.justice.digital.hmpps.integrations.delius.compliance.getActiveRecallNsi
-import uk.gov.justice.digital.hmpps.integrations.delius.compliance.getAllBreaches
-import uk.gov.justice.digital.hmpps.integrations.delius.compliance.getAllRecalls
+import uk.gov.justice.digital.hmpps.integrations.delius.compliance.*
 import uk.gov.justice.digital.hmpps.integrations.delius.overview.entity.*
 import java.time.LocalDate
 
@@ -161,10 +157,10 @@ class ComplianceService(
         val grouped = allActiveSentenceContacts.groupBy { contact ->
             val attended = contact.outcome?.outcomeAttendance
             val compliant = contact.outcome?.outcomeCompliantAcceptable
-            when {
-                attended == false && compliant == true -> NonComplianceType.ACCEPTABLE_ABSENCE
-                attended == false && compliant == false -> NonComplianceType.UNACCEPTABLE_ABSENCE
-                attended == true && compliant == false -> NonComplianceType.ATTENDED_BUT_DID_NOT_COMPLY
+            when (attended) {
+                false if compliant == true -> NonComplianceType.ACCEPTABLE_ABSENCE
+                false if compliant == false -> NonComplianceType.UNACCEPTABLE_ABSENCE
+                true if compliant == false -> NonComplianceType.ATTENDED_BUT_DID_NOT_COMPLY
                 else -> null
             }
         }

@@ -36,7 +36,7 @@ class DocumentService(
         }
 
         val allDocuments = documentRepository.getPersonAndEventDocuments(person.id)
-        val (convictionDocuments, offenderDocuments) = allDocuments.partition { it.relatesToEvent() }
+        val [convictionDocuments, offenderDocuments] = allDocuments.partition { it.relatesToEvent() }
         val documents = offenderDocuments.map { it.toOffenderDocumentDetail() }
             .filter { filter(it, filterData) }
         val convictions = convictionDocuments

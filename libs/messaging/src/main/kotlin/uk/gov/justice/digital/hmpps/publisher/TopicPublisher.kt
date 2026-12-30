@@ -21,7 +21,7 @@ import uk.gov.justice.digital.hmpps.telemetry.TelemetryMessagingExtensions.withT
 @ConditionalOnProperty("messaging.producer.topic")
 class TopicPublisher(
     private val notificationTemplate: SnsTemplate,
-    @Value("\${messaging.producer.topic}") private val topic: String
+    @Value($$"${messaging.producer.topic}") private val topic: String
 ) : NotificationPublisher {
     @WithSpan(kind = SpanKind.PRODUCER)
     override fun publish(notification: Notification<*>) {

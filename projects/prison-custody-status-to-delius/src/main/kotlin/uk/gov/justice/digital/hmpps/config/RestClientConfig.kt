@@ -11,7 +11,7 @@ import uk.gov.justice.digital.hmpps.integrations.prison.PrisonApiClient
 class RestClientConfig(private val oauth2Client: RestClient) {
 
     @Bean
-    fun prisonApiClient(@Value("\${integrations.prison-api.url}") prisonApiBaseUrl: String) =
+    fun prisonApiClient(@Value($$"${integrations.prison-api.url}") prisonApiBaseUrl: String) =
         createClient<PrisonApiClient>(
             oauth2Client.mutate()
                 .baseUrl("$prisonApiBaseUrl/api")

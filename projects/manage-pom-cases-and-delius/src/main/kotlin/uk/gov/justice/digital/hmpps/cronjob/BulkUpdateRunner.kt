@@ -13,7 +13,7 @@ import uk.gov.justice.digital.hmpps.messaging.Notifier
 @Component
 @ConditionalOnProperty("bulk.update.enabled")
 class BulkUpdateRunner(
-    @Value("\${bulk.update.dry-run:true}") private val dryRun: Boolean,
+    @Value($$"${bulk.update.dry-run:true}") private val dryRun: Boolean,
     private val applicationContext: ApplicationContext,
     private val notifier: Notifier,
 ) : ApplicationListener<ApplicationStartedEvent> {

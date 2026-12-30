@@ -4,9 +4,9 @@ import org.hamcrest.MatcherAssert.assertThat
 import org.hamcrest.Matchers.equalTo
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.get
 import uk.gov.justice.digital.hmpps.advice.ErrorResponse
@@ -92,12 +92,12 @@ internal class PersonIntegrationTest @Autowired constructor(
             .get("/person/X123456/accredited-programme-history") { withToken() }
             .andExpect { status { isOk() } }
             .andReturn().response.contentAsJson<List<AccreditedProgramme>>()
-        assertThat(response.get(0), equalTo(RequirementGenerator.ACC_PROG_6.toAccreditedProgramme()))
-        assertThat(response.get(1), equalTo(RequirementGenerator.ACC_PROG_5.toAccreditedProgramme()))
-        assertThat(response.get(2), equalTo(RequirementGenerator.ACC_PROG_1.toAccreditedProgramme()))
-        assertThat(response.get(3), equalTo(RequirementGenerator.ACC_PROG_2.toAccreditedProgramme()))
-        assertThat(response.get(4), equalTo(RequirementGenerator.ACC_PROG_3.toAccreditedProgramme()))
-        assertThat(response.get(5), equalTo(RequirementGenerator.ACC_PROG_4.toAccreditedProgramme()))
+        assertThat(response[0], equalTo(RequirementGenerator.ACC_PROG_6.toAccreditedProgramme()))
+        assertThat(response[1], equalTo(RequirementGenerator.ACC_PROG_5.toAccreditedProgramme()))
+        assertThat(response[2], equalTo(RequirementGenerator.ACC_PROG_1.toAccreditedProgramme()))
+        assertThat(response[3], equalTo(RequirementGenerator.ACC_PROG_2.toAccreditedProgramme()))
+        assertThat(response[4], equalTo(RequirementGenerator.ACC_PROG_3.toAccreditedProgramme()))
+        assertThat(response[5], equalTo(RequirementGenerator.ACC_PROG_4.toAccreditedProgramme()))
         assertThat(response.size, equalTo(6))
     }
 

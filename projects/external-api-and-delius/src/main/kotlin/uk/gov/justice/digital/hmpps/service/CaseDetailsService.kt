@@ -62,7 +62,7 @@ class CaseDetailsService(
     fun getLicenceConditions(crn: String): LicenceConditions = if (personRepository.existsByCrn(crn)) {
         licenceConditionRepository.findAllByCrn(crn)
             .groupBy { checkNotNull(it.disposal.event?.number) }
-            .map { (eventNumber, conditions) ->
+            .map { [eventNumber, conditions] ->
                 LicenceConditions.LicenceConditionSentence(
                     eventNumber = eventNumber.toInt(),
                     licenceConditions = conditions.map {

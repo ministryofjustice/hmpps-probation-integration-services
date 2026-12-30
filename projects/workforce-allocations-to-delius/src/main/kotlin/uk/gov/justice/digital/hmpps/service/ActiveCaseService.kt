@@ -10,7 +10,7 @@ import uk.gov.justice.digital.hmpps.integrations.delius.person.PersonRepository
 @Service
 class ActiveCaseService(
     private val personRepository: PersonRepository,
-    @Value("\${delius.db.username}") private val dbUsername: String,
+    @Value($$"${delius.db.username}") private val dbUsername: String,
 ) {
     companion object {
         private const val ORACLE_IN_CLAUSE_BATCH_SIZE = 999
@@ -20,7 +20,7 @@ class ActiveCaseService(
     fun getCases(crns: List<String>): List<Case> = getCasesByGroup(mapOf(SINGLE_GROUP to crns)).getValue(SINGLE_GROUP)
 
     fun getCasesByGroup(crnsByGroup: Map<String, List<String>>): Map<String, List<Case>> {
-        val distinctCrnsByGroup = crnsByGroup.mapValues { (_, crns) -> crns.distinct() }
+        val distinctCrnsByGroup = crnsByGroup.mapValues { [_, crns] -> crns.distinct() }
         val crnSet = distinctCrnsByGroup.values.flatten().toSet()
         if (crnSet.isEmpty()) {
             return distinctCrnsByGroup.mapValues { emptyList() }
@@ -37,7 +37,7 @@ class ActiveCaseService(
             .flatMap { personRepository.findAllByCrnAndSoftDeletedFalse(it.toList()) }
             .associateBy { it.crn }
 
-        return distinctCrnsByGroup.mapValues { (_, crns) ->
+        return distinctCrnsByGroup.mapValues { [_, crns] ->
             crns.mapNotNull { crn ->
                 peopleByCrn[crn]?.let {
                     Case(

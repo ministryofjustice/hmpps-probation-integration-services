@@ -1,4 +1,4 @@
-package uk.gov.justice.digital.hmpps.integrations.delius.overview.entity
+package uk.gov.justice.digital.hmpps.integrations.delius.personalDetails.entity
 
 import jakarta.persistence.*
 import org.hibernate.annotations.Immutable

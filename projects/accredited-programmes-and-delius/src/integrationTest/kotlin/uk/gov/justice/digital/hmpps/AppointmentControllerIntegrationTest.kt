@@ -247,7 +247,7 @@ internal class AppointmentControllerIntegrationTest @Autowired constructor(
 
     @Test
     fun `can not create appointment without one of requirement or licence condition id`() {
-        assertThatThrownBy { createAppointment().copy(requirementId = null) }
+        assertThatThrownBy { val _ = createAppointment().copy(requirementId = null) }
             .isInstanceOf(IllegalArgumentException::class.java)
             .hasMessage("Either licence condition or requirement id must be specified.")
     }

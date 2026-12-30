@@ -10,7 +10,7 @@ import uk.gov.justice.digital.hmpps.data.generator.LimitedAccessGenerator.EXCLUD
 import uk.gov.justice.digital.hmpps.data.generator.LimitedAccessGenerator.RESTRICTED_CASE
 import uk.gov.justice.digital.hmpps.data.manager.DataManager
 import uk.gov.justice.digital.hmpps.entity.LimitedAccessPerson
-import uk.gov.justice.digital.hmpps.integrations.delius.entity.DisposalType
+import uk.gov.justice.digital.hmpps.integrations.delius.disposal.DisposalType
 import uk.gov.justice.digital.hmpps.integrations.delius.person.ProbationCase
 import uk.gov.justice.digital.hmpps.integrations.delius.person.registration.entity.RegisterType
 import uk.gov.justice.digital.hmpps.integrations.delius.personalcircumstance.entity.PersonalCircumstanceType

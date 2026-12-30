@@ -200,13 +200,13 @@ class Person(
 
 ) {
     companion object {
-        val FORENAME = Person::forename.name
-        val SURNAME = Person::surname.name
-        val DOB = Person::dateOfBirth.name
-        val PNC = Person::pnc.name
-        val CURRENT_DISPOSAL = Person::currentDisposal.name
-        val ALIASES = Person::offenderAliases.name
-        val COMMUNITY_MANAGERS = Person::offenderManagers.name
+        const val FORENAME = Person::forename.name
+        const val SURNAME = Person::surname.name
+        const val DOB = Person::dateOfBirth.name
+        const val PNC = Person::pnc.name
+        const val CURRENT_DISPOSAL = Person::currentDisposal.name
+        const val ALIASES = Person::offenderAliases.name
+        const val COMMUNITY_MANAGERS = Person::offenderManagers.name
     }
 }
 
@@ -246,9 +246,9 @@ class OffenderAlias(
     val gender: ReferenceData
 ) {
     companion object {
-        val FORENAME = OffenderAlias::firstName.name
-        val SURNAME = OffenderAlias::surname.name
-        val DOB = OffenderAlias::dateOfBirth.name
+        const val FORENAME = OffenderAlias::firstName.name
+        const val SURNAME = OffenderAlias::surname.name
+        const val DOB = OffenderAlias::dateOfBirth.name
     }
 }
 

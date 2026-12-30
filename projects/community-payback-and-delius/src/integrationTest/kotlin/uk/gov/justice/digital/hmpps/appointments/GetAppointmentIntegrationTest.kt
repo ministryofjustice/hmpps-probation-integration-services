@@ -196,7 +196,7 @@ class GetAppointmentIntegrationTest @Autowired constructor(
 
     @Test
     fun `can retrieve appointment details with null pickup location`() {
-        val appointmentId = UPWGenerator.UPW_APPOINTMENT_WITHOUT_PICKUP.id
+        val appointmentId = UPW_APPOINTMENT_WITHOUT_PICKUP.id
 
         val response =
             mockMvc.get("/projects/$PROJECT/appointments/$appointmentId?username=DefaultUser") { withToken() }

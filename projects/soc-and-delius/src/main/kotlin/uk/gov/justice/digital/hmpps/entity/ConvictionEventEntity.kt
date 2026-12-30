@@ -154,7 +154,7 @@ class AdditionalOffence(
     val event: ConvictionEventEntity?,
 
     @JoinColumn(name = "offence_id")
-    @ManyToOne()
+    @ManyToOne
     val offence: Offence,
 
     @Column(columnDefinition = "number")

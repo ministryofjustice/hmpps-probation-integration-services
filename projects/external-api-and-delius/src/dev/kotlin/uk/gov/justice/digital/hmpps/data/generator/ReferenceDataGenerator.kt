@@ -2,7 +2,6 @@ package uk.gov.justice.digital.hmpps.data.generator
 
 import uk.gov.justice.digital.hmpps.data.generator.RegistrationGenerator.generateReferenceData
 import uk.gov.justice.digital.hmpps.integration.delius.entity.Dataset
-import uk.gov.justice.digital.hmpps.integration.delius.entity.KeyDate
 
 object ReferenceDataGenerator {
     val DATASET_TYPE_GENDER = Dataset(IdGenerator.getAndIncrement(), "GENDER")

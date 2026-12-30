@@ -65,7 +65,7 @@ internal class IntegrationTest @Autowired constructor(
     private val domainEventRepository: DomainEventRepository,
     private val objectMapper: ObjectMapper,
     private val entityManager: EntityManager,
-    @Value("\${messaging.consumer.queue}") private val queueName: String
+    @Value($$"${messaging.consumer.queue}") private val queueName: String
 ) {
 
     @MockitoBean

@@ -27,7 +27,7 @@ class AllocationDemandRepository(val jdbcTemplate: NamedParameterJdbcTemplate) {
     companion object {
         private val gradeMap: Map<String, String> =
             mapOf("PSQ" to "PSO", "PSP" to "PQiP", "PSM" to "PO", "PSC" to "SPO")
-        val mapper = RowMapper<AllocationResponse> { rs, _ ->
+        val mapper = RowMapper { rs, _ ->
             val sentenceDate: Date? = rs.getDate("sentence_date")
             val iad: Date? = rs.getDate("initial_appointment_date")
             val managementStatus = ManagementStatus.valueOf(rs.getString("management_status"))

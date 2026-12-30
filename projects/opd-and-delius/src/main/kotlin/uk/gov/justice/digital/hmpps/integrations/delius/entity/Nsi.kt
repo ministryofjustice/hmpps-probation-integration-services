@@ -218,7 +218,7 @@ class Dataset(
     val id: Long
 ) {
     companion object {
-        val NSI_SUB_TYPE = "NSI SUB TYPE"
+        const val NSI_SUB_TYPE = "NSI SUB TYPE"
     }
 }
 

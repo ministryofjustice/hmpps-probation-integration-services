@@ -23,7 +23,11 @@ import uk.gov.justice.digital.hmpps.client.AlfrescoClient
 import uk.gov.justice.digital.hmpps.data.generator.PersonGenerator
 import uk.gov.justice.digital.hmpps.data.generator.personalDetails.PersonDetailsGenerator
 import uk.gov.justice.digital.hmpps.exception.InvalidRequestException
-import uk.gov.justice.digital.hmpps.integrations.delius.overview.entity.*
+import uk.gov.justice.digital.hmpps.integrations.delius.overview.entity.DisabilityRepository
+import uk.gov.justice.digital.hmpps.integrations.delius.overview.entity.PersonCircumstanceRepository
+import uk.gov.justice.digital.hmpps.integrations.delius.overview.entity.PersonRepository
+import uk.gov.justice.digital.hmpps.integrations.delius.overview.entity.ProvisionRepository
+import uk.gov.justice.digital.hmpps.integrations.delius.personalDetails.entity.AliasRepository
 import uk.gov.justice.digital.hmpps.integrations.delius.personalDetails.entity.DocumentRepository
 import uk.gov.justice.digital.hmpps.integrations.delius.personalDetails.entity.PersonAddressRepository
 import uk.gov.justice.digital.hmpps.integrations.delius.personalDetails.entity.PersonalContactRepository

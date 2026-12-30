@@ -3,10 +3,9 @@ package uk.gov.justice.digital.hmpps.config.security
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
 import org.springframework.boot.context.properties.ConfigurationProperties
 import org.springframework.boot.context.properties.EnableConfigurationProperties
-import org.springframework.boot.security.autoconfigure.web.servlet.ConditionalOnDefaultWebSecurity
+import org.springframework.boot.security.autoconfigure.web.servlet.ConditionalOnDefaultServletWebSecurity
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
-import org.springframework.security.access.expression.method.DefaultMethodSecurityExpressionHandler
 import org.springframework.security.access.hierarchicalroles.RoleHierarchy
 import org.springframework.security.access.hierarchicalroles.RoleHierarchyImpl.withDefaultRolePrefix
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity
@@ -21,7 +20,7 @@ fun interface SecurityConfigurer {
 @Configuration
 @EnableWebSecurity
 @EnableMethodSecurity
-@ConditionalOnDefaultWebSecurity
+@ConditionalOnDefaultServletWebSecurity
 @EnableConfigurationProperties(SecurityConfig.OAuth2Properties::class)
 class SecurityConfig(private val configurers: List<SecurityConfigurer>) {
 

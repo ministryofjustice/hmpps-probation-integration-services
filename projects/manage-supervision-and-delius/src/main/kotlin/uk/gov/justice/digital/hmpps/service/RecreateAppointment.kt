@@ -62,7 +62,7 @@ class RecreateAppointment(
         }
 
         if (original.sendToVisor == true) {
-            sendVisorDomainEvent(original.id!!, original.person, EventType.UPDATED)
+            sendVisorDomainEvent(original.id, original.person, EventType.UPDATED)
         }
         if (request.sendToVisor == true) {
             sendVisorDomainEvent(newAppointment.id!!, newAppointment.person, EventType.CREATED)
@@ -84,7 +84,7 @@ class RecreateAppointment(
 
     private fun Appointment.recreateWith(request: RecreateAppointmentRequest, eventId: Long?): Appointment {
         val team = request.teamCode?.let { teamRepository.getByCode(it) } ?: team
-        val (location, locationNotes) = request.locationCode?.let { locationCode ->
+        val [location, locationNotes] = request.locationCode?.let { locationCode ->
             if (locationCode != location?.code) {
                 val newLocation = locationRepository.getByCode(team.provider.code, locationCode)
                 val notes = newLocation.appointmentNotes(location)

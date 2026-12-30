@@ -10,17 +10,8 @@ import uk.gov.justice.digital.hmpps.exception.NotFoundException
 import uk.gov.justice.digital.hmpps.integrations.delius.allocations.AllocationValidator
 import uk.gov.justice.digital.hmpps.integrations.delius.allocations.ManagerService
 import uk.gov.justice.digital.hmpps.integrations.delius.audit.BusinessInteractionCode
-import uk.gov.justice.digital.hmpps.integrations.delius.contact.Contact
-import uk.gov.justice.digital.hmpps.integrations.delius.contact.ContactContext
-import uk.gov.justice.digital.hmpps.integrations.delius.contact.ContactRepository
-import uk.gov.justice.digital.hmpps.integrations.delius.contact.ContactTypeCode
-import uk.gov.justice.digital.hmpps.integrations.delius.contact.ContactTypeRepository
-import uk.gov.justice.digital.hmpps.integrations.delius.contact.findByCodeOrThrow
-import uk.gov.justice.digital.hmpps.integrations.delius.person.PersonManager
-import uk.gov.justice.digital.hmpps.integrations.delius.person.PersonManagerRepository
-import uk.gov.justice.digital.hmpps.integrations.delius.person.PersonRepository
-import uk.gov.justice.digital.hmpps.integrations.delius.person.ResponsibleOfficer
-import uk.gov.justice.digital.hmpps.integrations.delius.person.ResponsibleOfficerRepository
+import uk.gov.justice.digital.hmpps.integrations.delius.contact.*
+import uk.gov.justice.digital.hmpps.integrations.delius.person.*
 import uk.gov.justice.digital.hmpps.integrations.workforceallocations.AllocationDetail.PersonAllocation
 
 @Service
@@ -67,7 +58,7 @@ class AllocatePersonService(
                 populate(allocationDetail.createdDate, ts, activeOffenderManager)
             }
 
-            val (activeOm, newOm) = updateDateTimes(activeOffenderManager, newOffenderManager)
+            val [activeOm, newOm] = updateDateTimes(activeOffenderManager, newOffenderManager)
 
             updateResponsibleOfficer(newOm)
             contactRepository.save(

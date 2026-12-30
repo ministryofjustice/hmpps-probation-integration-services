@@ -10,7 +10,6 @@ import uk.gov.justice.digital.hmpps.data.generator.PersonGenerator
 import uk.gov.justice.digital.hmpps.datetime.EuropeLondon
 import uk.gov.justice.digital.hmpps.integrations.delius.caseload.CaseloadRepository
 import java.time.LocalDate
-import java.time.ZonedDateTime
 
 class CaseloadAppointmentIntegrationTest : IntegrationTestBase() {
     @Autowired

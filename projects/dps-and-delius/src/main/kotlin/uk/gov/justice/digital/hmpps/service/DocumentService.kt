@@ -22,7 +22,7 @@ class DocumentService(
     private val limitedAccessService: UserAccessService,
 ) {
     fun downloadDocument(id: String): ResponseEntity<StreamingResponseBody> {
-        val (name, crn) = documentRepository.findNameAndCrnByAlfrescoId(id)
+        val [name, crn] = documentRepository.findNameAndCrnByAlfrescoId(id)
             ?: throw NotFoundException("Document", "alfrescoId", id)
         checkForLao(crn)
         return alfrescoClient.streamDocument(id, name)

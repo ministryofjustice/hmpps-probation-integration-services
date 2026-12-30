@@ -45,7 +45,7 @@ internal class RiskControllerTest {
         val expectedResponse = PersonRiskFlags(
             personSummary = personSummary,
             riskFlags = listOfNotNull(
-                PersonGenerator.REGISTRATION_1.toRiskFlag(),
+                REGISTRATION_1.toRiskFlag(),
                 PersonGenerator.REGISTRATION_2.toRiskFlag()
             )
         )
@@ -59,7 +59,7 @@ internal class RiskControllerTest {
         val crn = "X000005"
         val expectedResponse = PersonRiskFlag(
             personSummary = personSummary,
-            riskFlag = PersonGenerator.REGISTRATION_1.toRiskFlag()
+            riskFlag = REGISTRATION_1.toRiskFlag()
         )
         whenever(riskService.getPersonRiskFlag(crn, REGISTRATION_1.id)).thenReturn(expectedResponse)
         val res = controller.getPersonRiskFlag(crn, REGISTRATION_1.id)

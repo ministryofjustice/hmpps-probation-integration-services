@@ -1,6 +1,5 @@
 package uk.gov.justice.digital.hmpps
 
-import org.hamcrest.MatcherAssert
 import org.hamcrest.MatcherAssert.assertThat
 import org.hamcrest.Matchers.*
 import org.junit.jupiter.api.Test
@@ -70,7 +69,7 @@ internal class CaseDetailsIntegrationTest : BaseIntegrationTest() {
             .andExpect { status { is2xxSuccessful() } }
             .andReturn().response.contentAsJson<CaseDetails>()
 
-        MatcherAssert.assertThat(
+        assertThat(
             detailResponse, equalTo(
                 CaseDetails(
                     null,
@@ -236,7 +235,7 @@ internal class CaseDetailsIntegrationTest : BaseIntegrationTest() {
     }
 
     private fun createManagedCases(officerCode: String, count: Int): List<String> {
-        val provider = DataGenerator.DEFAULT_PROVIDER
+        val provider = DEFAULT_PROVIDER
         val team = DataGenerator.DEFAULT_TEAM
         val crns = (1..count).map { "M${IdGenerator.getAndIncrement().toString().takeLast(6).padStart(6, '0')}" }
         transactionTemplate.execute {

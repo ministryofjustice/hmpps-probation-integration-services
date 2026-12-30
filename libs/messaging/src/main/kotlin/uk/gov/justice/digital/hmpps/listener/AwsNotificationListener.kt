@@ -36,16 +36,16 @@ import java.util.concurrent.CompletionException
 
 @Component
 @Conditional(AwsCondition::class)
-@ConditionalOnExpression("\${messaging.consumer.enabled:true} and '\${messaging.consumer.queue:}' != ''")
+@ConditionalOnExpression($$"${messaging.consumer.enabled:true} and '${messaging.consumer.queue:}' != ''")
 class AwsNotificationListener(
     private val handler: NotificationHandler<*>,
     private val objectMapper: ObjectMapper,
     private val taskScheduler: SimpleAsyncTaskScheduler,
-    @Value("\${messaging.consumer.queue}") private val queueName: String,
-    @Value("\${messaging.consumer.visibility.extensionInterval:15}") private val visibilityExtensionInterval: Long
+    @Value($$"${messaging.consumer.queue}") private val queueName: String,
+    @Value($$"${messaging.consumer.visibility.extensionInterval:15}") private val visibilityExtensionInterval: Long
 ) {
     @SentryTransaction(operation = "messaging")
-    @SqsListener("\${messaging.consumer.queue}")
+    @SqsListener($$"${messaging.consumer.queue}")
     fun receive(message: String, visibility: Visibility? = null) {
         visibility.extendWhileRunning {
             val notification = objectMapper.readValue(message, jacksonTypeRef<Notification<String>>())

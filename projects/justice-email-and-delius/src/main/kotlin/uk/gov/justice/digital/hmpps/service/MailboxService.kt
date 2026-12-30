@@ -20,7 +20,7 @@ import uk.gov.justice.digital.hmpps.telemetry.TelemetryService
 
 @Service
 class MailboxService(
-    @Value("\${microsoft-graph.email-address}")
+    @Value($$"${microsoft-graph.email-address}")
     private val emailAddress: String,
     private val graphServiceClient: GraphServiceClient,
     private val notificationPublisher: NotificationPublisher,

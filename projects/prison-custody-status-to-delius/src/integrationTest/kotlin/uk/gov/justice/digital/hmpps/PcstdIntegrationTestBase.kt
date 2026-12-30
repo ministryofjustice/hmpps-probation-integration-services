@@ -45,9 +45,9 @@ import java.time.ZonedDateTime
 import java.time.temporal.ChronoUnit
 
 @SpringBootTest
-open class PcstdIntegrationTestBase {
+class PcstdIntegrationTestBase {
 
-    @Value("\${messaging.consumer.queue}")
+    @Value($$"${messaging.consumer.queue}")
     lateinit var queueName: String
 
     @Autowired
@@ -139,7 +139,7 @@ open class PcstdIntegrationTestBase {
             mostRecentRelease()
             disposal.event.manager()
         }
-    }!!
+    }
 
     internal fun getCustodyHistory(custody: Custody) =
         custodyHistoryRepository.findAll().filter { it.custody.id == custody.id }

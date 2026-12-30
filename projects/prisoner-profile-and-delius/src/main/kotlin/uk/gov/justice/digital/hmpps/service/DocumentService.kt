@@ -12,7 +12,6 @@ import uk.gov.justice.digital.hmpps.api.model.ProbationDocumentsResponse
 import uk.gov.justice.digital.hmpps.client.AlfrescoClient
 import uk.gov.justice.digital.hmpps.datetime.EuropeLondon
 import uk.gov.justice.digital.hmpps.exception.NotFoundException
-import uk.gov.justice.digital.hmpps.flags.FeatureFlags
 import uk.gov.justice.digital.hmpps.integrations.delius.documents.entity.*
 
 @Service
@@ -24,7 +23,7 @@ class DocumentService(
 ) {
 
     fun downloadDocument(id: String): ResponseEntity<StreamingResponseBody> {
-        val (name, crn) = documentRepository.findNameAndCrnByAlfrescoId(id)
+        val [name, crn] = documentRepository.findNameAndCrnByAlfrescoId(id)
             ?: throw NotFoundException("Document", "alfrescoId", id)
         checkForLao(crn)
         return alfrescoClient.streamDocument(id, name)

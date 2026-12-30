@@ -34,9 +34,9 @@ import java.util.concurrent.CompletableFuture
 
 @SpringBootTest
 internal class IntegrationTest @Autowired constructor(
-    @Value("\${messaging.consumer.queue}")
+    @Value($$"${messaging.consumer.queue}")
     private val queueName: String,
-    @Value("\${messaging.producer.topic}")
+    @Value($$"${messaging.producer.topic}")
     private val topicName: String,
     private val channelManager: HmppsChannelManager,
     private val contactRepository: ContactRepository,

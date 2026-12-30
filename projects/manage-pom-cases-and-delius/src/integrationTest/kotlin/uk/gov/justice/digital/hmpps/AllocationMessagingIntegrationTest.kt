@@ -39,7 +39,7 @@ import kotlin.jvm.optionals.getOrNull
 @SpringBootTest
 @TestMethodOrder(MethodOrderer.OrderAnnotation::class)
 internal class AllocationMessagingIntegrationTest @Autowired constructor(
-    @Value("\${messaging.consumer.queue}")
+    @Value($$"${messaging.consumer.queue}")
     private val queueName: String,
     private val channelManager: HmppsChannelManager,
     private val wireMockServer: WireMockServer,

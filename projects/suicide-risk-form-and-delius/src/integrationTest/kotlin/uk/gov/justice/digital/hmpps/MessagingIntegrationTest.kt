@@ -31,7 +31,7 @@ import java.util.*
 @TestMethodOrder(MethodOrderer.OrderAnnotation::class)
 @SpringBootTest
 internal class MessagingIntegrationTest @Autowired constructor(
-    @Value("\${messaging.consumer.queue}")
+    @Value($$"${messaging.consumer.queue}")
     internal val queueName: String,
     internal val channelManager: HmppsChannelManager,
     internal val wireMockServer: WireMockServer,

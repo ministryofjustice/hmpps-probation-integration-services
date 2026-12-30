@@ -1,11 +1,10 @@
 package uk.gov.justice.digital.hmpps
 
 import org.hamcrest.MatcherAssert.assertThat
-import org.hamcrest.Matchers
 import org.hamcrest.Matchers.*
 import org.junit.jupiter.api.Test
-import org.springframework.http.MediaType
 import org.springframework.data.repository.findByIdOrNull
+import org.springframework.http.MediaType
 import org.springframework.test.web.servlet.put
 import uk.gov.justice.digital.hmpps.api.model.contact.UpdateContactOutcome
 import uk.gov.justice.digital.hmpps.data.generator.IdGenerator
@@ -200,7 +199,7 @@ class UpdateContactOutcomeIntegrationTest : IntegrationTestBase() {
     fun `ftc count is incremented when enforcement action is applied`() {
         val ftcBefore = transactionTemplate.execute {
             entityManager.clear()
-            eventRepository.findById(UpdateContactOutcomeGenerator.EVENT.id).get().ftcCount ?: 0L
+            eventRepository.findById(UpdateContactOutcomeGenerator.EVENT.id).get().ftcCount
         }
 
         mockMvc.put("/contact/${UpdateContactOutcomeGenerator.CONTACT_4.id}") {
@@ -218,7 +217,7 @@ class UpdateContactOutcomeIntegrationTest : IntegrationTestBase() {
 
         val ftcAfter = transactionTemplate.execute {
             entityManager.clear()
-            eventRepository.findById(UpdateContactOutcomeGenerator.EVENT.id).get().ftcCount ?: 0L
+            eventRepository.findById(UpdateContactOutcomeGenerator.EVENT.id).get().ftcCount
         }
         assertThat(ftcAfter, equalTo(ftcBefore + 1))
     }
@@ -275,7 +274,7 @@ class UpdateContactOutcomeIntegrationTest : IntegrationTestBase() {
         val linkedContacts =
             contactRepository.findByLinkedContactIdOrderByDateDesc(UpdateContactOutcomeGenerator.CONTACT_5.id)
         assertThat(linkedContacts.size, equalTo(1))
-        assertThat(linkedContacts[0].event, Matchers.nullValue())
+        assertThat(linkedContacts[0].event, nullValue())
     }
 
     @Test
@@ -335,7 +334,7 @@ class UpdateContactOutcomeIntegrationTest : IntegrationTestBase() {
                 it.contact.id == UpdateContactOutcomeGenerator.CONTACT_8.id
             }
         }
-        assertThat(enforcementsAfter?.size, equalTo(0))
+        assertThat(enforcementsAfter.size, equalTo(0))
 
         val updated = contactRepository.findById(UpdateContactOutcomeGenerator.CONTACT_8.id).get()
         assertThat(updated.outcome?.code, equalTo(UpdateContactOutcomeGenerator.CMP_COMPLIANT_OUTCOME.code))
@@ -369,9 +368,9 @@ class UpdateContactOutcomeIntegrationTest : IntegrationTestBase() {
                 it.contact.id == UpdateContactOutcomeGenerator.CONTACT_11.id
             }
         }
-        assertThat(enforcementsAfter?.size, equalTo(1))
+        assertThat(enforcementsAfter.size, equalTo(1))
         assertThat(
-            enforcementsAfter?.get(0)?.action?.code,
+            enforcementsAfter[0].action?.code,
             equalTo(UpdateContactOutcomeGenerator.ENFORCEMENT_ACTION_2.code)
         )
         val updated = contactRepository.findById(UpdateContactOutcomeGenerator.CONTACT_11.id).get()
@@ -379,7 +378,7 @@ class UpdateContactOutcomeIntegrationTest : IntegrationTestBase() {
             updated.latestEnforcementAction?.code,
             equalTo(UpdateContactOutcomeGenerator.ENFORCEMENT_ACTION_2.code)
         )
-        assertThat(enforcementsAfter?.get(0)?.lastUpdatedDatetime, isCloseTo(ZonedDateTime.now()))
+        assertThat(enforcementsAfter[0].lastUpdatedDatetime, isCloseTo(ZonedDateTime.now()))
     }
 
     @Test
@@ -398,7 +397,7 @@ class UpdateContactOutcomeIntegrationTest : IntegrationTestBase() {
         }.andExpect { status { isOk() } }
 
         val updated = contactRepository.findById(UpdateContactOutcomeGenerator.CONTACT_NO_OUTCOME.id).get()
-        assertThat(updated.outcome, Matchers.nullValue())
+        assertThat(updated.outcome, nullValue())
         assertThat(updated.notes, containsString("No outcome update"))
     }
 
@@ -406,7 +405,7 @@ class UpdateContactOutcomeIntegrationTest : IntegrationTestBase() {
     fun `ftc count is incremented when non-compliant outcome is set without enforcement action`() {
         val ftcBefore = transactionTemplate.execute {
             entityManager.clear()
-            eventRepository.findById(UpdateContactOutcomeGenerator.EVENT.id).get().ftcCount ?: 0L
+            eventRepository.findById(UpdateContactOutcomeGenerator.EVENT.id).get().ftcCount
         }
 
         mockMvc.put("/contact/${UpdateContactOutcomeGenerator.CONTACT_15.id}") {
@@ -424,9 +423,9 @@ class UpdateContactOutcomeIntegrationTest : IntegrationTestBase() {
 
         val ftcAfter = transactionTemplate.execute {
             entityManager.clear()
-            eventRepository.findById(UpdateContactOutcomeGenerator.EVENT.id).get().ftcCount ?: 0L
+            eventRepository.findById(UpdateContactOutcomeGenerator.EVENT.id).get().ftcCount
         }
-        assertThat(ftcAfter, Matchers.greaterThan(ftcBefore))
+        assertThat(ftcAfter, greaterThan(ftcBefore))
 
         val updated = contactRepository.findById(UpdateContactOutcomeGenerator.CONTACT_15.id).get()
         assertThat(updated.complied, equalTo(false))
@@ -437,7 +436,7 @@ class UpdateContactOutcomeIntegrationTest : IntegrationTestBase() {
     fun `ftc count is not incremented when compliant outcome is set without enforcement action`() {
         val ftcBefore = transactionTemplate.execute {
             entityManager.clear()
-            eventRepository.findById(UpdateContactOutcomeGenerator.EVENT.id).get().ftcCount ?: 0L
+            eventRepository.findById(UpdateContactOutcomeGenerator.EVENT.id).get().ftcCount
         }
 
         mockMvc.put("/contact/${UpdateContactOutcomeGenerator.CONTACT_16.id}") {
@@ -455,7 +454,7 @@ class UpdateContactOutcomeIntegrationTest : IntegrationTestBase() {
 
         val ftcAfter = transactionTemplate.execute {
             entityManager.clear()
-            eventRepository.findById(UpdateContactOutcomeGenerator.EVENT.id).get().ftcCount ?: 0L
+            eventRepository.findById(UpdateContactOutcomeGenerator.EVENT.id).get().ftcCount
         }
         assertThat(ftcAfter, equalTo(ftcBefore))
 
@@ -505,12 +504,12 @@ class UpdateContactOutcomeIntegrationTest : IntegrationTestBase() {
                 it.contact.id == UpdateContactOutcomeGenerator.CONTACT_14.id
             }
         }
-        assertThat(enforcementsAfter?.size, equalTo(1))
+        assertThat(enforcementsAfter.size, equalTo(1))
         assertThat(
-            enforcementsAfter?.get(0)?.action?.code,
+            enforcementsAfter[0].action?.code,
             equalTo(UpdateContactOutcomeGenerator.ENFORCEMENT_ACTION_NULL_RESPONSE.code)
         )
-        assertThat(enforcementsAfter?.get(0)?.responseDate, Matchers.nullValue())
-        assertThat(enforcementsAfter?.get(0)?.lastUpdatedDatetime, isCloseTo(ZonedDateTime.now()))
+        assertThat(enforcementsAfter[0].responseDate, nullValue())
+        assertThat(enforcementsAfter[0].lastUpdatedDatetime, isCloseTo(ZonedDateTime.now()))
     }
 }

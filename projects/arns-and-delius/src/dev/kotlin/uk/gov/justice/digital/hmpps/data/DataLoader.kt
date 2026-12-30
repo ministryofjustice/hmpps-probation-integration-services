@@ -42,7 +42,7 @@ class DataLoader(dataManager: DataManager) : BaseDataLoader(dataManager) {
         save(PersonGenerator.NO_EVENTS_PERSON)
         val personWithOffences = PersonGenerator.PERSON_WITH_OFFENCES
         save(personWithOffences)
-        val (activeEvent, inactiveEvent) = personWithOffences.events
+        val [activeEvent, inactiveEvent] = personWithOffences.events
         saveAll(
             AdditionalSentence(
                 id = IdGenerator.getAndIncrement(),
