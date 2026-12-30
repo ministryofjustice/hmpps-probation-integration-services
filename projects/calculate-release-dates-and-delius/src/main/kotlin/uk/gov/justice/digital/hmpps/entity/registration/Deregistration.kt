@@ -29,6 +29,9 @@ class Deregistration(
     val contact: Contact,
     @Column(name = "deregistration_date")
     val date: ZonedDateTime,
+    @Lob
+    @Column(name = "deregistering_notes")
+    val notes: String? = null,
     @Column(name = "offender_id")
     val personId: Long = registration.person.id,
     @Column(name = "deregistering_team_id")

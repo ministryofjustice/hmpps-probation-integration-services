@@ -105,6 +105,7 @@ internal class IntegrationTest @Autowired constructor(
         assertThat(registrations.findById(registrationId)).isEmpty()
         val deregistration = deregistrations.findAll().single { it.personId == person.id }
         assertThat(deregistration.date).isEqualTo(occurredAt)
+        assertThat(deregistration.notes).isEqualTo("This registration has been removed because the more detailed record held by the Calculate Release Dates Service / Prison record indicates that there is no offence that should mean exclusion from the Progression Model.")
         assertThat(deregistration.contact.type.code).isEqualTo(DEREGISTRATION_CONTACT_TYPE.code)
         assertThat(deregistration.contact.date).isEqualTo(occurredAt.toLocalDate())
         assertThat(deregistration.contact.startTime).isEqualTo(occurredAt)
