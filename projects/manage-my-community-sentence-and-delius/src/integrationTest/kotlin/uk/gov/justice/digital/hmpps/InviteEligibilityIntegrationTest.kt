@@ -16,7 +16,7 @@ import uk.gov.justice.digital.hmpps.test.MockMvcExtensions.withToken
 internal class InviteEligibilityIntegrationTest @Autowired constructor(private val mockMvc: MockMvc) {
     @Test
     fun `active case with registration flags`() {
-        mockMvc.get("/case/${PersonData.DEFAULT.crn}/invite-eligibility") { withToken() }
+        mockMvc.get("/person/${PersonData.DEFAULT.crn}/invite-eligibility") { withToken() }
             .andExpect {
                 status { isOk() }
                 content {
@@ -41,7 +41,7 @@ internal class InviteEligibilityIntegrationTest @Autowired constructor(private v
 
     @Test
     fun `active case with violent offender disposal flag`() {
-        mockMvc.get("/case/${PersonData.VIOLENT_OFFENDER.crn}/invite-eligibility") { withToken() }
+        mockMvc.get("/person/${PersonData.VIOLENT_OFFENDER.crn}/invite-eligibility") { withToken() }
             .andExpect {
                 status { isOk() }
                 content {
@@ -65,7 +65,7 @@ internal class InviteEligibilityIntegrationTest @Autowired constructor(private v
 
     @Test
     fun `case with no active event and a deceased date`() {
-        mockMvc.get("/case/${PersonData.NO_ACTIVE_EVENT.crn}/invite-eligibility") { withToken() }
+        mockMvc.get("/person/${PersonData.NO_ACTIVE_EVENT.crn}/invite-eligibility") { withToken() }
             .andExpect {
                 status { isOk() }
                 content {
@@ -88,7 +88,7 @@ internal class InviteEligibilityIntegrationTest @Autowired constructor(private v
 
     @Test
     fun `unknown crn returns not found`() {
-        mockMvc.get("/case/DOESNOTEXIST/invite-eligibility") { withToken() }
+        mockMvc.get("/person/DOESNOTEXIST/invite-eligibility") { withToken() }
             .andExpect { status { isNotFound() } }
     }
 }

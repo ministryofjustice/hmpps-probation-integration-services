@@ -6,10 +6,7 @@ import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
-import uk.gov.justice.digital.hmpps.service.AccessService
-import uk.gov.justice.digital.hmpps.service.AppointmentService
-import uk.gov.justice.digital.hmpps.service.PersonalDetailsService
-import uk.gov.justice.digital.hmpps.service.SentenceService
+import uk.gov.justice.digital.hmpps.service.*
 
 @RestController
 @PreAuthorize("hasRole('PROBATION_API__MANAGE_MY_COMMUNITY_SENTENCE__PERSONAL_DETAILS')")
@@ -18,6 +15,7 @@ class ApiController(
     private val sentenceService: SentenceService,
     private val appointmentService: AppointmentService,
     private val accessService: AccessService,
+    private val inviteEligibilityService: InviteEligibilityService,
 ) {
     @GetMapping(value = ["/person/{crn}/name"])
     fun getName(@PathVariable crn: String) = accessService.checkAccess(crn).let {
@@ -53,4 +51,7 @@ class ApiController(
     ) = accessService.checkAccess(crn).let {
         appointmentService.getPastAppointments(crn, excludeUnpaidWorkProjects, PageRequest.of(page, size))
     }
+
+    @GetMapping(value = ["/person/{crn}/invite-eligibility"])
+    fun getInviteEligibility(@PathVariable crn: String) = inviteEligibilityService.getEligibility(crn)
 }

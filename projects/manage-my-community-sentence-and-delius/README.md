@@ -2,7 +2,7 @@
 
 // TODO Describe the service
 
-`GET /case/{crn}/invite-eligibility` returns whether the person has at least one active event (`active`), the region
+`GET /person/{crn}/invite-eligibility` returns whether the person has at least one active event (`active`), the region
 (provider) and PDU (borough) codes from their active community manager's team, their deceased date if recorded, and
 any flags.
 
