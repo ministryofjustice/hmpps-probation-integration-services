@@ -82,6 +82,7 @@ class RegistrationService(
                     registration = registration,
                     contact = contact,
                     date = occurredAt,
+                    notes = "This registration has been removed because the more detailed record held by the Calculate Release Dates Service / Prison record indicates that there is no offence that should mean exclusion from the Progression Model."
                 )
             )
             registration.deregistered = true
