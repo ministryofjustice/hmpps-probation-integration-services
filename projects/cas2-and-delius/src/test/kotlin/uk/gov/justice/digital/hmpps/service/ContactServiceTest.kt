@@ -11,6 +11,7 @@ import org.mockito.Mock
 import org.mockito.Mockito.never
 import org.mockito.junit.jupiter.MockitoExtension
 import org.mockito.kotlin.*
+import uk.gov.justice.digital.hmpps.audit.BusinessInteractionCode.ADD_CONTACT
 import uk.gov.justice.digital.hmpps.audit.service.AuditedInteractionService
 import uk.gov.justice.digital.hmpps.data.generator.EntityGenerator.CONTACT_TYPES
 import uk.gov.justice.digital.hmpps.data.generator.EntityGenerator.MANAGER
@@ -21,7 +22,6 @@ import uk.gov.justice.digital.hmpps.entity.ContactTypeRepository
 import uk.gov.justice.digital.hmpps.entity.PersonManagerRepository
 import uk.gov.justice.digital.hmpps.entity.PersonRepository
 import uk.gov.justice.digital.hmpps.exception.NotFoundException
-import uk.gov.justice.digital.hmpps.integrations.delius.audit.BusinessInteractionCode.ADD_CONTACT
 import uk.gov.justice.digital.hmpps.telemetry.TelemetryService
 import java.time.ZonedDateTime
 

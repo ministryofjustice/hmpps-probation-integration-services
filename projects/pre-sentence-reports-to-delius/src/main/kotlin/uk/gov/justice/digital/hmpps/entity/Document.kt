@@ -65,7 +65,7 @@ interface DocumentRepository : JpaRepository<Document, Long> {
     fun findByExternalReference(uuid: String): Document?
 
     fun getByUuid(uuid: String): Document {
-        return findByExternalReference(Document.Companion.psrUrn(uuid))
-            ?: throw NotFoundException("Document with external reference ${Document.Companion.psrUrn(uuid)} not found")
+        return findByExternalReference(Document.psrUrn(uuid))
+            ?: throw NotFoundException("Document with external reference ${Document.psrUrn(uuid)} not found")
     }
 }

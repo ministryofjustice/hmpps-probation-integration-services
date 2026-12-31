@@ -32,7 +32,7 @@ class ProbationAreaService(
     fun getProbationAreaHistory(crns: List<String>): Map<String, List<ProbationAreaHistory>> =
         managerHistoryRepository.findByPersonCrnInOrderByPersonCrn(crns)
             .groupBy { it.person.crn }
-            .mapValues { (_, v) -> v.mergeOverlapping().sortedBy { it.startDate } }
+            .mapValues { [_, v] -> v.mergeOverlapping().sortedBy { it.startDate } }
             .toMap()
 
     private fun List<ManagerHistory>.mergeOverlapping() = groupBy { it.team.district.code }.values

@@ -104,7 +104,7 @@ internal class LargeHearingMessageIntegrationTest @Autowired constructor(
                             "MD5OfBody": "${DigestUtils.md5DigestAsHex(pointer.toByteArray(Charsets.UTF_8))}",
                             "MD5OfMessageAttributes": "${largePayloadAttributeChecksum(payloadSize)}",
                             "MessageAttributes": {
-                              "ExtendedPayloadSize": {"DataType": "Number", "StringValue": "${payloadSize}"}
+                              "ExtendedPayloadSize": {"DataType": "Number", "StringValue": "$payloadSize"}
                             }
                           }]
                         }

@@ -1,12 +1,6 @@
 package uk.gov.justice.digital.hmpps.entity.person
 
-import jakarta.persistence.Column
-import jakarta.persistence.Convert
-import jakarta.persistence.Entity
-import jakarta.persistence.Id
-import jakarta.persistence.JoinColumn
-import jakarta.persistence.ManyToOne
-import jakarta.persistence.Table
+import jakarta.persistence.*
 import org.hibernate.annotations.Fetch
 import org.hibernate.annotations.FetchMode
 import org.hibernate.annotations.Immutable
@@ -43,7 +37,7 @@ class Registration(
 )
 
 interface RegistrationRepository : JpaRepository<Registration, Long> {
-    fun findByPerson_CrnOrderByType_Code(personCrn: String): List<Registration>
+    fun findByPersonCrnOrderByTypeCode(personCrn: String): List<Registration>
 }
 
 @Entity

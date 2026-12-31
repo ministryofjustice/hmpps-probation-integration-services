@@ -19,8 +19,8 @@ class UnpaidWorkAppointmentsService(
     private val upwAppointmentRepository: UpwAppointmentRepository,
     private val notificationClient: NotificationClient,
     private val telemetryService: TelemetryService,
-    @Value("\${jobs.unpaid-work-appointment-reminders.excluded-crns:}") private val excludedCrns: List<String>,
-    @Value("\${jobs.unpaid-work-appointment-reminders.excluded-project-codes:}") private val excludedProjectCodes: List<String>,
+    @Value($$"${jobs.unpaid-work-appointment-reminders.excluded-crns:}") private val excludedCrns: List<String>,
+    @Value($$"${jobs.unpaid-work-appointment-reminders.excluded-project-codes:}") private val excludedProjectCodes: List<String>,
 ) {
     fun sendUnpaidWorkAppointmentReminders(config: JobConfig) {
         val excludedCrns = excludedCrns.toSet() + findCrnsForMessagesAlreadySent()

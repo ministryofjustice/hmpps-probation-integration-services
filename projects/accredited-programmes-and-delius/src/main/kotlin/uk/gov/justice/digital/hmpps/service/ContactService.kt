@@ -12,8 +12,8 @@ import uk.gov.justice.digital.hmpps.repository.ContactRepository
 @Service
 class ContactService(
     private val contactRepository: ContactRepository,
-    private val auditedInteractionService: AuditedInteractionService,
     private val alfrescoClient: AlfrescoClient,
+    auditedInteractionService: AuditedInteractionService,
 ) : AuditableService(auditedInteractionService) {
 
     fun hardDeleteContact(contactId: Long) {
@@ -23,7 +23,7 @@ class ContactService(
                 "Contact document ${document.id} does not have an Alfresco document ID"
             }
         }
-        documents.forEach { (documentId, alfrescoId) ->
+        documents.forEach { [documentId, alfrescoId] ->
             audit(BusinessInteractionCode.DELETE_DOCUMENT, username = UserContext.get()?.username) { audit ->
                 audit["contactDocumentId"] = documentId
                 audit["alfrescoDocumentId"] = alfrescoId

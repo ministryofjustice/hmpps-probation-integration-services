@@ -8,7 +8,6 @@ import org.mockito.kotlin.whenever
 import uk.gov.justice.digital.hmpps.data.TestData
 import uk.gov.justice.digital.hmpps.entity.ReferenceData
 import uk.gov.justice.digital.hmpps.entity.sentence.Disposal
-import uk.gov.justice.digital.hmpps.entity.sentence.DisposalType
 import uk.gov.justice.digital.hmpps.entity.sentence.Event
 import uk.gov.justice.digital.hmpps.entity.sentence.MainOffence
 import uk.gov.justice.digital.hmpps.entity.sentence.Offence

@@ -38,7 +38,7 @@ class OverviewService(
 
     fun getOverview(crn: String): Overview? {
         val person = personRepository.findByCrn(crn).orNotFoundBy("CRN", crn)
-        val events = eventRepository.findByPerson_Id(person.id)
+        val events = eventRepository.findByPersonId(person.id)
         val rarDayCounts = requirementRepository.getRarDayCounts(person.id).associateBy { it.disposalId }
         val nextUpcomingAppointment = contactRepository.findUpcomingAppointments(
             person.id

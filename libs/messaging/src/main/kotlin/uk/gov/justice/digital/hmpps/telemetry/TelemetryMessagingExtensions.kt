@@ -4,7 +4,6 @@ import io.opentelemetry.api.GlobalOpenTelemetry
 import io.opentelemetry.api.trace.Span
 import io.opentelemetry.api.trace.SpanKind
 import io.opentelemetry.context.Context
-import io.opentelemetry.context.propagation.TextMapGetter
 import org.springframework.messaging.MessageHeaders
 import uk.gov.justice.digital.hmpps.message.HmppsDomainEvent
 import uk.gov.justice.digital.hmpps.message.MessageAttributes
@@ -19,13 +18,8 @@ object TelemetryMessagingExtensions {
         return MessageHeaders(map)
     }
 
-    fun MessageAttributes.extractTelemetryContext(): Context {
-        val getter = object : TextMapGetter<MessageAttributes> {
-            override fun keys(carrier: MessageAttributes) = carrier.keys
-            override fun get(carrier: MessageAttributes?, key: String) = carrier?.get(key)?.value
-        }
-        return GlobalOpenTelemetry.getPropagators().textMapPropagator.extract(Context.current(), this, getter)
-    }
+    fun MessageAttributes.extractTelemetryContext(): Context = GlobalOpenTelemetry.getPropagators()
+        .textMapPropagator.extract(Context.current(), this) { carrier, key -> carrier?.get(key)?.value }
 
     fun <T> Context.withSpan(
         scopeName: String,

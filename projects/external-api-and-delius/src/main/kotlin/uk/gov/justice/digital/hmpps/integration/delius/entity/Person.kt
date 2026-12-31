@@ -116,14 +116,14 @@ class Person(
     val id: Long,
 ) {
     companion object {
-        val CRN = Person::crn.name
-        val FORENAME = Person::forename.name
-        val SURNAME = Person::surname.name
-        val DOB = Person::dateOfBirth.name
-        val NOMS = Person::nomsId.name
-        val PNC = Person::pnc.name
-        val ALIASES = Person::aliases.name
-        val ADDITIONAL_IDENTIFIERS = Person::additionalIdentifiers.name
+        const val CRN = Person::crn.name
+        const val FORENAME = Person::forename.name
+        const val SURNAME = Person::surname.name
+        const val DOB = Person::dateOfBirth.name
+        const val NOMS = Person::nomsId.name
+        const val PNC = Person::pnc.name
+        const val ALIASES = Person::aliases.name
+        const val ADDITIONAL_IDENTIFIERS = Person::additionalIdentifiers.name
     }
 }
 

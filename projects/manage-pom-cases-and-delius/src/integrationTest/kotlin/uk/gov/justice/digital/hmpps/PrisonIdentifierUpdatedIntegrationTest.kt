@@ -23,8 +23,8 @@ import java.time.ZonedDateTime
 
 @SpringBootTest
 internal class PrisonIdentifierUpdatedIntegrationTest @Autowired constructor(
-    @Value("\${messaging.consumer.queue}") private val queueName: String,
-    @Value("\${mpc.handover.url}") private val handoverUrl: String,
+    @Value($$"${messaging.consumer.queue}") private val queueName: String,
+    @Value($$"${mpc.handover.url}") private val handoverUrl: String,
     private val channelManager: HmppsChannelManager,
     private val wireMockServer: WireMockServer
 ) {

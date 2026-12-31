@@ -22,7 +22,7 @@ import uk.gov.justice.digital.hmpps.telemetry.TelemetryService
 
 @SpringBootTest
 class ReallocatePersonIntegrationTest @Autowired constructor(
-    @Value("\${messaging.consumer.queue}") private val queueName: String,
+    @Value($$"${messaging.consumer.queue}") private val queueName: String,
     private val channelManager: HmppsChannelManager,
     private val wireMockServer: WireMockServer,
     private val personManagerRepository: PersonManagerRepository,
@@ -60,7 +60,7 @@ class ReallocatePersonIntegrationTest @Autowired constructor(
 
         val allocationDetail = ResourceLoader.file<AllocationDetail>(jsonFile)
 
-        val pm = personManagerRepository.findPersonManagersByStaffCode(allocationDetail.staffCode).get(0)
+        val pm = personManagerRepository.findPersonManagersByStaffCode(allocationDetail.staffCode)[0]
 
         val expectedAllocationReason =
             deriveDeliusCodeDefaultInitial(allocationDetail.allocationReason, AllocationType.PERSON)

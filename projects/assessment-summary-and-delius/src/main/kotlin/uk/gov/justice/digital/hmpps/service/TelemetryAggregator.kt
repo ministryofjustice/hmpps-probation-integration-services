@@ -1,6 +1,6 @@
 package uk.gov.justice.digital.hmpps.service
 
-class TelemetryAggregator() {
+class TelemetryAggregator {
     private val data = mutableMapOf<String, MutableList<String>>()
 
     fun add(key: String, value: String) {

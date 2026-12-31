@@ -32,7 +32,6 @@ import uk.gov.justice.digital.hmpps.integrations.delius.nonstatutoryintervention
 import uk.gov.justice.digital.hmpps.integrations.delius.person.address.PersonAddressRepository
 import uk.gov.justice.digital.hmpps.integrations.delius.referencedata.ApprovedPremisesCategoryCode
 import uk.gov.justice.digital.hmpps.integrations.delius.staff.StaffRepository
-import uk.gov.justice.digital.hmpps.integrations.delius.staff.getByCode
 import uk.gov.justice.digital.hmpps.messaging.HmppsChannelManager
 import uk.gov.justice.digital.hmpps.messaging.crn
 import uk.gov.justice.digital.hmpps.messaging.telemetryProperties
@@ -46,7 +45,7 @@ import java.time.LocalDate
 @SpringBootTest(webEnvironment = RANDOM_PORT)
 @TestMethodOrder(OrderAnnotation::class)
 internal class MessagingIntegrationInactiveTest @Autowired constructor(
-    @Value("\${messaging.consumer.queue}") private val queueName: String,
+    @Value($$"${messaging.consumer.queue}") private val queueName: String,
     private val channelManager: HmppsChannelManager,
     private val wireMockServer: WireMockServer,
     private val contactRepository: ContactRepository,
@@ -238,7 +237,6 @@ internal class MessagingIntegrationInactiveTest @Autowired constructor(
         assertThat(main.postcode, equalTo(ap.postcode))
         assertThat(main.telephoneNumber, equalTo(ap.telephoneNumber))
 
-        val keyWorker = staffRepository.getByCode("N54A001")
         val residences = residenceRepository.findAll().filter { it.personId == contact.person.id }
         assertThat(residences.size, equalTo(1))
         val residence = residences.first()

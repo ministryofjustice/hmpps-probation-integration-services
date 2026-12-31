@@ -12,7 +12,6 @@ import org.mockito.Mock
 import org.mockito.junit.jupiter.MockitoExtension
 import org.mockito.kotlin.whenever
 import org.springframework.ldap.core.LdapTemplate
-import uk.gov.justice.digital.hmpps.data.generator.DataGenerator
 import uk.gov.justice.digital.hmpps.data.generator.DataGenerator.DEFAULT_PROVIDER
 import uk.gov.justice.digital.hmpps.data.generator.DataGenerator.EVENT
 import uk.gov.justice.digital.hmpps.data.generator.DataGenerator.PERSON
@@ -96,7 +95,7 @@ internal class CaseDetailsServiceTest {
 
     @Test
     fun `returns supervisions`() {
-        whenever(personManagerRepository.findByPersonCrn(PERSON.crn)).thenReturn(DataGenerator.PERSON_MANAGER)
+        whenever(personManagerRepository.findByPersonCrn(PERSON.crn)).thenReturn(PERSON_MANAGER)
         whenever(eventRepository.findByPersonIdOrderByConvictionDateDesc(PERSON.id)).thenReturn(listOf(EVENT))
         val response = caseDetailsService.getSupervisions(PERSON.crn).supervisions
         assertThat(response, hasSize(1))

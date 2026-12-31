@@ -4,9 +4,9 @@ import com.github.tomakehurst.wiremock.WireMockServer
 import jakarta.persistence.EntityManager
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.beans.factory.annotation.Value
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
 import org.springframework.test.context.bean.override.mockito.MockitoBean
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.transaction.support.TransactionTemplate
@@ -25,7 +25,7 @@ import uk.gov.justice.digital.hmpps.service.MappaCategoryResolverService
 
 @AutoConfigureMockMvc
 @SpringBootTest(webEnvironment = RANDOM_PORT)
-open class IntegrationTestBase {
+class IntegrationTestBase {
     @Autowired
     protected lateinit var mockMvc: MockMvc
 
@@ -62,7 +62,7 @@ open class IntegrationTestBase {
     @Autowired
     lateinit var deliusUserAspect: DeliusUserAspect
 
-    @Value("\${messaging.producer.topic}")
+    @Value($$"${messaging.producer.topic}")
     lateinit var topicName: String
 
     @Autowired

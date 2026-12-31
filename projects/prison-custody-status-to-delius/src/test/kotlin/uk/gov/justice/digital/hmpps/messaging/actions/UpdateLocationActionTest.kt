@@ -16,8 +16,6 @@ import org.mockito.kotlin.any
 import org.mockito.kotlin.eq
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
-import org.springframework.data.repository.findByIdOrNull
-import org.testcontainers.shaded.org.bouncycastle.oer.its.ieee1609dot2dot1.AdditionalParams.original
 import uk.gov.justice.digital.hmpps.data.generator.*
 import uk.gov.justice.digital.hmpps.data.generator.EventGenerator.custodialEvent
 import uk.gov.justice.digital.hmpps.data.generator.EventGenerator.previouslyReleasedEvent
@@ -37,7 +35,7 @@ import uk.gov.justice.digital.hmpps.messaging.PrisonerMovement.Type.RELEASED
 import uk.gov.justice.digital.hmpps.messaging.PrisonerMovement.Type.TRANSFERRED
 import uk.gov.justice.digital.hmpps.messaging.PrisonerMovementContext
 import java.time.ZonedDateTime
-import java.util.Optional
+import java.util.*
 
 @ExtendWith(MockitoExtension::class)
 internal class UpdateLocationActionTest {
@@ -140,7 +138,7 @@ internal class UpdateLocationActionTest {
             custody.disposal.event.person.nomsNumber,
             InstitutionGenerator.DEFAULT.nomisCdeCode!!,
             "OUT",
-            PrisonerMovement.Type.RELEASED,
+            RELEASED,
             "",
             ZonedDateTime.now().minusDays(1)
         )

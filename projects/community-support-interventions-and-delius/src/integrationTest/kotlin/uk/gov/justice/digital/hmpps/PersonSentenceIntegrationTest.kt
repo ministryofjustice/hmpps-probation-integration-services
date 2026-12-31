@@ -8,11 +8,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.get
 import uk.gov.justice.digital.hmpps.controller.model.CodeAndDescription
-import uk.gov.justice.digital.hmpps.controller.model.CommunityManager
-import uk.gov.justice.digital.hmpps.controller.model.CommunityOffenderManager
-import uk.gov.justice.digital.hmpps.controller.model.Name
 import uk.gov.justice.digital.hmpps.controller.model.OffenceAndSentenceDetail
-import uk.gov.justice.digital.hmpps.data.generator.CommunityManagerGenerator
 import uk.gov.justice.digital.hmpps.data.generator.DisposalGenerator
 import uk.gov.justice.digital.hmpps.data.generator.OffenceGenerator
 import uk.gov.justice.digital.hmpps.data.generator.PersonGenerator

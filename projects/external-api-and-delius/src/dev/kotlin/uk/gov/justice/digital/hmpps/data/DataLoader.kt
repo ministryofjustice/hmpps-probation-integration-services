@@ -82,7 +82,7 @@ class DataLoader(dataManager: DataManager) : BaseDataLoader(dataManager) {
         save(DataGenerator.DEFAULT_LAU)
         save(DataGenerator.DEFAULT_TEAM)
         save(DataGenerator.JOHN_SMITH)
-        save(DataGenerator.JS_USER)
+        save(JS_USER)
         save(DataGenerator.PERSON)
         save(DataGenerator.PERSON_2)
         save(DataGenerator.PERSON_MANAGER)

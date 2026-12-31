@@ -187,7 +187,7 @@ object ContactGenerator {
         outcome = ACCEPTABLE_ABSENCE,
         notes = """
             Comment added by Harry Kane on 29/10/2024 at 14:39
-            ${LONG_NOTE}
+            $LONG_NOTE
             ---------------------------------------------------------
             Comment added by Tom Brady on 29/10/2024 at 14:56
             was on holiday
@@ -371,7 +371,7 @@ object ContactGenerator {
 
     val UPDATABLE_CONTACT = generateContact(
         person = PersonGenerator.UPDATE_PERSON,
-        contactType = ContactGenerator.EMAIL_POP_CT,
+        contactType = EMAIL_POP_CT,
         startDateTime = ZonedDateTime.of(LocalDate.now().atTime(10, 0), EuropeLondon),
         notes = "Original notes",
         staff = DEFAULT_STAFF,
@@ -382,7 +382,7 @@ object ContactGenerator {
     // Uses APPT_CT_1 (code "C089") which is NOT in CreateContact.Type — invalid for update
     val NON_UPDATABLE_CONTACT = generateContact(
         person = PersonGenerator.UPDATE_PERSON,
-        contactType = ContactGenerator.APPT_CT_1,
+        contactType = APPT_CT_1,
         startDateTime = ZonedDateTime.of(LocalDate.now().atTime(11, 0), EuropeLondon),
         staff = DEFAULT_STAFF,
         team = DEFAULT_TEAM,

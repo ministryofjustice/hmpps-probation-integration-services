@@ -3,7 +3,7 @@ package uk.gov.justice.digital.hmpps.controller
 import uk.gov.justice.digital.hmpps.integrations.oasys.Level
 import uk.gov.justice.digital.hmpps.integrations.oasys.PniCalculation.Type
 
-data class PniCalculation(
+data class PniCalculationModel(
     val sexDomain: LevelScore,
     val thinkingDomain: LevelScore,
     val relationshipDomain: LevelScore,

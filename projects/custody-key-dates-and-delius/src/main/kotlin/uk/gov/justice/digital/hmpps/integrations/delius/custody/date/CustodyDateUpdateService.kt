@@ -154,7 +154,7 @@ class CustodyDateUpdateService(
             if (!dryRun) {
                 keyDateRepository.saveAll(changes)
                 // Create a contact for each updated sentence
-                changes.groupBy { it.custody!! }.forEach { (custody, dates) ->
+                changes.groupBy { it.custody!! }.forEach { [custody, dates] ->
                     contactService.createForKeyDateChanges(custody, dates)
                 }
             }

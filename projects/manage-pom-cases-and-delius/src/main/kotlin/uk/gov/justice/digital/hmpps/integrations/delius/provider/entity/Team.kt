@@ -29,8 +29,8 @@ class Team(
     val id: Long
 ) {
     companion object {
-        val POM_SUFFIX = "POM"
-        val UNALLOCATED_SUFFIX = "ALL"
+        const val POM_SUFFIX = "POM"
+        const val UNALLOCATED_SUFFIX = "ALL"
     }
 }
 

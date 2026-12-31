@@ -42,7 +42,7 @@ class UpdateLocationAction(
 
     @Transactional
     override fun accept(context: PrisonerMovementContext): ActionResult {
-        val (prisonerMovement, original) = context
+        val [prisonerMovement, original] = context
         val result = checkPreconditions(prisonerMovement, original)
         if (result != null) return result
 

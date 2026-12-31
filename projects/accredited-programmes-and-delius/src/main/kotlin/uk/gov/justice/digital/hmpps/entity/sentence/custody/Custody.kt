@@ -22,19 +22,19 @@ class Custody(
     val postSentenceSupervisionRequirements: List<PssRequirement>,
 
     @OneToMany(mappedBy = "custody")
-    @SQLRestriction("key_date_type_id in (select t.standard_reference_list_id from r_standard_reference_list t where t.code_value = '${KeyDate.Companion.POST_SENTENCE_SUPERVISION_END_DATE}')")
+    @SQLRestriction("key_date_type_id in (select t.standard_reference_list_id from r_standard_reference_list t where t.code_value = '${KeyDate.POST_SENTENCE_SUPERVISION_END_DATE}')")
     val postSentenceSupervisionEndDate: List<KeyDate>,
 
     @OneToMany(mappedBy = "custody")
-    @SQLRestriction("key_date_type_id in (select t.standard_reference_list_id from r_standard_reference_list t where t.code_value = '${KeyDate.Companion.PROBATION_RESET_DATE}')")
+    @SQLRestriction("key_date_type_id in (select t.standard_reference_list_id from r_standard_reference_list t where t.code_value = '${KeyDate.PROBATION_RESET_DATE}')")
     val probationResetDate: List<KeyDate>,
 
     @OneToMany(mappedBy = "custody")
-    @SQLRestriction("key_date_type_id in (select t.standard_reference_list_id from r_standard_reference_list t where t.code_value = '${KeyDate.Companion.LICENCE_EXPIRY_DATE}')")
+    @SQLRestriction("key_date_type_id in (select t.standard_reference_list_id from r_standard_reference_list t where t.code_value = '${KeyDate.LICENCE_EXPIRY_DATE}')")
     val licenceEndDate: List<KeyDate>,
 
     @OneToMany(mappedBy = "custody")
-    @SQLRestriction("key_date_type_id in (select t.standard_reference_list_id from r_standard_reference_list t where t.code_value = '${KeyDate.Companion.FINAL_THIRD_START_DATE}')")
+    @SQLRestriction("key_date_type_id in (select t.standard_reference_list_id from r_standard_reference_list t where t.code_value = '${KeyDate.FINAL_THIRD_START_DATE}')")
     val finalThirdStartDate: List<KeyDate>,
 
     @OneToOne

@@ -7,7 +7,7 @@ import java.time.LocalDate
 
 @MappedSuperclass
 @Immutable
-open class PersonalContactBase(
+class PersonalContactBase(
     @Id
     @Column(name = "personal_contact_id")
     val id: Long = 0,

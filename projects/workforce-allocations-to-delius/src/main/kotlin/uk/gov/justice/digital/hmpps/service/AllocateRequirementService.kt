@@ -94,7 +94,7 @@ class AllocateRequirementService(
                 populate(allocationDetail.createdDate, ts, activeRequirementManager)
             }
 
-            val (activeOM, newOM) = updateDateTimes(activeRequirementManager, newRequirementManager)
+            val [activeOM, newOM] = updateDateTimes(activeRequirementManager, newRequirementManager)
 
             contactRepository.save(
                 createTransferContact(

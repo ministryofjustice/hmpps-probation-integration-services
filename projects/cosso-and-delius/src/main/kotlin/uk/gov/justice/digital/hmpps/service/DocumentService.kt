@@ -105,7 +105,7 @@ class DocumentService(
         } ?: throw NotFoundException("Document", "externalReference", urn)
     }
 
-    private fun uk.gov.justice.digital.hmpps.entity.DocumentEntity.toMultipart(file: ByteArray) =
+    private fun DocumentEntity.toMultipart(file: ByteArray) =
         MultipartBodyBuilder().apply {
             part("CRN", person.crn, MediaType.TEXT_PLAIN)
             part("fileName", name, MediaType.TEXT_PLAIN)

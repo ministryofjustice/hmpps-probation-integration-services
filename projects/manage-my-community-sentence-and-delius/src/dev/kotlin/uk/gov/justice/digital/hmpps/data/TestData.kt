@@ -436,7 +436,7 @@ object TestData {
             length = 10,
             disposal = SentenceData.UPW_CONCURRENT_DISPOSAL,
             mainCategory = UPW_REQUIREMENT_CATEGORY,
-            subCategory = ReferenceData.UPW_REGULAR_REQUIREMENT_SUBCATEGORY,
+            subCategory = UPW_REGULAR_REQUIREMENT_SUBCATEGORY,
             lastUpdatedDatetime = ZonedDateTime.of(2026, 4, 6, 10, 0, 0, 0, ZoneId.of("UTC")),
         )
         val UPW_CONCURRENT_ADDITIONAL_REQUIREMENT = Requirement(

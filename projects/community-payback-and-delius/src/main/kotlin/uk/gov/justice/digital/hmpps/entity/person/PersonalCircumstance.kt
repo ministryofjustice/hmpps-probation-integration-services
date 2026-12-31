@@ -1,18 +1,11 @@
 package uk.gov.justice.digital.hmpps.entity.person
 
-import jakarta.persistence.Column
-import jakarta.persistence.Convert
-import jakarta.persistence.Entity
-import jakarta.persistence.Id
-import jakarta.persistence.JoinColumn
-import jakarta.persistence.ManyToOne
-import jakarta.persistence.Table
+import jakarta.persistence.*
 import org.hibernate.annotations.Immutable
 import org.hibernate.type.NumericBooleanConverter
 import org.hibernate.type.YesNoConverter
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
-import org.springframework.data.repository.query.Param
 import java.time.ZonedDateTime
 
 @Entity
@@ -41,7 +34,7 @@ class PersonalCircumstance(
     @Column(name = "end_date")
     val endDate: ZonedDateTime? = null,
 
-    @jakarta.persistence.Lob
+    @Lob
     @Column(name = "notes")
     val notes: String? = null,
 

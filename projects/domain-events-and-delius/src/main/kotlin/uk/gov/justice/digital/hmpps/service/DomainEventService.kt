@@ -21,7 +21,7 @@ import java.time.format.DateTimeFormatter.ISO_ZONED_DATE_TIME
 
 @Service
 class DomainEventService(
-    @Value("\${poller.batch-size:50}")
+    @Value($$"${poller.batch-size:50}")
     private val batchSize: Int,
     private val objectMapper: ObjectMapper,
     private val domainEventRepository: DomainEventRepository,

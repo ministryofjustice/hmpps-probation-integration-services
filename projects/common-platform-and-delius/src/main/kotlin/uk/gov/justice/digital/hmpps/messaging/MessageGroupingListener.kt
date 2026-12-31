@@ -14,16 +14,16 @@ import uk.gov.justice.digital.hmpps.listener.AwsNotificationListener
 
 @Component
 @Conditional(AwsCondition::class)
-@ConditionalOnExpression("\${messaging.consumer.enabled:true} and '\${messaging.consumer.court-message-queue:}' != ''")
+@ConditionalOnExpression($$"${messaging.consumer.enabled:true} and '${messaging.consumer.court-message-queue:}' != ''")
 class MessageGroupingListener(
     handler: MessageGroupingHandler,
     objectMapper: ObjectMapper,
     taskScheduler: SimpleAsyncTaskScheduler,
-    @Value("\${messaging.consumer.court-message-queue}") private val queueName: String,
-    @Value("\${messaging.consumer.visibility.extensionInterval:15}") private val visibilityExtensionInterval: Long
+    @Value($$"${messaging.consumer.court-message-queue}") queueName: String,
+    @Value($$"${messaging.consumer.visibility.extensionInterval:15}") visibilityExtensionInterval: Long
 ) : AwsNotificationListener(handler, objectMapper, taskScheduler, queueName, visibilityExtensionInterval) {
     @SentryTransaction(operation = "messaging")
-    @SqsListener("\${messaging.consumer.court-message-queue}")
+    @SqsListener($$"${messaging.consumer.court-message-queue}")
     override fun receive(message: String, visibility: Visibility?) {
         super.receive(message, visibility)
     }

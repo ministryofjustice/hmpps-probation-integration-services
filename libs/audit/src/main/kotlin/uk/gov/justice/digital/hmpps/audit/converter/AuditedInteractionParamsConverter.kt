@@ -14,7 +14,7 @@ class AuditedInteractionParamsConverter : AttributeConverter<AuditedInteraction.
         var params = AuditedInteraction.Parameters()
         if (dbData !== null) {
             val args = dbData.split(",")
-                .filter { it.contains("^.+=.+\$".toRegex()) }
+                .filter { it.contains("^.+=.+$".toRegex()) }
                 .associate {
                     it.substringBefore("=").trim() to it.substringAfter("=")
                         .replace("'", "")

@@ -89,7 +89,7 @@ internal class MessagingIntegrationTest @Autowired constructor(
 
     @Test
     fun `psr is created`() {
-        val previousCompletedDate = setPreviousCompletedDate()
+        setPreviousCompletedDate()
         resetExternalStatus()
         val notification = prepEvent("pre-sentence-report-created", wireMockServer.port())
 
@@ -113,7 +113,6 @@ internal class MessagingIntegrationTest @Autowired constructor(
         assertThat(document.externalStatus).isEqualTo("EXISTING_STATUS")
         assertThat(document.lastSaved).isCloseTo(ZonedDateTime.now(), within(1, ChronoUnit.SECONDS))
         assertThat(document.lastUpdatedUserId).isEqualTo(UserGenerator.TEST_USER.id)
-        val courtReport = courtReportRepository.findById(FINAL_DOCUMENT.courtReport.id).get()
 
         wireMockServer.verify(
             postRequestedFor(urlEqualTo("/alfresco/uploadnew"))

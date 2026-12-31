@@ -139,7 +139,7 @@ internal class IntegrationTest(
         assertThat(
             res.pniCalculation,
             equalTo(
-                PniCalculation(
+                PniCalculationModel(
                     LevelScore(Level.L, 0),
                     LevelScore(Level.M, 1),
                     LevelScore(Level.M, 1),
@@ -157,7 +157,7 @@ internal class IntegrationTest(
         assertThat(
             res.assessment,
             equalTo(
-                PniAssessment(
+                PniAssessmentModel(
                     id = 3875025120,
                     ldc = Ldc.from(0, 2),
                     ldcMessage = null,
@@ -217,7 +217,7 @@ internal class IntegrationTest(
         assertThat(
             res.assessment,
             equalTo(
-                PniAssessment(
+                PniAssessmentModel(
                     id = 3875025120,
                     ldc = Ldc.from(0, 2),
                     ldcMessage = null,

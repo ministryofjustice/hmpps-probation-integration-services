@@ -7,7 +7,7 @@ import uk.gov.justice.digital.hmpps.message.Notification
 
 @Component
 class ProbationCaseEngagementCreatedEnhancement(
-    @Value("\${domain-events.base-url}") private val baseUrl: String
+    @Value($$"${domain-events.base-url}") private val baseUrl: String
 ) : Enhancement {
     override val eventType = EnhancedEventType.ProbationCaseEngagementCreated
 

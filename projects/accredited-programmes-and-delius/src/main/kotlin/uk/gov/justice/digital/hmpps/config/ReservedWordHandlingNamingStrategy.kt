@@ -11,7 +11,7 @@ import org.hibernate.engine.jdbc.env.spi.JdbcEnvironment
 class ReservedWordHandlingNamingStrategy : PhysicalNamingStrategySnakeCaseImpl() {
     override fun toPhysicalColumnName(logicalName: Identifier?, jdbcEnvironment: JdbcEnvironment?): Identifier? {
         return if (logicalName?.canonicalName == "system_user") {
-            Identifier("SYSTEM_USER", true);
+            Identifier("SYSTEM_USER", true)
         } else super.toPhysicalColumnName(logicalName, jdbcEnvironment)
     }
 }

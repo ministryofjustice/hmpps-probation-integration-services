@@ -17,5 +17,5 @@ interface EventRepository : JpaRepository<Event, Long> {
             "additionalOffences.offence",
         ],
     )
-    fun findByPerson_Id(personId: Long): List<Event>
+    fun findByPersonId(personId: Long): List<Event>
 }

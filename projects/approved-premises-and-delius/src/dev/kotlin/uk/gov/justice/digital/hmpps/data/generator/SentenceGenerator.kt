@@ -1,8 +1,8 @@
 package uk.gov.justice.digital.hmpps.data.generator
 
 import uk.gov.justice.digital.hmpps.integrations.delius.approvedpremises.referral.entity.Event
-import uk.gov.justice.digital.hmpps.integrations.delius.entity.Disposal
-import uk.gov.justice.digital.hmpps.integrations.delius.entity.DisposalType
+import uk.gov.justice.digital.hmpps.integrations.delius.disposal.Disposal
+import uk.gov.justice.digital.hmpps.integrations.delius.disposal.DisposalType
 import java.time.LocalDate
 
 object SentenceGenerator {

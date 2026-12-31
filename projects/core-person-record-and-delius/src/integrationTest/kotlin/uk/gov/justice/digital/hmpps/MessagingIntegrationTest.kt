@@ -32,8 +32,8 @@ import java.util.*
 
 @SpringBootTest
 internal class MessagingIntegrationTest @Autowired constructor(
-    @Value("\${messaging.consumer.queue}") private val queueName: String,
-    @Value("\${messaging.producer.topic}") private val topicName: String,
+    @Value($$"${messaging.consumer.queue}") private val queueName: String,
+    @Value($$"${messaging.producer.topic}") private val topicName: String,
     private val channelManager: HmppsChannelManager,
     private val addressRepository: AddressRepository,
     private val jdbcTemplate: JdbcTemplate,

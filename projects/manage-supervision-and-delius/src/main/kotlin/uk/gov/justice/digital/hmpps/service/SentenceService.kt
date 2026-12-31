@@ -61,7 +61,7 @@ class SentenceService(
 
     fun getProbationHistory(crn: String): History {
         val person = personRepository.getPerson(crn)
-        val (activeEvents, inactiveEvents) = eventRepository.findSentencesByPersonId(person.id)
+        val [activeEvents, inactiveEvents] = eventRepository.findSentencesByPersonId(person.id)
             .partition { !it.isInactiveEvent() }
 
         return History(

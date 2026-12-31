@@ -3,8 +3,8 @@ package uk.gov.justice.digital.hmpps
 import com.github.tomakehurst.wiremock.WireMockServer
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.beans.factory.annotation.Value
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
 import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
 import org.springframework.test.context.bean.override.mockito.MockitoBean
 import org.springframework.test.web.servlet.MockMvc
 import uk.gov.justice.digital.hmpps.integrations.delius.RequirementRepository
@@ -14,7 +14,7 @@ import uk.gov.justice.digital.hmpps.telemetry.TelemetryService
 @AutoConfigureMockMvc
 @SpringBootTest
 internal class BaseIntegrationTest {
-    @Value("\${messaging.consumer.queue}")
+    @Value($$"${messaging.consumer.queue}")
     internal lateinit var queueName: String
 
     @Autowired

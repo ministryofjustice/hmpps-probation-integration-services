@@ -9,11 +9,11 @@ import uk.gov.justice.digital.hmpps.data.generator.personalDetails.PersonDetails
 import uk.gov.justice.digital.hmpps.datetime.EuropeLondon
 import uk.gov.justice.digital.hmpps.integrations.delius.caseload.entity.Caseload
 import uk.gov.justice.digital.hmpps.integrations.delius.caseload.entity.CaseloadPerson
-import uk.gov.justice.digital.hmpps.integrations.delius.personalDetails.entity.CaseAllocation
 import uk.gov.justice.digital.hmpps.integrations.delius.compliance.Nsi
 import uk.gov.justice.digital.hmpps.integrations.delius.compliance.NsiStatus
 import uk.gov.justice.digital.hmpps.integrations.delius.compliance.NsiType
 import uk.gov.justice.digital.hmpps.integrations.delius.overview.entity.*
+import uk.gov.justice.digital.hmpps.integrations.delius.personalDetails.entity.CaseAllocation
 import uk.gov.justice.digital.hmpps.integrations.delius.referencedata.entity.ReferenceData
 import uk.gov.justice.digital.hmpps.integrations.delius.risk.DeRegistration
 import uk.gov.justice.digital.hmpps.integrations.delius.risk.RegistrationReview
@@ -252,7 +252,7 @@ object PersonGenerator {
     val REGISTER_TYPE_2 = generateRegisterType("CODE2", "Domestic Abuse Perpetrator", "Red")
     val MAPPA_TYPE = generateRegisterType("MAPP", "Mappa", "Green")
 
-    val riskNotes = """
+    const val riskNotes = """
             Risk Notes 1
             ---------------------------------------------------------
             Risk Notes 2
@@ -279,7 +279,7 @@ object PersonGenerator {
         LocalDate.now().minusDays(2), "Most recent Notes", ZonedDateTime.now().minusDays(1)
     )
 
-    val deRegistrationRiskNotes = """
+    const val deRegistrationRiskNotes = """
             Comment added by Alan Shearer on 23/04/2024 at 14:45
             My note
             ---------------------------------------------------------

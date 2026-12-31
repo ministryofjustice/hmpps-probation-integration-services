@@ -59,5 +59,5 @@ class Dataset(
 }
 
 interface ReferenceDataRepository : JpaRepository<ReferenceData, Long> {
-    fun findAllByDataset_CodeOrderByCode(code: String): List<ReferenceData>
+    fun findAllByDatasetCodeOrderByCode(code: String): List<ReferenceData>
 }

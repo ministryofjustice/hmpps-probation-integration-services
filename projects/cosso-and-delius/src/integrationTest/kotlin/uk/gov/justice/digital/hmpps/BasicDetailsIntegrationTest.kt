@@ -34,7 +34,7 @@ internal class BasicDetailsIntegrationTest @Autowired constructor(
         assertThat(result.name.surname).isEqualTo("Jones")
         assertThat(result.title).isEqualTo("Mr")
         assertThat(result.name.middleName).isEqualTo("Tom Billy")
-        assertThat(result.addresses.get(0).status).isEqualTo("Main")
+        assertThat(result.addresses[0].status).isEqualTo("Main")
     }
 
     @Test
@@ -48,7 +48,6 @@ internal class BasicDetailsIntegrationTest @Autowired constructor(
     @Test
     fun `person with crn not found throws not found`() {
         val crn = "X123458"
-        val username = "J0nSm17h"
         mockMvc.get("/basic-details/$crn") { withToken() }
             .andExpect { status { isNotFound() } }
     }

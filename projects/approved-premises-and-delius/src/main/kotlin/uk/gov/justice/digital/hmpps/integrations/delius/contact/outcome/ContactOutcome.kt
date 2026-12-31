@@ -18,8 +18,8 @@ class ContactOutcome(
     val code: String
 ) {
     companion object {
-        val AP_DEPARTED_PREFIX = "AP_"
-        val AP_NON_ARRIVAL_PREFIX = "AP-"
+        const val AP_DEPARTED_PREFIX = "AP_"
+        const val AP_NON_ARRIVAL_PREFIX = "AP-"
     }
 }
 

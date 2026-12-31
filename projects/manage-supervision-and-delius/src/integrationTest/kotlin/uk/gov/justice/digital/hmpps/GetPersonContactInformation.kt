@@ -41,6 +41,6 @@ class GetPersonContactInformation : IntegrationTestBase() {
     }
 
     companion object {
-        val URL_TO_TEST = "/case/{crn}/contact-information"
+        const val URL_TO_TEST = "/case/{crn}/contact-information"
     }
 }

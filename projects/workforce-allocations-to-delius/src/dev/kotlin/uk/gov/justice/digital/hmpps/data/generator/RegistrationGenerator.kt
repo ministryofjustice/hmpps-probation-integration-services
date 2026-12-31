@@ -43,11 +43,11 @@ object DeRegistrationGenerator {
 }
 
 object RegisterTypeGenerator {
-    val ROSH = "Rosh"
-    val ALERTS = "Alerts"
-    val SAFEGUARDING = "Safeguarding"
-    val INFORMATION = "Information"
-    val PUBLIC_PROTECTION = "Public Protection"
+    const val ROSH = "Rosh"
+    const val ALERTS = "Alerts"
+    const val SAFEGUARDING = "Safeguarding"
+    const val INFORMATION = "Information"
+    const val PUBLIC_PROTECTION = "Public Protection"
 
     val ROSH_FLAG = generateRiskFlag("1", ROSH)
     val ALERTS_FLAG = generateRiskFlag("2", ALERTS)

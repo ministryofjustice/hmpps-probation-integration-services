@@ -52,7 +52,7 @@ internal class HandlerTest {
     @Test
     fun `should update v2 tier`() {
         givenFeatureFlags(phase1Enabled = false, phase2Enabled = false)
-        val (tier2Calculation, tier3Calculation) = givenTierCalculations()
+        val [tier2Calculation, tier3Calculation] = givenTierCalculations()
         givenActiveEvents()
 
         // When the message is received
@@ -72,7 +72,7 @@ internal class HandlerTest {
     @Test
     fun `should update v3 tier column and use v2 tier when phase 1 is enabled`() {
         givenFeatureFlags(phase1Enabled = true, phase2Enabled = false)
-        val (tier2Calculation, tier3Calculation) = givenTierCalculations()
+        val [tier2Calculation, tier3Calculation] = givenTierCalculations()
         givenActiveEvents()
 
         handler.handle(message)
@@ -90,7 +90,7 @@ internal class HandlerTest {
     @Test
     fun `should use v3 tier when phase 2 is enabled`() {
         givenFeatureFlags(phase1Enabled = false, phase2Enabled = true)
-        val (tier2Calculation, tier3Calculation) = givenTierCalculations()
+        val [tier2Calculation, tier3Calculation] = givenTierCalculations()
         givenActiveEvents()
 
         handler.handle(message)
@@ -103,7 +103,7 @@ internal class HandlerTest {
     @Test
     fun `should update v3 tier column and use v3 tier when both phases are enabled`() {
         givenFeatureFlags(phase1Enabled = true, phase2Enabled = true)
-        val (tier2Calculation, tier3Calculation) = givenTierCalculations()
+        val [tier2Calculation, tier3Calculation] = givenTierCalculations()
         givenActiveEvents()
 
         handler.handle(message)

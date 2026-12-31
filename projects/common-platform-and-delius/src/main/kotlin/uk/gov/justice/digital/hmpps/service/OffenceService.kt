@@ -1,11 +1,11 @@
 package uk.gov.justice.digital.hmpps.service
 
-import tools.jackson.dataformat.csv.CsvMapper
-import tools.jackson.dataformat.csv.CsvSchema
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Service
 import software.amazon.awssdk.services.s3.S3Client
 import software.amazon.awssdk.services.s3.model.GetObjectRequest
+import tools.jackson.dataformat.csv.CsvMapper
+import tools.jackson.dataformat.csv.CsvSchema
 import uk.gov.justice.digital.hmpps.dto.OffenceAndPlea
 import uk.gov.justice.digital.hmpps.integrations.client.ManageOffencesClient
 import uk.gov.justice.digital.hmpps.integrations.client.OffencePriority
@@ -17,7 +17,7 @@ class OffenceService(
     private val manageOffencesClient: ManageOffencesClient,
     private val telemetryService: TelemetryService,
     private val s3Client: S3Client,
-    @Value("\${s3.bucket.name}") private val bucketName: String
+    @Value($$"${s3.bucket.name}") private val bucketName: String
 ) {
     val priorityMap: Map<String, Int> by lazy { readOffencePrioritiesFromS3() }
 

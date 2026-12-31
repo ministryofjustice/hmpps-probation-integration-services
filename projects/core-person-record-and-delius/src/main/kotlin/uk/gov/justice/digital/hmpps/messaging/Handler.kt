@@ -30,20 +30,16 @@ class Handler(
     override fun handle(notification: Notification<HmppsDomainEvent>) = with(notification.message) {
         telemetryService.notificationReceived(notification)
         when (notification.eventType) {
-            DELIUS_ADDRESS_CREATED ->
-                addressService.linkAddress(crn, deliusId)
+            DELIUS_ADDRESS_CREATED -> addressService.linkAddress(crn, deliusId)
 
-            ADDRESS_CREATED -> if (notification.isNotSourcedFromDelius)
-                addressService.createAddress(crn, cprId)
-                    ?.also { notifier.addressCreated(crn, cprId, it) }
+            ADDRESS_CREATED if notification.isNotSourcedFromDelius -> addressService.createAddress(crn, cprId)
+                ?.also { notifier.addressCreated(crn, cprId, it) }
 
-            ADDRESS_UPDATED -> if (notification.isNotSourcedFromDelius)
-                addressService.updateAddress(crn, cprId)
-                    .also { notifier.addressUpdated(crn, cprId, it) }
+            ADDRESS_UPDATED if notification.isNotSourcedFromDelius -> addressService.updateAddress(crn, cprId)
+                .also { notifier.addressUpdated(crn, cprId, it) }
 
-            ADDRESS_DELETED -> if (notification.isNotSourcedFromDelius)
-                addressService.deleteAddress(crn, cprId)
-                    ?.also { notifier.addressDeleted(crn, cprId, it) }
+            ADDRESS_DELETED if notification.isNotSourcedFromDelius -> addressService.deleteAddress(crn, cprId)
+                ?.also { notifier.addressDeleted(crn, cprId, it) }
         }
     }
 

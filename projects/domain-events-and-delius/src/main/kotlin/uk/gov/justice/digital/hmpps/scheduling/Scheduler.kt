@@ -8,7 +8,7 @@ import uk.gov.justice.digital.hmpps.service.DomainEventService
 @Service
 class Scheduler(private val service: DomainEventService) {
     @Transactional
-    @Scheduled(fixedDelayString = "\${poller.fixed-delay:100}")
+    @Scheduled(fixedDelayString = $$"${poller.fixed-delay:100}")
     fun poll() {
         service.getDeltas()
             .also(service::publishAll)

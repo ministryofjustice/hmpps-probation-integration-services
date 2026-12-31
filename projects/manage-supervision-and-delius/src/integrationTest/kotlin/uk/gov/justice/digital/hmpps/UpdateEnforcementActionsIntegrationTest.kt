@@ -82,7 +82,6 @@ class UpdateEnforcementActionsIntegrationTest : IntegrationTestBase() {
         val secondActionCode = UpdateContactOutcomeGenerator.ENFORCEMENT_ACTION_2.code
         val expectedContactTypeCode = UpdateContactOutcomeGenerator.CONTACT_TYPE.code
 
-        val enforcementCountBefore = enforcementRepository.findAll().count { it.contact.id == contactId }
         val linkedContactCountBefore = contactRepository.findByLinkedContactIdOrderByDateDesc(contactId)
             .count { it.type.code == expectedContactTypeCode }
 
@@ -178,8 +177,8 @@ class UpdateEnforcementActionsIntegrationTest : IntegrationTestBase() {
             entityManager.clear()
             enforcementRepository.findAll().filter { it.contact.id == contactId }
         }
-        assertThat(enforcementsAfter?.size, equalTo(1))
-        assertThat(enforcementsAfter?.get(0)?.action?.code, equalTo(actionCode))
+        assertThat(enforcementsAfter.size, equalTo(1))
+        assertThat(enforcementsAfter[0].action?.code, equalTo(actionCode))
 
         val updatedContact = contactRepository.findById(contactId).get()
         assertThat(updatedContact.latestEnforcementAction?.code, equalTo(actionCode))
@@ -205,9 +204,9 @@ class UpdateEnforcementActionsIntegrationTest : IntegrationTestBase() {
             entityManager.clear()
             enforcementRepository.findAll().filter { it.contact.id == contactId }
         }
-        assertThat(enforcementsAfter?.size, equalTo(1))
+        assertThat(enforcementsAfter.size, equalTo(1))
         assertThat(
-            enforcementsAfter?.get(0)?.action?.code,
+            enforcementsAfter[0].action?.code,
             equalTo(UpdateContactOutcomeGenerator.ENFORCEMENT_ACTION.code)
         )
     }

@@ -113,42 +113,37 @@ class UserDiaryIntegrationTest : IntegrationTestBase() {
     @Test
     fun `sort works for sentence description`() {
         val user = USER
-        val response =
-            mockMvc.get("/user/${user.username}/schedule/upcoming?sortBy=sentence") { withToken() }
-                .andExpect { status { isOk() } }
-                .andReturn().response.contentAsJson<UserDiary>()
+        mockMvc.get("/user/${user.username}/schedule/upcoming?sortBy=sentence") { withToken() }
+            .andExpect { status { isOk() } }
+            .andReturn().response.contentAsJson<UserDiary>()
     }
 
     @Test
     fun `sort works for appointment description no-outcome`() {
         val user = USER
-        val response =
-            mockMvc.get("/user/${user.username}/schedule/no-outcome?sortBy=appointment") { withToken() }
-                .andExpect { status { isOk() } }
+        mockMvc.get("/user/${user.username}/schedule/no-outcome?sortBy=appointment") { withToken() }
+            .andExpect { status { isOk() } }
     }
 
     @Test
     fun `sort works for sentence description no-outcome`() {
         val user = USER
-        val response =
-            mockMvc.get("/user/${user.username}/schedule/no-outcome?sortBy=sentence") { withToken() }
-                .andExpect { status { isOk() } }
+        mockMvc.get("/user/${user.username}/schedule/no-outcome?sortBy=sentence") { withToken() }
+            .andExpect { status { isOk() } }
     }
 
     @Test
     fun `sort works for name no-outcome`() {
         val user = USER
-        val response =
-            mockMvc.get("/user/${user.username}/schedule/no-outcome?sortBy=name") { withToken() }
-                .andExpect { status { isOk() } }
+        mockMvc.get("/user/${user.username}/schedule/no-outcome?sortBy=name") { withToken() }
+            .andExpect { status { isOk() } }
     }
 
     @Test
     fun `sort works for dob no-outcome`() {
         val user = USER
-        val response =
-            mockMvc.get("/user/${user.username}/schedule/no-outcome?sortBy=dob") { withToken() }
-                .andExpect { status { isOk() } }
+        mockMvc.get("/user/${user.username}/schedule/no-outcome?sortBy=dob") { withToken() }
+            .andExpect { status { isOk() } }
     }
 
     @Test

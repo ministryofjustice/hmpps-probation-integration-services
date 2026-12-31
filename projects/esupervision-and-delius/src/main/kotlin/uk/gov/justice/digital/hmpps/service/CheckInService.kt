@@ -32,7 +32,7 @@ class CheckInService(
     private val contactOutcomeRepository: ContactOutcomeRepository,
     private val contactRepository: ContactRepository,
     private val personRepository: PersonRepository,
-    @Value("\${sentry.environment}") private val env: String,
+    @Value($$"${sentry.environment}") private val env: String,
 ) : AuditableService(auditedInteractionService) {
     fun receiveCheckIn(domainEvent: HmppsDomainEvent) {
         val detail = domainEvent.getDetail()

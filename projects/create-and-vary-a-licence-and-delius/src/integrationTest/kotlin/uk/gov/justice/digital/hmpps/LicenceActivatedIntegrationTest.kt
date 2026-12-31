@@ -34,7 +34,7 @@ import java.time.ZonedDateTime
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 class LicenceActivatedIntegrationTest @Autowired constructor(
-    @Value("\${messaging.consumer.queue}")
+    @Value($$"${messaging.consumer.queue}")
     internal val queueName: String,
     internal val channelManager: HmppsChannelManager,
     internal val wireMockServer: WireMockServer,

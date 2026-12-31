@@ -86,7 +86,6 @@ internal class ReleaseActionTest {
     @MethodSource("nonReleasableStatuses")
     fun `unable to release if not in releasable state`(statusCode: CustodialStatusCode) {
         val event = EventGenerator.custodialEvent(PersonGenerator.RELEASABLE, InstitutionGenerator.DEFAULT, statusCode)
-        val custody = event.disposal!!.custody!!
         val prisonerMovement = PrisonerMovement.Released(
             event.person.nomsNumber,
             InstitutionGenerator.DEFAULT.nomisCdeCode!!,
@@ -113,7 +112,6 @@ internal class ReleaseActionTest {
             CustodialStatusCode.IN_CUSTODY,
             disposalCode = DisposalType.Code.COMMITTAL_PSSR_BREACH.value
         ).withManager()
-        val custody = event.disposal!!.custody!!
         val prisonerMovement = PrisonerMovement.Released(
             event.person.nomsNumber,
             InstitutionGenerator.DEFAULT.nomisCdeCode!!,
@@ -137,7 +135,6 @@ internal class ReleaseActionTest {
     fun `uses delius institution if not provided or not found`() {
         val event =
             EventGenerator.custodialEvent(PersonGenerator.RELEASABLE, InstitutionGenerator.DEFAULT).withManager()
-        val custody = event.disposal!!.custody!!
         val prisonerMovement = PrisonerMovement.Released(
             event.person.nomsNumber,
             "NonExistent",
@@ -192,7 +189,6 @@ internal class ReleaseActionTest {
     fun `can create release even if no custody institution set`() {
         val event =
             EventGenerator.custodialEvent(PersonGenerator.RELEASABLE, null).withManager()
-        val custody = event.disposal!!.custody!!
         val prisonerMovement = PrisonerMovement.Released(
             event.person.nomsNumber,
             "UNK",

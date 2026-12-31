@@ -138,11 +138,11 @@ class Person(
     val partitionAreaId: Long = 0L
 ) {
     companion object {
-        val FORENAME = Person::forename.name
-        val SURNAME = Person::surname.name
-        val DOB = Person::dateOfBirth.name
-        val PNC = Person::pncNumber.name
-        val CRO = Person::croNumber.name
+        const val FORENAME = Person::forename.name
+        const val SURNAME = Person::surname.name
+        const val DOB = Person::dateOfBirth.name
+        const val PNC = Person::pncNumber.name
+        const val CRO = Person::croNumber.name
     }
 }
 

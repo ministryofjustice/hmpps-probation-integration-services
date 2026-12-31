@@ -30,7 +30,7 @@ import uk.gov.justice.digital.hmpps.messaging.ActionResult
 import uk.gov.justice.digital.hmpps.messaging.PrisonerMovement
 import uk.gov.justice.digital.hmpps.messaging.PrisonerMovementContext
 import java.time.ZonedDateTime
-import java.util.Optional
+import java.util.*
 
 @ExtendWith(MockitoExtension::class)
 internal class UpdateStatusActionTest {
@@ -81,7 +81,7 @@ internal class UpdateStatusActionTest {
     @Test
     fun `hospital release when released in delius results in recall status`() {
         val person = PersonGenerator.generate("R1234CL")
-        val custody = EventGenerator.previouslyReleasedEvent(
+        val custody = previouslyReleasedEvent(
             person,
             InstitutionGenerator.STANDARD_INSTITUTIONS[InstitutionCode.IN_COMMUNITY]
         ).disposal!!.custody!!

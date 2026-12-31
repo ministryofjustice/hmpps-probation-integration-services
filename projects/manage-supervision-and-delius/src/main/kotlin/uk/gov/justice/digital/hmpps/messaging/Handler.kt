@@ -37,7 +37,7 @@ class Handler(
             "probation.appointment.sms-sent-to-pop" -> {
                 val crn = notification.message.personReference.findCrn().orNotFoundBy("id", notification.id)
                 val smsDetails = detailService.getDetail<SmsDetail>(notification.message)
-                val relatedAppointment = appointmentRepository.findAppointmentByPerson_CrnAndExternalReference(
+                val relatedAppointment = appointmentRepository.findAppointmentByPersonCrnAndExternalReference(
                     crn = crn,
                     externalReference = smsDetails.deliusExternalReference
                 ).orNotFoundBy("appointmentExternalReference", smsDetails.deliusExternalReference)

@@ -101,22 +101,25 @@ class CaseDetailsService(
                     riskColour = it.type.riskColour
                 )
             },
-            sentence = if (event.mainOffence != null && event.disposal != null) {
-                Sentence(
-                    startDate = event.disposal.disposalDate,
-                    mainOffence = MainOffence(
-                        Type(
-                            event.mainOffence.offence.mainCategoryCode,
-                            event.mainOffence.offence.mainCategoryDescription
-                        ),
-                        Type(
-                            event.mainOffence.offence.subCategoryCode,
-                            event.mainOffence.offence.subCategoryDescription
+            sentence = run {
+                (val mainOffence, val disposal) = event
+                if (mainOffence != null && disposal != null) {
+                    Sentence(
+                        startDate = disposal.disposalDate,
+                        mainOffence = MainOffence(
+                            Type(
+                                mainOffence.offence.mainCategoryCode,
+                                mainOffence.offence.mainCategoryDescription
+                            ),
+                            Type(
+                                mainOffence.offence.subCategoryCode,
+                                mainOffence.offence.subCategoryDescription
+                            )
                         )
                     )
-                )
-            } else {
-                null
+                } else {
+                    null
+                }
             }
 
         )

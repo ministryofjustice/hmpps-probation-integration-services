@@ -8,7 +8,7 @@ import uk.gov.justice.digital.hmpps.integrations.delius.offender.OffenderDeltaSe
 @Service
 class OffenderDeltaPoller(private val service: OffenderDeltaService) {
     @Transactional
-    @Scheduled(fixedDelayString = "\${poller.fixed-delay:100}")
+    @Scheduled(fixedDelayString = $$"${poller.fixed-delay:100}")
     fun poll() {
         val deltas = service.getDeltas()
         deltas

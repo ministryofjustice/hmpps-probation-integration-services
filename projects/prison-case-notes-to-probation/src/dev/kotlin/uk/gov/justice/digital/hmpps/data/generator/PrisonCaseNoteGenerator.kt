@@ -2,7 +2,6 @@ package uk.gov.justice.digital.hmpps.data.generator
 
 import uk.gov.justice.digital.hmpps.integrations.prison.Alert
 import uk.gov.justice.digital.hmpps.integrations.prison.PrisonCaseNote
-import uk.gov.justice.digital.hmpps.messaging.PrisonerAlert
 import uk.gov.justice.digital.hmpps.resourceloader.ResourceLoader
 
 object PrisonCaseNoteGenerator {

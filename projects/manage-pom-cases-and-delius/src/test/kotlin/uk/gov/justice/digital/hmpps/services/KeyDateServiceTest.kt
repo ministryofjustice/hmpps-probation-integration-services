@@ -61,7 +61,7 @@ class KeyDateServiceTest {
         whenever(custodyRepository.findAllByDisposalEventPersonId(personId))
             .thenReturn(listOf(custody))
 
-        val (res) = keyDateService.mergeHandoverDates(personId, LocalDate.now(), LocalDate.now(), dryRun)
+        val [res] = keyDateService.mergeHandoverDates(personId, LocalDate.now(), LocalDate.now(), dryRun)
         assertThat(res, equalTo(keyDateMergeResult))
     }
 
@@ -78,7 +78,7 @@ class KeyDateServiceTest {
         val keyDateMergeResult =
             if (!dryRun) KeyDateMergeResult.KeyDateUpdated else KeyDateMergeResult.DryRunKeyDateUpdated
 
-        val (res) = keyDateService.mergeHandoverDates(personId, LocalDate.now(), LocalDate.now(), dryRun)
+        val [res] = keyDateService.mergeHandoverDates(personId, LocalDate.now(), LocalDate.now(), dryRun)
         assertThat(res, equalTo(keyDateMergeResult))
     }
 
@@ -92,7 +92,7 @@ class KeyDateServiceTest {
         whenever(keyDateRepository.findHandoverDates(custody.id))
             .thenReturn(keyDates)
 
-        val (res) = keyDateService.mergeHandoverDates(personId, null, null)
+        val [res] = keyDateService.mergeHandoverDates(personId, null, null)
         assertThat(res, equalTo(KeyDateMergeResult.KeyDateDeleted))
         verify(keyDateRepository, times(2)).delete(any())
     }
@@ -107,7 +107,7 @@ class KeyDateServiceTest {
         whenever(keyDateRepository.findHandoverDates(custody.id))
             .thenReturn(keyDates)
 
-        val (res) = keyDateService.mergeHandoverDates(personId, null, null)
+        val [res] = keyDateService.mergeHandoverDates(personId, null, null)
         assertThat(res, equalTo(KeyDateMergeResult.NoKeyDateChange))
         verify(keyDateRepository, never()).delete(any())
     }
@@ -122,7 +122,7 @@ class KeyDateServiceTest {
         whenever(keyDateRepository.findHandoverDates(custody.id))
             .thenReturn(keyDates)
 
-        val (res) = keyDateService.mergeHandoverDates(personId, null, null, true)
+        val [res] = keyDateService.mergeHandoverDates(personId, null, null, true)
         assertThat(res, equalTo(KeyDateMergeResult.DryRunKeyDateDeleted))
         verify(keyDateRepository, never()).delete(any())
     }
@@ -137,7 +137,7 @@ class KeyDateServiceTest {
         val keyDateMergeResult =
             if (!dryRun) KeyDateMergeResult.NoKeyDateChange else KeyDateMergeResult.DryRunNoKeyDateChange
 
-        val (res) = keyDateService.mergeHandoverDates(personId, null, null, dryRun)
+        val [res] = keyDateService.mergeHandoverDates(personId, null, null, dryRun)
         assertThat(res, equalTo(keyDateMergeResult))
     }
 

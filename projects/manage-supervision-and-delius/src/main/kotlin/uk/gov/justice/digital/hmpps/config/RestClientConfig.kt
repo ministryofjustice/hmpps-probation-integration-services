@@ -12,11 +12,11 @@ import uk.gov.justice.digital.hmpps.integrations.delius.alfresco.AlfrescoUploadC
 @Configuration
 class RestClientConfig(private val oauth2Client: RestClient, private val restClientBuilder: RestClient.Builder) {
     @Bean
-    fun probationSearchClient(@Value("\${integrations.probation-search.url}") apiBaseUrl: String): ProbationSearchClient =
+    fun probationSearchClient(@Value($$"${integrations.probation-search.url}") apiBaseUrl: String): ProbationSearchClient =
         createClient(oauth2Client.mutate().baseUrl(apiBaseUrl).build())
 
     @Bean
-    fun govukClient(@Value("\${gov.uk.url}") apiBaseUrl: String): BankHolidayClient =
+    fun govukClient(@Value($$"${gov.uk.url}") apiBaseUrl: String): BankHolidayClient =
         createClient(restClientBuilder.build().mutate().baseUrl(apiBaseUrl).build())
 
     @Bean

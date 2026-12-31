@@ -23,10 +23,6 @@ class DocumentUploadIntegrationTest : IntegrationTestBase() {
         val person = OVERVIEW
         val document = ResourceUtils.getFile("classpath:simulations/__files/document.pdf")
 
-        val multipartFile = MockMultipartFile(
-            "file", "document.pdf", "application/pdf", document.readBytes()
-        )
-
         val contactToSave = ContactGenerator.generateContact(
             person,
             APPT_CT_3,

@@ -1,10 +1,9 @@
 package uk.gov.justice.digital.hmpps.service
 
-import org.springframework.stereotype.Service
-import org.springframework.transaction.annotation.Transactional
-import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.web.PagedModel
+import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import uk.gov.justice.digital.hmpps.entity.ReferenceDataRepository
 import uk.gov.justice.digital.hmpps.entity.getAdjustmentReason
 import uk.gov.justice.digital.hmpps.entity.person.PersonRepository
@@ -52,7 +51,7 @@ class AdjustmentService(
                 )
             )
             AdjustmentPostResponse(adjustment.id!!, adjustment.reference()!!)
-        }.also { upwDetails.values.onEach { communityPaybackAppointmentsService.updateStatus(it) } }
+        }.also { upwDetails.values.forEach { communityPaybackAppointmentsService.updateStatus(it) } }
     }
 
     fun getAdjustments(crn: String, eventNumber: Int): AdjustmentResponse {

@@ -1,14 +1,11 @@
 package uk.gov.justice.digital.hmpps
 
 import com.github.tomakehurst.wiremock.WireMockServer
-import com.github.tomakehurst.wiremock.client.WireMock.equalTo
-import com.github.tomakehurst.wiremock.client.WireMock.get
-import com.github.tomakehurst.wiremock.client.WireMock.getRequestedFor
-import com.github.tomakehurst.wiremock.client.WireMock.ok
-import com.github.tomakehurst.wiremock.client.WireMock.urlEqualTo
+import com.github.tomakehurst.wiremock.client.WireMock.*
 import com.github.tomakehurst.wiremock.core.WireMockConfiguration.options
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
+import org.springframework.beans.factory.getBean
 import org.springframework.boot.test.context.runner.ApplicationContextRunner
 import org.springframework.web.client.RestClient
 import uk.gov.justice.digital.hmpps.config.DocumentManagementClientConfig
@@ -44,7 +41,7 @@ class DocumentManagementClientConfigIntegrationTest {
                 .withPropertyValues("integrations.document-management.url=${server.baseUrl()}", *properties)
                 .run { context ->
                     assertThat(context).hasNotFailed()
-                    context.getBean("documentManagementRestClient", RestClient::class.java)
+                    context.getBean<RestClient>("documentManagementRestClient")
                         .get().uri("/document").retrieve().toBodilessEntity()
                     server.verify(
                         getRequestedFor(urlEqualTo("/document"))

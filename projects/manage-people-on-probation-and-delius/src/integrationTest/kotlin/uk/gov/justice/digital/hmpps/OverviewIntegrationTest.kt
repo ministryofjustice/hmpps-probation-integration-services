@@ -9,15 +9,12 @@ import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
-import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.test.context.bean.override.mockito.MockitoBean
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.get
 import org.springframework.transaction.annotation.Transactional
-import uk.gov.justice.digital.hmpps.data.generator.HomepageGenerator
 import uk.gov.justice.digital.hmpps.data.generator.OverviewGenerator
 import uk.gov.justice.digital.hmpps.data.generator.PersonGenerator
-import uk.gov.justice.digital.hmpps.data.generator.SharedGenerator
 import uk.gov.justice.digital.hmpps.repository.overview.EventRepository
 import uk.gov.justice.digital.hmpps.repository.overview.RequirementRepository
 import uk.gov.justice.digital.hmpps.telemetry.TelemetryService
@@ -82,7 +79,7 @@ internal class OverviewIntegrationTest @Autowired constructor(
         try {
             entityManager.clear()
             statistics.clear()
-            val events = eventRepository.findByPerson_Id(PersonGenerator.OVERVIEW.id)
+            val events = eventRepository.findByPersonId(PersonGenerator.OVERVIEW.id)
             val afterEvents = statistics.prepareStatementCount
             val dates = events.associate { it.number to it.sentenceExpiryDate() }
             assertEquals(OverviewGenerator.SENTENCE_EXPIRY_DATE.date, dates["1"])

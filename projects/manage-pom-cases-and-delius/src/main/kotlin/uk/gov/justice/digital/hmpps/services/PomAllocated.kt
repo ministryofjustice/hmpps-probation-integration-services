@@ -20,7 +20,7 @@ class PomAllocated(
     private val personRepository: PersonRepository,
     private val prisonManagerService: PrisonManagerService,
     private val telemetryService: TelemetryService,
-    @Value("\${mpc.handover.url}") private val mpcHandoverUrl: String,
+    @Value($$"${mpc.handover.url}") private val mpcHandoverUrl: String,
 ) {
     fun process(event: HmppsDomainEvent) = try {
         val pomAllocation = when (event.eventType) {

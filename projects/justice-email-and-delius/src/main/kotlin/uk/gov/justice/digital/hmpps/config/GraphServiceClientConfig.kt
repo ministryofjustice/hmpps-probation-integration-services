@@ -10,9 +10,9 @@ import org.springframework.context.annotation.Configuration
 class GraphServiceClientConfig {
     @Bean
     fun graphServiceClient(
-        @Value("\${microsoft-graph.tenant-id}") tenantId: String,
-        @Value("\${microsoft-graph.client-id}") clientId: String,
-        @Value("\${microsoft-graph.client-secret}") clientSecret: String,
+        @Value($$"${microsoft-graph.tenant-id}") tenantId: String,
+        @Value($$"${microsoft-graph.client-id}") clientId: String,
+        @Value($$"${microsoft-graph.client-secret}") clientSecret: String,
     ): GraphServiceClient {
         val credential = ClientSecretCredentialBuilder()
             .tenantId(tenantId)

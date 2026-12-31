@@ -116,7 +116,7 @@ class Handler(
         insertRemandDTO: InsertRemandDTO,
         telemetryProperties: MutableMap<String, String>
     ) {
-        val (personResult, eventResult) = remandService.insertPersonOnRemand(insertRemandDTO)
+        val [personResult, eventResult] = remandService.insertPersonOnRemand(insertRemandDTO)
 
         telemetryProperties += mapOf(
             "CRN" to personResult.person.crn,

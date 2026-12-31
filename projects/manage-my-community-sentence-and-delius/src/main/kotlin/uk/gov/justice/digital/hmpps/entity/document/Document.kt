@@ -1,15 +1,6 @@
 package uk.gov.justice.digital.hmpps.entity.document
 
-import jakarta.persistence.Column
-import jakarta.persistence.Convert
-import jakarta.persistence.Entity
-import jakarta.persistence.EntityListeners
-import jakarta.persistence.Id
-import jakarta.persistence.JoinColumn
-import jakarta.persistence.ManyToOne
-import jakarta.persistence.SequenceGenerator
-import jakarta.persistence.Table
-import jakarta.persistence.Version
+import jakarta.persistence.*
 import org.hibernate.annotations.SQLRestriction
 import org.hibernate.type.NumericBooleanConverter
 import org.springframework.data.annotation.CreatedDate
@@ -103,7 +94,7 @@ interface DocumentRepository : JpaRepository<Document, Long> {
     ): Int
 
     fun getByUuid(uuid: String): Document {
-        return findByExternalReference(Document.Companion.missedAppointmentUrn(uuid))
-            ?: throw NotFoundException("Document with external reference ${Document.Companion.missedAppointmentUrn(uuid)} not found")
+        return findByExternalReference(Document.missedAppointmentUrn(uuid))
+            ?: throw NotFoundException("Document with external reference ${Document.missedAppointmentUrn(uuid)} not found")
     }
 }

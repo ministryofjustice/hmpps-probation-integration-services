@@ -75,6 +75,4 @@ class RegisterType(
     @Id
     @Column(name = "register_type_id")
     val id: Long,
-) {
-
-}
+)

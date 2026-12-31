@@ -125,7 +125,7 @@ class AppointmentService internal constructor(
             .applyUpdates(updates.appendNotes) { appendNotes(it) }
             .applyUpdates(updates.updateDescription) { updateDescription(it) }
             .applyUpdates(updates.flagAs) { flagAs(it) }
-            .map { (_, contact) -> contact }
+            .map { [_, contact] -> contact }
             .postValidation()
             .onEach { it.audit(BusinessInteractionCode.UPDATE_CONTACT) }
             .map { Appointment(it) }
@@ -158,7 +158,7 @@ class AppointmentService internal constructor(
         else -> requireNotNull(reference ?: id) { "Reference must be provided" }
     }
 
-    private fun <T> UpdatePipeline<T>.preValidation(updates: UpdateBuilder<T>) = onEach { (request, existing) ->
+    private fun <T> UpdatePipeline<T>.preValidation(updates: UpdateBuilder<T>) = onEach { [request, existing] ->
         val outcome = updates.applyOutcome?.invoke(Outcome(existing), request)
         updates.amendDateTime?.invoke(Schedule(existing), request)?.apply {
             require(endTime == null || startTime < endTime) {
@@ -179,7 +179,7 @@ class AppointmentService internal constructor(
     }
 
     private fun <T> UpdatePipeline<T>.amendDateTime(applyUpdates: UpdateProvider<T, Schedule>) =
-        map { (request, existing) ->
+        map { [request, existing] ->
             val update = Schedule(existing).applyUpdates(request)
             request to existing
                 .amendDateTime(update)
@@ -201,11 +201,11 @@ class AppointmentService internal constructor(
     }
 
     private fun <T> UpdatePipeline<T>.recreate(applyUpdates: UpdateProvider<T, Recreate>): UpdatePipeline<T> {
-        val updates = associate { (request, existing) -> request to Recreate(existing).applyUpdates(request) }
-        val outcomeCodes = updates.mapNotNull { (_, update) -> update.rescheduledBy?.outcomeCode }
+        val updates = associate { [request, existing] -> request to Recreate(existing).applyUpdates(request) }
+        val outcomeCodes = updates.mapNotNull { [_, update] -> update.rescheduledBy?.outcomeCode }
         val outcomes = outcomeRepository.getAllByCodeIn(outcomeCodes)
 
-        return map { (request, existing) ->
+        return map { [request, existing] ->
             val update = updates.getValue(request)
             val outcome = update.rescheduledBy?.outcomeCode?.let { outcomes[it] }
             request to existing
@@ -273,11 +273,11 @@ class AppointmentService internal constructor(
      * Helper - decides whether to recreate or amend the appointment based on the existing appointment date.
      */
     private fun <T> UpdatePipeline<T>.reschedule(applyUpdates: UpdateProvider<T, Recreate>): UpdatePipeline<T> {
-        val updates = associate { (request, existing) -> request to Recreate(existing).applyUpdates(request) }
-        val outcomeCodes = updates.mapNotNull { (_, update) -> update.rescheduledBy?.outcomeCode }
+        val updates = associate { [request, existing] -> request to Recreate(existing).applyUpdates(request) }
+        val outcomeCodes = updates.mapNotNull { [_, update] -> update.rescheduledBy?.outcomeCode }
         val outcomes = outcomeRepository.getAllByCodeIn(outcomeCodes)
 
-        return map { (request, existing) ->
+        return map { [request, existing] ->
             val update = updates.getValue(request)
             val existingDate = existing.date.atTime(existing.startTime.toLocalTime()).atZone(EuropeLondon)
             request to if (existingDate <= ZonedDateTime.now()) {
@@ -290,12 +290,12 @@ class AppointmentService internal constructor(
     }
 
     private fun <T> UpdatePipeline<T>.applyOutcome(applyUpdates: UpdateProvider<T, Outcome>): UpdatePipeline<T> {
-        val updates = associate { (request, existing) -> request to Outcome(existing).applyUpdates(request) }
-        val outcomes = outcomeRepository.getAllByCodeIn(updates.mapNotNull { (_, update) -> update.outcomeCode })
+        val updates = associate { [request, existing] -> request to Outcome(existing).applyUpdates(request) }
+        val outcomes = outcomeRepository.getAllByCodeIn(updates.mapNotNull { [_, update] -> update.outcomeCode })
         val enforcementAction = enforcementActionRepository.getByCode(EnforcementAction.REFER_TO_PERSON_MANAGER)
         val enforcementReviewType = typeRepository.getByCode(Type.REVIEW_ENFORCEMENT_STATUS)
 
-        return map { (request, existing) ->
+        return map { [request, existing] ->
             val update = updates.getValue(request)
             request to existing.applyOutcome(
                 newOutcome = update.outcomeCode?.let { code -> outcomes[code].orNotFoundBy("code", code) },
@@ -333,12 +333,12 @@ class AppointmentService internal constructor(
     }
 
     private fun <T> UpdatePipeline<T>.reassign(applyUpdates: UpdateProvider<T, Assignee>): UpdatePipeline<T> {
-        val updates = associate { (request, existing) -> request to Assignee(existing).applyUpdates(request) }
-        val allStaff = staffRepository.getAllByCodeIn(updates.map { (_, update) -> update.staffCode })
-        val allTeams = teamRepository.getAllByCodeIn(updates.map { (_, update) -> update.teamCode })
-        val allLocations = locationRepository.getAllByCodeIn(updates.mapNotNull { (_, update) -> update.locationCode })
+        val updates = associate { [request, existing] -> request to Assignee(existing).applyUpdates(request) }
+        val allStaff = staffRepository.getAllByCodeIn(updates.map { [_, update] -> update.staffCode })
+        val allTeams = teamRepository.getAllByCodeIn(updates.map { [_, update] -> update.teamCode })
+        val allLocations = locationRepository.getAllByCodeIn(updates.mapNotNull { [_, update] -> update.locationCode })
 
-        return map { (request, existing) ->
+        return map { [request, existing] ->
             request to existing.apply {
                 val update = updates.getValue(request)
                 staff = allStaff[update.staffCode].orNotFoundBy("code", update.staffCode)
@@ -349,7 +349,7 @@ class AppointmentService internal constructor(
     }
 
     private fun <T> UpdatePipeline<T>.appendNotes(applyUpdates: UpdateProvider<T, String?>): UpdatePipeline<T> {
-        return map { (request, existing) ->
+        return map { [request, existing] ->
             request to existing.apply {
                 notes = listOfNotNull(notes, notes.applyUpdates(request)).joinToString("\n\n")
             }
@@ -357,14 +357,14 @@ class AppointmentService internal constructor(
     }
 
     private fun <T> UpdatePipeline<T>.updateDescription(applyUpdates: UpdateProvider<T, String?>): UpdatePipeline<T> {
-        return map { (request, existing) ->
+        return map { [request, existing] ->
             request to existing.apply {
                 description = description.applyUpdates(request)
             }
         }
     }
 
-    private fun <T> UpdatePipeline<T>.flagAs(applyUpdates: UpdateProvider<T, Flags>) = map { (request, existing) ->
+    private fun <T> UpdatePipeline<T>.flagAs(applyUpdates: UpdateProvider<T, Flags>) = map { [request, existing] ->
         request to existing.flagAs(Flags(existing).applyUpdates(request))
     }
 

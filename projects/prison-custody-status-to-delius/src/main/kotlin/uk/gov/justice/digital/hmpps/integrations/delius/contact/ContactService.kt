@@ -1,13 +1,7 @@
 package uk.gov.justice.digital.hmpps.integrations.delius.contact
 
 import org.springframework.stereotype.Service
-import uk.gov.justice.digital.hmpps.integrations.delius.contact.entity.Contact
-import uk.gov.justice.digital.hmpps.integrations.delius.contact.entity.ContactAlert
-import uk.gov.justice.digital.hmpps.integrations.delius.contact.entity.ContactAlertRepository
-import uk.gov.justice.digital.hmpps.integrations.delius.contact.entity.ContactRepository
-import uk.gov.justice.digital.hmpps.integrations.delius.contact.entity.ContactType
-import uk.gov.justice.digital.hmpps.integrations.delius.contact.entity.ContactTypeRepository
-import uk.gov.justice.digital.hmpps.integrations.delius.contact.entity.getByCode
+import uk.gov.justice.digital.hmpps.integrations.delius.contact.entity.*
 import uk.gov.justice.digital.hmpps.integrations.delius.event.entity.Event
 import uk.gov.justice.digital.hmpps.integrations.delius.manager.Manager
 import uk.gov.justice.digital.hmpps.integrations.delius.person.entity.Person
@@ -29,7 +23,7 @@ class ContactService(
         manager: Manager? = null,
         licenceConditionId: Long? = null
     ) {
-        val cm = lazy { personManagerRepository.getByPersonIdAndActiveIsTrueAndSoftDeletedIsFalse(person.id) }
+        val cm by lazy { personManagerRepository.getByPersonIdAndActiveIsTrueAndSoftDeletedIsFalse(person.id) }
         val contact = contactRepository.save(
             Contact(
                 type = contactTypeRepository.getByCode(detail.typeCode.value),
@@ -39,8 +33,8 @@ class ContactService(
                 event = event,
                 licenceConditionId = licenceConditionId,
                 notes = detail.notes,
-                staffId = manager?.staffId ?: cm.value.staff.id,
-                teamId = manager?.teamId ?: cm.value.team.id,
+                staffId = manager?.staffId ?: cm.staff.id,
+                teamId = manager?.teamId ?: cm.team.id,
                 createdDatetime = detail.createdDateTimeOverride ?: ZonedDateTime.now(),
                 alert = detail.alert
             )
@@ -51,9 +45,9 @@ class ContactService(
                     contactId = contact.id,
                     typeId = contact.type.id,
                     personId = person.id,
-                    personManagerId = cm.value.id,
-                    staffId = cm.value.staff.id,
-                    teamId = cm.value.team.id
+                    personManagerId = cm.id,
+                    staffId = cm.staff.id,
+                    teamId = cm.team.id
                 )
             )
         }

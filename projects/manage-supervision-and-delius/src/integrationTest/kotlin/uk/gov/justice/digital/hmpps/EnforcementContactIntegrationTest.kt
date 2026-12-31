@@ -106,7 +106,7 @@ class EnforcementContactIntegrationTest : IntegrationTestBase() {
 
         val isDescending = response.enforcementContacts
             .zipWithNext()
-            .all { (current, next) -> !current.lastModifiedDate.isBefore(next.lastModifiedDate) }
+            .all { [current, next] -> !current.lastModifiedDate.isBefore(next.lastModifiedDate) }
 
         assertThat(isDescending, equalTo(true))
     }
@@ -119,7 +119,7 @@ class EnforcementContactIntegrationTest : IntegrationTestBase() {
 
         val isDescending = response.enforcementContacts
             .zipWithNext()
-            .all { (current, next) -> !current.appointmentDate.isBefore(next.appointmentDate) }
+            .all { [current, next] -> !current.appointmentDate.isBefore(next.appointmentDate) }
 
         assertThat(isDescending, equalTo(true))
     }

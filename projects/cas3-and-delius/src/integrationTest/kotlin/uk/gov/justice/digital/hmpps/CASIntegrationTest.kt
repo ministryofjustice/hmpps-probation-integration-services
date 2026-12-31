@@ -1,6 +1,5 @@
 package uk.gov.justice.digital.hmpps
 
-import tools.jackson.databind.ObjectMapper
 import com.github.tomakehurst.wiremock.WireMockServer
 import com.github.tomakehurst.wiremock.client.WireMock.*
 import org.hamcrest.MatcherAssert.assertThat
@@ -12,10 +11,11 @@ import org.junit.jupiter.api.TestMethodOrder
 import org.mockito.Mockito
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.beans.factory.annotation.Value
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
 import org.springframework.test.context.bean.override.mockito.MockitoBean
+import tools.jackson.databind.ObjectMapper
 import uk.gov.justice.digital.hmpps.data.generator.ProviderGenerator
 import uk.gov.justice.digital.hmpps.datetime.DeliusDateTimeFormatter
 import uk.gov.justice.digital.hmpps.datetime.EuropeLondon
@@ -35,8 +35,8 @@ import java.time.ZonedDateTime
 @SpringBootTest(webEnvironment = RANDOM_PORT)
 @TestMethodOrder(MethodOrderer.OrderAnnotation::class)
 internal class CASIntegrationTest @Autowired constructor(
-    @Value("\${messaging.consumer.queue}") private val queueName: String,
-    @Value("\${messaging.producer.topic}") private val topicName: String,
+    @Value($$"${messaging.consumer.queue}") private val queueName: String,
+    @Value($$"${messaging.producer.topic}") private val topicName: String,
     private val channelManager: HmppsChannelManager,
     private val wireMockServer: WireMockServer,
     private val contactRepository: ContactRepository,

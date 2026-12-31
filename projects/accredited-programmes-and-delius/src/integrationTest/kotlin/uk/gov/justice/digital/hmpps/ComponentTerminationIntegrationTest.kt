@@ -32,7 +32,7 @@ import java.time.ZonedDateTime
 @SpringBootTest(webEnvironment = RANDOM_PORT)
 class ComponentTerminationIntegrationTest @Autowired constructor(
     @MockitoSpyBean val telemetryService: TelemetryService,
-    @Value("\${messaging.consumer.queue}") val queueName: String,
+    @Value($$"${messaging.consumer.queue}") val queueName: String,
     val channelManager: HmppsChannelManager,
     val wireMockServer: WireMockServer,
     val contactRepository: ContactRepository,

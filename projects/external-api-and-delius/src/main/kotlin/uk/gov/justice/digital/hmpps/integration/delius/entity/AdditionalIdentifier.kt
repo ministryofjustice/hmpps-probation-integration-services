@@ -34,7 +34,7 @@ class AdditionalIdentifier(
     val id: Long,
 ) {
     companion object {
-        val TYPE = AdditionalIdentifier::type.name
-        val IDENTIFIER = AdditionalIdentifier::identifier.name
+        const val TYPE = AdditionalIdentifier::type.name
+        const val IDENTIFIER = AdditionalIdentifier::identifier.name
     }
 }

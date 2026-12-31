@@ -1,5 +1,9 @@
 import uk.gov.justice.digital.hmpps.extensions.ClassPathExtension
 
+plugins {
+    kotlin("plugin.jpa")
+}
+
 apply(plugin = "com.google.cloud.tools.jib")
 
 dependencies {
@@ -29,6 +33,7 @@ dependencies {
 
     testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
     testImplementation(libs.bundles.mockito)
+    testImplementation(kotlin("test"))
 }
 
 configure<ClassPathExtension> {

@@ -179,7 +179,7 @@ class Appointment(
 
     fun appendNotes(vararg extraNotes: String) = apply {
         val lineBreak = System.lineSeparator() + System.lineSeparator()
-        val appendable = extraNotes.filter { !it.isBlank() }
+        val appendable = extraNotes.filter { it.isNotBlank() }
         if (appendable.isNotEmpty()) {
             val prefix = notes?.let { notes + lineBreak } ?: ""
             notes = appendable.joinToString(separator = lineBreak, prefix = prefix)
@@ -309,7 +309,7 @@ interface AppointmentRepository : JpaRepository<Appointment, Long> {
     )
     fun findOverdueOutcomes(crn: String): List<Appointment>
 
-    fun findAppointmentByPerson_CrnAndExternalReference(crn: String, externalReference: String): Appointment?
+    fun findAppointmentByPersonCrnAndExternalReference(crn: String, externalReference: String): Appointment?
 }
 
 fun AppointmentRepository.getAppointment(id: Long) =

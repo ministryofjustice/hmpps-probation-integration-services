@@ -121,12 +121,4 @@ internal class OverviewServiceTest {
         assertThat(res.sentences.size, equalTo(2))
         assertThat(res.schedule.nextAppointment?.date, equalTo(expectedAppointmentDateTime))
     }
-
-    data class RarDays(val _days: Int, val _type: String) :
-        uk.gov.justice.digital.hmpps.integrations.delius.overview.entity.RarDays {
-        override val days: Int
-            get() = _days
-        override val type: String
-            get() = _type
-    }
 }

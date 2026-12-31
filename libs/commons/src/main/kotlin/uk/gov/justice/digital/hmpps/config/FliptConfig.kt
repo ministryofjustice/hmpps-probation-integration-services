@@ -10,8 +10,8 @@ import org.springframework.context.annotation.Configuration
 @Configuration
 @ConditionalOnProperty("flipt.url")
 class FliptConfig(
-    @Value("\${flipt.url}") private val url: String,
-    @Value("\${flipt.token}") private val token: String
+    @Value($$"${flipt.url}") private val url: String,
+    @Value($$"${flipt.token}") private val token: String
 ) {
     @Bean
     fun fliptApiClient(): FliptClient =

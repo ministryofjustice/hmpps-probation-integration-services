@@ -24,7 +24,7 @@ class OffenceIntegrationTest : IntegrationTestBase() {
 
         val result = mockMvc.get("/sentence/X123456/offences/1") { withToken() }
             .andExpect { status { isNotFound() } }
-            .andReturn();
+            .andReturn()
 
         assertEquals(
             "Person with crn of X123456 not found",

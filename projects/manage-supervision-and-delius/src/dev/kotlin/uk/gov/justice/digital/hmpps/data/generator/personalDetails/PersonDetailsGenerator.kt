@@ -4,10 +4,7 @@ import uk.gov.justice.digital.hmpps.data.generator.ContactGenerator.USER
 import uk.gov.justice.digital.hmpps.data.generator.IdGenerator.id
 import uk.gov.justice.digital.hmpps.data.generator.PersonGenerator
 import uk.gov.justice.digital.hmpps.integrations.delius.overview.entity.*
-import uk.gov.justice.digital.hmpps.integrations.delius.personalDetails.entity.ContactAddress
-import uk.gov.justice.digital.hmpps.integrations.delius.personalDetails.entity.PersonAddress
-import uk.gov.justice.digital.hmpps.integrations.delius.personalDetails.entity.PersonDocument
-import uk.gov.justice.digital.hmpps.integrations.delius.personalDetails.entity.PersonalContactEntity
+import uk.gov.justice.digital.hmpps.integrations.delius.personalDetails.entity.*
 import uk.gov.justice.digital.hmpps.integrations.delius.referencedata.entity.Dataset
 import uk.gov.justice.digital.hmpps.integrations.delius.referencedata.entity.ReferenceData
 import java.time.LocalDate

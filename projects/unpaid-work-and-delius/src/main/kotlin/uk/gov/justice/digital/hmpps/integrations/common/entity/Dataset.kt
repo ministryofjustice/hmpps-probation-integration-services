@@ -32,7 +32,7 @@ enum class DatasetCode(val value: String) {
     PERSONAL_CONTACT_RELATIONSHIP_TYPE("PERSONAL CONTACT - RELATIONSHIP TYPE");
 
     companion object {
-        private val index = DatasetCode.values().associateBy { it.value }
+        private val index = entries.associateBy { it.value }
         fun fromString(value: String): DatasetCode =
             index[value] ?: throw IllegalArgumentException("Invalid DatasetCode: $value")
     }

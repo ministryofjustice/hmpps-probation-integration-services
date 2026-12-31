@@ -106,7 +106,6 @@ class PrisonManagerService(
                 }
             } else {
                 responsibleOfficerRepository.delete(ro)
-                null
             }
         }
         prisonManagerRepository.deleteAll(futurePoms)

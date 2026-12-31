@@ -3,8 +3,8 @@ package uk.gov.justice.digital.hmpps.integrations.delius.service
 import org.springframework.stereotype.Service
 import uk.gov.justice.digital.hmpps.api.model.KeyValue
 import uk.gov.justice.digital.hmpps.api.model.Registrations
-import uk.gov.justice.digital.hmpps.integration.delius.registration.entity.Registration
-import uk.gov.justice.digital.hmpps.integration.delius.registration.entity.RegistrationRepository
+import uk.gov.justice.digital.hmpps.integrations.delius.entity.Registration
+import uk.gov.justice.digital.hmpps.integrations.delius.entity.RegistrationRepository
 import uk.gov.justice.digital.hmpps.integrations.delius.person.entity.PersonRepository
 import uk.gov.justice.digital.hmpps.integrations.delius.person.entity.getPerson
 

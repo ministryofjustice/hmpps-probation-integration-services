@@ -1,8 +1,8 @@
 package uk.gov.justice.digital.hmpps.aspect
 
 import com.nimbusds.jwt.SignedJWT
-import jakarta.servlet.http.HttpServletRequest
 import jakarta.persistence.EntityManager
+import jakarta.servlet.http.HttpServletRequest
 import org.aspectj.lang.ProceedingJoinPoint
 import org.aspectj.lang.annotation.Around
 import org.aspectj.lang.annotation.Aspect
@@ -90,7 +90,7 @@ class DeliusUserAspect(
     }
 
     companion object {
-        internal val userContext: ThreadLocal<UserContext?> = ThreadLocal<UserContext?>()
+        internal val userContext: ThreadLocal<UserContext?> = ThreadLocal()
     }
 }
 

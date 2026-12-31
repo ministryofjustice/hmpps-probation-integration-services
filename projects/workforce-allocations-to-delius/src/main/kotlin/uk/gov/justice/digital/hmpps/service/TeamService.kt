@@ -41,7 +41,7 @@ class TeamService(
 
         val crnsByStaffCode = caseloads
             .groupBy { it.staff.code }
-            .mapValues { (_, rows) -> rows.map { it.person.crn } }
+            .mapValues { [_, rows] -> rows.map { it.person.crn } }
 
         val casesByStaffCode = activeCaseService.getCasesByGroup(crnsByStaffCode)
 
@@ -61,15 +61,15 @@ class TeamService(
     fun getAllTeams(): ProbationEstateResponse = ProbationEstateResponse(
         teamWithDistrictRepository.findAll()
             .groupBy { it.district.borough.probationArea }
-            .mapNotNull { (provider, providerTeams) ->
+            .mapNotNull { [provider, providerTeams] ->
                 ProviderWithProbationDeliveryUnits(
                     provider.code,
                     provider.description,
-                    providerTeams.groupBy { it.district.borough }.map { (borough, boroughTeams) ->
+                    providerTeams.groupBy { it.district.borough }.map { [borough, boroughTeams] ->
                         ProbationDeliveryUnitWithLocalAdminUnits(
                             borough.code,
                             borough.description,
-                            boroughTeams.groupBy { it.district }.map { (district, districtTeams) ->
+                            boroughTeams.groupBy { it.district }.map { [district, districtTeams] ->
                                 LocalAdminUnitWithTeams(
                                     district.code,
                                     district.description,

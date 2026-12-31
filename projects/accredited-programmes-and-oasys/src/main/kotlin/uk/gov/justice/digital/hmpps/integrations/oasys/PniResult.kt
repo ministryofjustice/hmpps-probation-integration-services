@@ -34,7 +34,7 @@ enum class Level {
 fun PniResult.asIntegrationModel(): IntegrationModel {
     val pniCalculation = with(pniCalc?.firstOrNull()) {
         if (this == null) null
-        else uk.gov.justice.digital.hmpps.controller.PniCalculation(
+        else PniCalculationModel(
             sexDomain = LevelScore(sexDomainLevel, sexDomainScore),
             thinkingDomain = LevelScore(thinkingDomainLevel, thinkingDomainScore),
             relationshipDomain = LevelScore(relationshipDomainLevel, relationshipDomainScore),
@@ -48,7 +48,7 @@ fun PniResult.asIntegrationModel(): IntegrationModel {
         )
     }
     val assessment = assessments?.firstOrNull()?.let {
-        uk.gov.justice.digital.hmpps.controller.PniAssessment(
+        PniAssessmentModel(
             id = it.id,
             ldc = Ldc.from(it.ldcData.ldc, it.ldcData.ldcSubTotal),
             ldcMessage = it.ldcData.ldcMessage,

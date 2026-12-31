@@ -16,7 +16,6 @@ import uk.gov.justice.digital.hmpps.api.model.user.Team
 import uk.gov.justice.digital.hmpps.api.model.user.UserProviderResponse
 import uk.gov.justice.digital.hmpps.data.generator.ContactGenerator.DEFAULT_PROVIDER
 import uk.gov.justice.digital.hmpps.data.generator.ContactGenerator.DEFAULT_TEAM
-import uk.gov.justice.digital.hmpps.data.generator.OffenderManagerGenerator
 import uk.gov.justice.digital.hmpps.data.generator.OffenderManagerGenerator.PROVIDER_2
 import uk.gov.justice.digital.hmpps.data.generator.OffenderManagerGenerator.STAFF_USER_1
 import uk.gov.justice.digital.hmpps.data.generator.OffenderManagerGenerator.STAFF_USER_2
@@ -55,7 +54,7 @@ class UserProvidersIntegrationTest : IntegrationTestBase() {
             .andExpect { status { isOk() } }
             .andReturn().response.contentAsJson<UserProviderResponse>()
 
-        assertThat(response.providers.any { it.code == OffenderManagerGenerator.PROVIDER_2.code }, equalTo(true))
+        assertThat(response.providers.any { it.code == PROVIDER_2.code }, equalTo(true))
         assertThat(response.providers.any { it.code == DEFAULT_PROVIDER.code }, equalTo(true))
     }
 
@@ -123,7 +122,7 @@ class UserProvidersIntegrationTest : IntegrationTestBase() {
                     ),
                     listOf(
                         Team(DEFAULT_TEAM.description, DEFAULT_TEAM.code),
-                        Team(OffenderManagerGenerator.TEAM.description, OffenderManagerGenerator.TEAM.code)
+                        Team(TEAM.description, TEAM.code)
                     ),
                     users
                 )
@@ -138,7 +137,7 @@ class UserProvidersIntegrationTest : IntegrationTestBase() {
                     ),
                     listOf(
                         Team(DEFAULT_TEAM.description, DEFAULT_TEAM.code),
-                        Team(OffenderManagerGenerator.TEAM.description, OffenderManagerGenerator.TEAM.code)
+                        Team(TEAM.description, TEAM.code)
                     ),
                     users
                 )
@@ -152,7 +151,7 @@ class UserProvidersIntegrationTest : IntegrationTestBase() {
                     ),
                     listOf(
                         Team(DEFAULT_TEAM.description, DEFAULT_TEAM.code),
-                        Team(OffenderManagerGenerator.TEAM.description, OffenderManagerGenerator.TEAM.code)
+                        Team(TEAM.description, TEAM.code)
                     ),
                     users
                 )

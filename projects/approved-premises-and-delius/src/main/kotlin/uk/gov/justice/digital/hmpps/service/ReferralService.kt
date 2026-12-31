@@ -56,9 +56,9 @@ class ReferralService(
         val findReferral = {
             referralRepository.findByPersonIdAndExternalReference(person.id, EXT_REF_BOOKING_PREFIX + details.bookingId)
         }
-        findReferral() ?: run {
+        if (findReferral() == null) {
             eventRepository.findForUpdate(event.id)
-            findReferral() ?: run {
+            if (findReferral() == null) {
                 referralRepository.save(details.referral(person, event, ap, apTeam, apStaff, rTeam, rStaff))
                 contactService.createContact(
                     ContactDetails(

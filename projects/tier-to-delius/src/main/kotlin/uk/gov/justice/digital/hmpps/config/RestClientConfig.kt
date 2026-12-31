@@ -11,7 +11,7 @@ import uk.gov.justice.digital.hmpps.client.TierClient
 class RestClientConfig(private val oauth2Client: RestClient) {
 
     @Bean
-    fun tierClient(@Value("\${integrations.tier.url}") url: String): TierClient = createClient(
+    fun tierClient(@Value($$"${integrations.tier.url}") url: String): TierClient = createClient(
         oauth2Client.mutate()
             .baseUrl(url)
             .build()

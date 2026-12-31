@@ -1,6 +1,5 @@
 package uk.gov.justice.digital.hmpps.model
 
-import uk.gov.justice.digital.hmpps.entity.staff.RequirementManager
 import java.time.LocalDate
 
 data class Case(
