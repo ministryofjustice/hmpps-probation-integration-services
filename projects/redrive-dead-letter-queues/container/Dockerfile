@@ -7,7 +7,8 @@ RUN yum update -y && \
     yum install -y shadow-utils jq && \
     yum clean all && \
     useradd --uid 1000 --create-home --system app && \
-    curl -sL https://sentry.io/get-cli/ | bash
+    curl -fsS https://cli.sentry.dev/install | SENTRY_INSTALL_DIR=/usr/local/bin bash
+
 USER 1000
 
 COPY --chown=app /scripts /scripts

@@ -1,6 +1,6 @@
 #!/bin/bash
 set -eo pipefail
-eval "$(sentry-cli bash-hook --no-environ)"
+eval "$(sentry bash-hook)"
 
 function fail() {
   message=$1

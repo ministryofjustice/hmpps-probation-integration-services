@@ -1,6 +1,6 @@
 #!/bin/bash
 set -eo pipefail
-eval "$(sentry-cli bash-hook --no-environ)"
+eval "$(sentry bash-hook)"
 . "$(dirname -- "$0")/functions.sh"
 
 ## Create model group if it doesn't exist
