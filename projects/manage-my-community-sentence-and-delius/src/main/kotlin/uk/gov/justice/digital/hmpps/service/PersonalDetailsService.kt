@@ -4,9 +4,10 @@ import org.springframework.ldap.core.LdapTemplate
 import org.springframework.stereotype.Service
 import uk.gov.justice.digital.hmpps.flags.FeatureFlags
 import uk.gov.justice.digital.hmpps.ldap.findPhoneByUsername
-import uk.gov.justice.digital.hmpps.model.Address.Companion.toModel
+import uk.gov.justice.digital.hmpps.model.CodeDescription.Companion.toModel
 import uk.gov.justice.digital.hmpps.model.Manager
 import uk.gov.justice.digital.hmpps.model.OfficeAddress.Companion.toModel
+import uk.gov.justice.digital.hmpps.model.PersonAddress.Companion.toModel
 import uk.gov.justice.digital.hmpps.model.PersonalContact.Companion.toModel
 import uk.gov.justice.digital.hmpps.model.PersonalDetails
 import uk.gov.justice.digital.hmpps.model.Team
@@ -35,6 +36,7 @@ class PersonalDetailsService(
             }
         val mainAddress = personAddressRepository.findMainAddress(person.id)
         val emergencyContacts = personalContactRepository.findEmergencyContacts(person.id)
+        val pdu = person.manager.team.district.borough
         return PersonalDetails(
             name = person.name(),
             preferredName = person.preferredName,
@@ -45,10 +47,16 @@ class PersonalDetailsService(
             mobileNumber = person.mobileNumber,
             emailAddress = person.emailAddress,
             emergencyContacts = emergencyContacts.map { it.toModel() },
+            preferredLanguage = person.language?.toModel(),
+            hasDisability = person.hasDisability,
+            disabilityAnswer = person.disabilityAnswer?.toModel(),
             practitioner = Manager(
+                code = person.manager.staff.code,
                 name = person.manager.staff.name(),
                 team = with(person.manager.team) { Team(telephone, officeLocations.map { it.toModel() }) },
-                telephoneNumber = phoneNumber
+                telephoneNumber = phoneNumber,
+                pdu = pdu.toModel(),
+                region = pdu.provider.toModel(),
             )
         )
     }

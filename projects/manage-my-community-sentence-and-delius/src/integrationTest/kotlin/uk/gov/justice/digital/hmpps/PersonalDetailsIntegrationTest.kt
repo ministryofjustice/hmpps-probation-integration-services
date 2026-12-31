@@ -84,7 +84,17 @@ internal class PersonalDetailsIntegrationTest @Autowired constructor(private val
                               "lastUpdatedAt": "2025-03-10T14:30:00Z"
                             }
                           ],
+                          "preferredLanguage": {
+                            "code": "102",
+                            "description": "Welsh"
+                          },
+                          "hasDisability": true,
+                          "disabilityAnswer": {
+                            "code": "OPT01",
+                            "description": "Yes additional need, disability, long term condition/illness"
+                          },
                           "practitioner": {
+                            "code": "N01S001",
                             "name": {
                               "forename": "Test",
                               "surname": "Staff"
@@ -101,9 +111,18 @@ internal class PersonalDetailsIntegrationTest @Autowired constructor(private val
                                   "district": "Test District",
                                   "county": "Test County",
                                   "postcode": "TE1 1ST",
-                                  "telephoneNumber": "01219991234"
+                                  "telephoneNumber": "01219991234",
+                                  "code": "N01OFF1"
                                 }
                               ]
+                            },
+                            "pdu": {
+                              "code": "N07ALL",
+                              "description": "All London"
+                            },
+                            "region": {
+                              "code": "N07",
+                              "description": "London"
                             }
                           }
                         }

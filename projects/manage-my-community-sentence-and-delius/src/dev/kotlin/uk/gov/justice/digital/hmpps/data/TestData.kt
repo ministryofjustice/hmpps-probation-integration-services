@@ -27,10 +27,7 @@ import uk.gov.justice.digital.hmpps.entity.sentence.licencecondition.LicenceCond
 import uk.gov.justice.digital.hmpps.entity.sentence.licencecondition.LicenceConditionMainCategory
 import uk.gov.justice.digital.hmpps.entity.sentence.requirement.Requirement
 import uk.gov.justice.digital.hmpps.entity.sentence.requirement.RequirementMainCategory
-import uk.gov.justice.digital.hmpps.entity.staff.CommunityManager
-import uk.gov.justice.digital.hmpps.entity.staff.Staff
-import uk.gov.justice.digital.hmpps.entity.staff.Team
-import uk.gov.justice.digital.hmpps.entity.staff.User
+import uk.gov.justice.digital.hmpps.entity.staff.*
 import uk.gov.justice.digital.hmpps.entity.unpaidwork.UnpaidWorkAppointment
 import uk.gov.justice.digital.hmpps.entity.unpaidwork.UnpaidWorkDetails
 import uk.gov.justice.digital.hmpps.entity.unpaidwork.UnpaidWorkProject
@@ -67,6 +64,10 @@ object TestData {
             description = "You must not drink any alcohol until [END DATE]. You will need to wear an electronic tag all the time so we can check this."
         )
         val ATTENDED_COMPLIED_OUTCOME = ContactOutcome(id(), "ATTC", "Attended - Complied")
+        val LANGUAGE_ENGLISH = ReferenceData(id(), "101", "English")
+        val LANGUAGE_WELSH = ReferenceData(id(), "102", "Welsh")
+        val DISABILITY_ANSWER_YES =
+            ReferenceData(id(), "OPT01", "Yes additional need, disability, long term condition/illness")
     }
 
     object TeamData {
@@ -83,7 +84,10 @@ object TestData {
             postcode = "TE1 1ST",
             telephoneNumber = "01219991234"
         )
-        val TEAM = Team(id(), "N01T01", "Test Team", "01000000001", listOf(OFFICE))
+        val PROVIDER = Provider(id(), "N07", "London")
+        val BOROUGH = Borough(id(), "N07ALL", "All London", PROVIDER)
+        val DISTRICT = District(id(), "N07ALL", "All London", BOROUGH)
+        val TEAM = Team(id(), "N01T01", "Test Team", "01000000001", DISTRICT, listOf(OFFICE))
     }
 
     object StaffData {
@@ -103,6 +107,9 @@ object TestData {
             telephoneNumber = "01000000001",
             mobileNumber = "07111111111",
             emailAddress = "person.one@example.com",
+            language = ReferenceData.LANGUAGE_WELSH,
+            hasDisability = true,
+            disabilityAnswer = ReferenceData.DISABILITY_ANSWER_YES,
             manager = CommunityManager(id(), StaffData.STAFF, TeamData.TEAM),
             lastUpdatedDatetime = ZonedDateTime.of(2025, 5, 1, 9, 15, 0, 0, ZoneId.of("UTC")),
         )

@@ -14,6 +14,9 @@ class Team(
     val code: String,
     val description: String,
     val telephone: String?,
+    @ManyToOne
+    @JoinColumn(name = "district_id")
+    val district: District,
     @ManyToMany
     @JoinTable(
         name = "team_office_location",
