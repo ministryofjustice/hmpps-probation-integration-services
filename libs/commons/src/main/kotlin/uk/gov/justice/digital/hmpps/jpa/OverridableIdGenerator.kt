@@ -30,9 +30,9 @@ class OverridableIdGenerator : AnnotationBasedGenerator<GeneratedId>, SequenceSt
     private lateinit var annotation: GeneratedId
     private lateinit var member: Member
 
-    override fun initialize(annotation: GeneratedId?, member: Member?, context: GeneratorCreationContext?) {
+    override fun initialize(annotation: GeneratedId?, context: GeneratorCreationContext?) {
         this.annotation = requireNotNull(annotation)
-        this.member = requireNotNull(member)
+        this.member = requireNotNull(context?.memberDetails?.toJavaMember())
     }
 
     override fun configure(context: GeneratorCreationContext, parameters: Properties?) {

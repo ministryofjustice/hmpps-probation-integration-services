@@ -5,6 +5,7 @@ import org.assertj.core.api.Assertions.assertThat
 import org.hibernate.engine.spi.SharedSessionContractImplementor
 import org.hibernate.generator.GeneratorCreationContext
 import org.hibernate.id.enhanced.SequenceStyleGenerator
+import org.hibernate.models.spi.MemberDetails
 import org.hibernate.persister.entity.EntityPersister
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
@@ -38,9 +39,8 @@ class OverridableIdGeneratorTest {
 
     @Test
     fun `configures from class annotation`() {
-        val annotation = GeneratedId("test_gen")
-        val member = EntityWithClassAnnotation::class.java.getDeclaredConstructor() as Member
-        val generator = OverridableIdGenerator().also { it.initialize(annotation, member, null) }
+        val member = EntityWithClassAnnotation::class.java.getDeclaredConstructor()
+        val generator = initializedGenerator("test_gen", member)
 
         val params = Properties()
         generator.configure(context, params)
@@ -51,9 +51,8 @@ class OverridableIdGeneratorTest {
 
     @Test
     fun `configures from field annotation`() {
-        val annotation = GeneratedId("field_gen")
         val field = EntityWithFieldAnnotation::class.java.getDeclaredField("id")
-        val generator = OverridableIdGenerator().also { it.initialize(annotation, field, null) }
+        val generator = initializedGenerator("field_gen", field)
 
         val params = Properties()
         generator.configure(context, params)
@@ -64,9 +63,8 @@ class OverridableIdGeneratorTest {
 
     @Test
     fun `throws exception if generator not found`() {
-        val annotation = GeneratedId("missing_gen")
         val field = EntityWithFieldAnnotation::class.java.getDeclaredField("id")
-        val generator = OverridableIdGenerator().also { it.initialize(annotation, field, null) }
+        val generator = initializedGenerator("missing_gen", field)
 
         val exception = assertThrows<IllegalArgumentException> {
             generator.configure(context, Properties())
@@ -76,9 +74,7 @@ class OverridableIdGeneratorTest {
 
     @Test
     fun `returns assigned id if present and non-zero`() {
-        val annotation = GeneratedId("test_gen")
-        val member = mock<Member>()
-        val generator = OverridableIdGenerator().also { it.initialize(annotation, member, null) }
+        val generator = OverridableIdGenerator()
         val entity = Any()
 
         whenever(session.getEntityPersister(anyOrNull(), anyOrNull())).thenReturn(persister)
@@ -91,9 +87,7 @@ class OverridableIdGeneratorTest {
 
     @Test
     fun `triggers sequence generation if id is zero`() {
-        val annotation = GeneratedId("test_gen")
-        val member = EntityWithClassAnnotation::class.java.getDeclaredConstructor() as Member
-        val generator = OverridableIdGenerator().also { it.initialize(annotation, member, null) }
+        val generator = OverridableIdGenerator()
         val entity = Any()
 
         whenever(session.getEntityPersister(anyOrNull(), anyOrNull())).thenReturn(persister)
@@ -106,9 +100,7 @@ class OverridableIdGeneratorTest {
 
     @Test
     fun `triggers sequence generation if id is null`() {
-        val annotation = GeneratedId("test_gen")
-        val member = EntityWithClassAnnotation::class.java.getDeclaredConstructor() as Member
-        val generator = OverridableIdGenerator().also { it.initialize(annotation, member, null) }
+        val generator = OverridableIdGenerator()
         val entity = Any()
 
         whenever(session.getEntityPersister(anyOrNull(), anyOrNull())).thenReturn(persister)
@@ -122,5 +114,12 @@ class OverridableIdGeneratorTest {
     @Test
     fun `allowAssignedIdentifiers is true`() {
         assertThat(OverridableIdGenerator().allowAssignedIdentifiers()).isTrue()
+    }
+
+    private fun initializedGenerator(name: String, member: Member): OverridableIdGenerator {
+        val memberDetails = mock<MemberDetails>()
+        whenever(context.memberDetails).thenReturn(memberDetails)
+        whenever(memberDetails.toJavaMember()).thenReturn(member)
+        return OverridableIdGenerator().also { it.initialize(GeneratedId(name), context) }
     }
 }
