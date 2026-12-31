@@ -30,6 +30,8 @@ class Person(
     val telephoneNumber: String? = null,
     @Column(name = "e_mail_address")
     val emailAddress: String? = null,
+    @Column(name = "deceased_date")
+    val deceasedDate: LocalDate? = null,
     @Column(name = "last_updated_datetime")
     val lastUpdatedDatetime: ZonedDateTime,
     @OneToOne(mappedBy = "person")

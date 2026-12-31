@@ -19,4 +19,7 @@ interface EventRepository : JpaRepository<Event, Long> {
         ]
     )
     fun findByPersonIdAndDisposalNotNull(personId: Long): List<Event>
+
+    @EntityGraph(attributePaths = ["disposal.type"])
+    fun findByPersonId(personId: Long): List<Event>
 }
