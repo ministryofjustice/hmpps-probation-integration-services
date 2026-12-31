@@ -22,7 +22,9 @@ data class Detail(
     val recallReason: String? = null,
     val nsiRecallDate: LocalDate? = null,
     val nsiBreachDate: LocalDate? = null,
-    val offenderAliases: List<OffenderAlias> = emptyList()
+    val offenderAliases: List<OffenderAlias> = emptyList(),
+    val finalThirdExcluded: Boolean = false,
+    val preventConcerns: Boolean = false,
 )
 
 data class Name(

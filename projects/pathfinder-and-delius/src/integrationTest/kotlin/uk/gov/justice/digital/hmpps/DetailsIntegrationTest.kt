@@ -2,9 +2,9 @@ package uk.gov.justice.digital.hmpps
 
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.get
 import uk.gov.justice.digital.hmpps.data.generator.ConvictionEventGenerator
@@ -70,6 +70,11 @@ internal class DetailsIntegrationTest @Autowired constructor(
                 KeyDateGenerator.SED_KEYDATE.code,
                 KeyDateGenerator.SED_KEYDATE.description,
                 KeyDateGenerator.KEYDATE.date
+            ),
+            KeyDate(
+                KeyDateGenerator.FTHRD_KEYDATE.code,
+                KeyDateGenerator.FTHRD_KEYDATE.description,
+                KeyDateGenerator.FINAL_THIRD_KEYDATE.date
             )
         ),
         DetailsGenerator.RELEASE.date,
@@ -96,6 +101,8 @@ internal class DetailsIntegrationTest @Autowired constructor(
                 surname = DetailsGenerator.ALIAS_2.surname,
                 gender = DetailsGenerator.FEMALE.description
             )
-        )
+        ),
+        finalThirdExcluded = true,
+        preventConcerns = true,
     )
 }

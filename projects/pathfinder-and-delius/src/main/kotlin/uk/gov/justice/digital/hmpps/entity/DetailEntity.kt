@@ -310,7 +310,13 @@ class RegisterType(
 ) {
     companion object {
         const val MAPPA_TYPE = "MAPP"
+        const val FINAL_THIRD_EXCLUDED_TYPE = "FTHNA"
+        const val PREVENT_CONCERNS_TYPE = "PF"
     }
+}
+
+interface RegistrationRepository : JpaRepository<Registration, Long> {
+    fun existsByPersonIdAndTypeCode(personId: Long, typeCode: String): Boolean
 }
 
 interface DetailRepository : JpaRepository<DetailPerson, Long>, JpaSpecificationExecutor<DetailPerson> {
