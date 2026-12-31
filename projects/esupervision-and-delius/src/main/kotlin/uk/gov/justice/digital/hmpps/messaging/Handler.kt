@@ -6,6 +6,7 @@ import com.asyncapi.kotlinasyncapi.annotation.channel.Publish
 import org.springframework.stereotype.Component
 import uk.gov.justice.digital.hmpps.converter.NotificationConverter
 import uk.gov.justice.digital.hmpps.entity.ContactOutcome.Companion.ACCREDITED_PROGRAMME
+import uk.gov.justice.digital.hmpps.entity.ContactOutcome.Companion.DECEASED
 import uk.gov.justice.digital.hmpps.entity.ContactOutcome.Companion.DEVICE_RESTRICTION
 import uk.gov.justice.digital.hmpps.entity.ContactOutcome.Companion.EARLY_ENGAGEMENT
 import uk.gov.justice.digital.hmpps.entity.ContactOutcome.Companion.FINAL_THIRD
@@ -164,7 +165,8 @@ val HmppsDomainEvent.outcomeCode
                 DEVICE_RESTRICTION,
                 YOUTH_SENTENCE,
                 EARLY_ENGAGEMENT,
-                ACCREDITED_PROGRAMME
+                ACCREDITED_PROGRAMME,
+                DECEASED,
             )
         ) { "Unexpected outcome code: $it" }
     }

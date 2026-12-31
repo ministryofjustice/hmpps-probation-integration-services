@@ -1,9 +1,7 @@
 package uk.gov.justice.digital.hmpps
 
 import com.github.tomakehurst.wiremock.WireMockServer
-import org.assertj.core.api.Assertions.assertThat
-import org.assertj.core.api.Assertions.assertThatThrownBy
-import org.assertj.core.api.Assertions.within
+import org.assertj.core.api.Assertions.*
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ValueSource
@@ -666,6 +664,7 @@ internal class IntegrationTest @Autowired constructor(
             "ESPYS",
             "ESPEE",
             "ESPAP",
+            "ESPDT",
         ]
     )
     fun `esupervision setup removed with new outcome code`(outcomeCode: String) {
